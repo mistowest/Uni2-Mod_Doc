@@ -218,17 +218,20 @@ class McpServer:
                     "Read-only scan of a UNI2 game d/ directory. Validates every archive "
                     "index, referenced archive size, entry bounds and internal counts. "
                     "Returns summary counts, entry record sizes, errors and warnings; "
-                    "set include_indexes=true for per-index details. Never modifies the "
-                    "installation."
+                    "set include_indexes=true for per-index details. d_dir may be omitted "
+                    "when the server environment defines UNI2_GAME_DIR (see .env.example). "
+                    "Never modifies the installation."
                 ),
                 input_schema=_schema_object(
                     {
-                        "d_dir": _string("Path to the game's d/ directory."),
+                        "d_dir": _string(
+                            "Path to the game's d/ directory (default: UNI2_GAME_DIR)."
+                        ),
                         "include_indexes": _boolean(
                             "Include per-index summaries in the result.", default=False
                         ),
                     },
-                    ["d_dir"],
+                    [],
                 ),
                 handler=self._tool_archive_scan,
                 annotations=READ_ONLY_ANNOTATIONS,
@@ -305,14 +308,17 @@ class McpServer:
                 description=(
                     "Extract one entry by virtual path (for example "
                     "grpdat/System/sys_combo00.pat) from a d/ directory to an explicit "
-                    "output file. Streams bytes and returns size and SHA-256. Refuses "
-                    "existing output unless force=true and refuses overwriting the source "
-                    "archive. The game is never modified; extracted files are game assets "
-                    "and must be kept outside the repository."
+                    "output file. Streams bytes and returns size and SHA-256. d_dir may be "
+                    "omitted when the server environment defines UNI2_GAME_DIR (see "
+                    ".env.example). Refuses existing output unless force=true and refuses "
+                    "overwriting the source archive. The game is never modified; extracted "
+                    "files are game assets and must be kept outside the repository."
                 ),
                 input_schema=_schema_object(
                     {
-                        "d_dir": _string("Path to the game's d/ directory."),
+                        "d_dir": _string(
+                            "Path to the game's d/ directory (default: UNI2_GAME_DIR)."
+                        ),
                         "virtual_path": _string(
                             "Virtual path, for example grpdat/System/sys_combo00.pat.",
                             max_length=1024,
@@ -322,7 +328,7 @@ class McpServer:
                             "Replace an existing output file.", default=False
                         ),
                     },
-                    ["d_dir", "virtual_path", "output"],
+                    ["virtual_path", "output"],
                 ),
                 handler=self._tool_archive_extract_path,
                 annotations=WRITES_FILES_ANNOTATIONS,
@@ -519,7 +525,7 @@ class McpServer:
 
     # ------------------------------------------------------------ tool bodies
     def _tool_archive_scan(self, args: dict[str, Any]) -> dict[str, Any]:
-        scan = archive.scan_game_dir(args["d_dir"])
+        scan = archive.scan_game_dir(archive.resolve_game_dir(args.get("d_dir")))
         payload = scan.summary_dict(include_indexes=args.get("include_indexes", False))
         payload["ok"] = not scan.all_errors
         return payload
@@ -567,7 +573,7 @@ class McpServer:
 
     def _tool_archive_extract_path(self, args: dict[str, Any]) -> dict[str, Any]:
         result = archive.extract_virtual_path(
-            args["d_dir"],
+            archive.resolve_game_dir(args.get("d_dir")),
             args["virtual_path"],
             args["output"],
             force=args.get("force", False),

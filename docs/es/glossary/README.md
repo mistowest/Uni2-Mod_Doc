@@ -24,6 +24,7 @@ Las etiquetas de confianza siguen [research-methodology.md](../research/research
 | **Agent Skill** | Un directorio `skills/<id>/SKILL.md` con frontmatter `name`/`description` e instrucciones de flujo de trabajo cargadas bajo demanda por un agente. Instrucciones, no permisos ni código ejecutable. Cada skill también tiene copias de referencia traducidas `SKILL.pt-BR.md` y `SKILL.es.md` junto al `SKILL.md` canónico. Véase [docs/skills/README.md](../skills/README.md). |
 | **`opencode.json`** | Configuración de OpenCode en el repositorio; su array `skills` registra `./skills` para el descubrimiento de skills. |
 | **Espejos localizados** | Traducciones completas de cada página en inglés de `docs/`, almacenadas en `docs/pt-BR/` (portugués de Brasil) y `docs/es/` (español), además de documentos de política localizados en la raíz y copias de referencia de las skills. Comprobados por `docs check`; el inglés es autoritativo. |
+| **`UNI2_GAME_DIR` / `.env.example`** | Variable de entorno opcional que apunta al directorio `d/` del juego, documentada en `.env.example`, con `.env` ignorado. Se usa cuando `d_dir` se omite en `archive scan`, `archive extract-path`, el script de ejemplo y las herramientas MCP correspondientes. `.env` nunca se carga automáticamente. |
 | **Verificación en Wine (E-008)** | La suite de pruebas del kit/CLI/MCP y las comprobaciones del juego real ejecutadas con Windows Python 3.13.5 bajo Wine 10. No representa Windows nativo ni pruebas de runtime de UNI2-IM en el juego. |
 
 ## Recursos y formatos del juego
@@ -33,19 +34,20 @@ Las etiquetas de confianza siguen [research-methodology.md](../research/research
 | **Directorio `d/`** | La carpeta de datos del juego que contiene 27 archivos de índice y 27 archivos referenciados (más 84 archivos no índice en la instalación de investigación). Véase [game-structure/README.md](../game-structure/README.md). |
 | **Índice de archivo** | Archivo pequeño en `d/` que describe carpetas y entradas dentro de un archivo: cabecera de 64 bytes, registros de carpeta de 128 bytes, registros de entrada de 80 o 64 bytes. Véase [data-archive-index.md](../formats/data-archive-index.md). |
 | **Ruta virtual** | Una ruta de archivo del juego como `grpdat\System\sys_combo00.pat`, formada por carpeta + nombre de entrada. UNI2-IM también la usa para sobrescrituras de file-mod. |
-| **`PAniDataFile` (`.pat`)** | Contenedor de sprites/pantallas basado en etiquetas con patrones, partes y atlas. Véase [panidatafile-pat.md](../formats/panidatafile-pat.md). |
+| **`PAniDataFile` (`.pat`)** | Contenedor de sprites/pantallas basado en etiquetas con patrones, partes y atlas. El parser de 0.4.0 expone estructuralmente `PANA`, `PRAS` y tamaños de referencia `PPTE`/`PGTE` opcionales; significados en runtime **UNKNOWN**. Véase [panidatafile-pat.md](../formats/panidatafile-pat.md). |
 | **Patrón** | Lista nombrada de sprites en un `.pat` (`P_ST` + `PANA`), terminada por `P_ED`. |
 | **Sprite** | Entrada de un patrón (`PRST`), con referencia de parte, posición, zoom, tinte, prioridad, mezcla y etiquetas de ángulo. |
 | **Parte** | Rectángulo en un `.pat` (`PPST`) con nombre, UV, pivote, tamaño e ID de atlas; terminado por `PPED`. |
 | **Atlas** | Bloque de textura en un `.pat` (`PGST`) con nombre (`PGNM`) y payload (`PGT2`); terminado por `PGED`. |
-| **Flujo RLE** | Compresión de atlas PAT: byte distinto de cero = literal; `0x00 valor cuenta` = repetición de `valor`. Véase [panidatafile-pat.md](../formats/panidatafile-pat.md). |
+| **Flujo RLE** | Compresión de atlas PAT: byte distinto de cero = literal; `0x00 value count` = repetición de `value`. Véase [panidatafile-pat.md](../formats/panidatafile-pat.md#atlas-payloads). |
 | **Atlas directo** | Atlas almacenado como payload DDS crudo; detectado cuando `packed == surface + 128`. |
-| **DDS** | Contenedor de textura: cabecera `DDS ` de 128 bytes más superficie. Formatos de salida PAT observados: numérico 21 (ARGB de 32 bits) y `DXT5`. Véase [dds.md](../formats/dds.md). |
-| **DXT1 / DXT5** | Formatos de textura con compresión en bloques (8 o 16 bytes por bloque 4×4). DXT5 observado en un atlas PAT; DXT1 tratado en el cálculo de tamaño pero no observado. |
-| **`.ha6`** | Extensión de archivo de personaje/datos encontrada en los archivos; diseño **UNKNOWN**. Véase [ha6.md](../formats/ha6.md). |
-| **`.pal`** | Extensión de archivo de paleta encontrada en los archivos; diseño **UNKNOWN**. Distinta de los PNG de `BasePals`. Véase [pal.md](../formats/pal.md). |
-| **`fbxex` / `bg.fbx.bin`** | Contenedor de modelos de escenario descrito por el wiki de UNI2-IM; no verificado de forma independiente aquí. Véase [fbxex-stage-model.md](../formats/fbxex-stage-model.md). |
-| **Entradas `.fbx`** | Siete entradas de archivo bajo `bg\bgNNN`; si son FBX estándar es **UNKNOWN**. |
+| **DDS** | Contenedor de textura: cabecera `DDS ` de 128 bytes más superficie. Atlas PAT: 911/911 cabeceras válidas (numérico 21, `DXT5`, `DXT1`); `.dds` sueltos (2,809) encuestados estructuralmente; semántica de `NVT3`/dword 72 **UNKNOWN**. Véase [dds.md](../formats/dds.md). |
+| **DXT1 / DXT3 / DXT5** | Formatos de textura con compresión en bloques (8 o 16 bytes por bloque 4×4). Los atlas PAT incluyen DXT5 (318) y DXT1 (10); los `.dds` sueltos incluyen DXT1/DXT5/DXT3; los `.dds` de escenario (735) incluyen los tres. Sin decodificación de píxeles. |
+| **`.ha6`** | 143 entradas de archivo que comparten un prefijo de 49 bytes y apariciones de etiquetas brutas; gramática/semántica completas **UNKNOWN**. Véase [ha6.md](../formats/ha6.md). |
+| **`.pal`** | 114 entradas de archivo, cada una de 133,136 B con cabecera fija y 130 bloques; el RGB del bloque 0 coincide con el PLTE de los PNG de BasePals (solo correlación). Formato/semántica **UNKNOWN**; distinta de los PNG de `BasePals` y del formato `.pal` propio de UNI2-IM. Véase [pal.md](../formats/pal.md). |
+| **`fbxex` / `bg.fbx.bin`** | Contenedor de modelos de escenario en 29 directorios de escenario; comparado estructuralmente con `bg.fbx.json` en una encuesta externa; conversión/runtime/reconstrucción **UNKNOWN**, sin parser en el kit. Véase [fbxex-stage-model.md](../formats/fbxex-stage-model.md). |
+| **Entradas `.fbx`** | Siete entradas de escenario en formato FBX ASCII (`; FBX 6.0`/`7.0`), no Kaydara binario. |
+| **`.img`** | 84 entradas de archivo con cabecera de cinco i32 LE `(0,7,2,dword3,dword4)` y payload `20+dword3*dword4*4`; semántica en runtime **UNKNOWN**. |
 | **`BasePals`** | Carpeta de assets de UNI2-IM con PNG llamados `chrNNN[_pS][_vR].png` para personaje/conjunto/revisión. Véase [asset-packs.md](../improvement-mod/asset-packs.md). |
 | **`stage-icons.pack`** | Paquete de tarjetas de escenario con magic `SICN`, versión 1, stamp/recuento en la cabecera y directorio de tarjetas. |
 | **`PATCHPACK`** | Tipo de asset embebido/`.pack` usado por el cargador `Patches` de UNI2-IM; formato interno no auditado. |

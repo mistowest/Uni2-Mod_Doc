@@ -1,16 +1,19 @@
 # DDS texture container (PAT atlas output)
 
 Atlas payloads inside `.pat` files are either stored directly or RLE-decoded into a **DDS**
-payload: a 128-byte `DDS ` header followed by the texture surface. This page documents what was
-observed in the seven atlases of the three verified `.pat` files and what the toolkit validates.
+payload: a 128-byte `DDS ` header followed by the texture surface. Loose `.dds` entries also
+exist in the archives. This page documents what was observed in the seven atlases of the three
+in-depth `.pat` files (E-004), the full PAT atlas census (E-011), the loose DDS survey (E-016),
+and what the toolkit validates.
 
-**Confidence:** CONFIRMED for the 128-byte header, the observed ARGB (format 21) and DXT5 header
-fields, and the relationship between atlas dimensions and payload size. **UNKNOWN** for pixel
-decoding, mipmaps, loose `.dds` stage files and DDS files not produced by the verified PAT
-atlases.
+**Confidence:** CONFIRMED for the 128-byte header, observed header fields, payload-size relations
+and the full structural survey of PAT atlas DDS (911/911 valid headers) and loose DDS (2,809/2,809
+payloads match base or mip chain). **UNKNOWN** for pixel decoding, the meaning of loose-DDS
+`NVT3`/dword 72, mipmap use at runtime and engine texture behaviour. The toolkit still parses
+only DDS payloads extracted from PAT atlases.
 
 - Registry metadata: [`dds.json`](../../schemas/resource-formats/dds.json)
-- Evidence: [evidence-log.md](../research/evidence-log.md) E-004, E-005
+- Evidence: [evidence-log.md](../research/evidence-log.md) E-004, E-005, E-011, E-016
 - Related: [panidatafile-pat.md](panidatafile-pat.md)
 
 ## Where DDS payloads come from
@@ -77,6 +80,42 @@ field is zero or absent.
 For every direct atlas, `packed == 128 + surface` (for example 4,194,432 = 128 + 4,194,304).
 For every RLE atlas, the decoded buffer length equals `plainLen` (262,272 or 65,664).
 
+## Full PAT atlas and loose-DDS surveys (E-011, E-016)
+
+**PAT atlas census (E-011):** all 911 atlases across the 591 installed `.pat` files carry a
+valid `DDS ` header; 480 are direct and 431 are RLE (all 431 RLE streams complete). Formats:
+numeric `21` = 583, `DXT5` = 318, `DXT1` = 10. All 431 RLE atlases decoded to exactly `plainLen`
+and consumed their stream.
+
+**Loose `.dds` entries (E-016):** 2,809 archive entries (7,119,518,448 bytes; min 160, max
+21,233,792). All 2,809 start with `DDS `, have header size 124 and pixel-format size 32.
+
+| Property | Observed distribution |
+|---|---|
+| Formats | uncompressed ARGB32 1,856; `DXT5` 488; `DXT1` 443; `DXT3` 22 |
+| Flags | `0x100f` 1,833; `0x81007` 936; `0x1007` 25; `0xa1007` 15 |
+| Depth | 1 in 2,070 files; 0 in 739 |
+| Mipmap count | 1 in 2,056; 0 in 738; 10 in 11; 9 in 3; 7 in 1 |
+| Caps | `0x1000` 2,790; `0x401008` 15; `0x1002` 4; caps2/3/4 all 0 |
+| Payload length | base surface in 2,794; full mip chain in 15; mismatches 0 |
+| Bytes 68–71 | ASCII `NVT3` in 2,070 files; other/zero in 739 |
+| Dword at 72 | 0 in 1,540 files; 1 in 530 |
+
+The **15** files with `mipmap_count > 1` are all UI/system/language-folder assets, none in `bg/`:
+nine copies of `grpdat\MainMenuCS\option_list00.dds` (256×512, mip 10; base plus 8 language
+trees), five under `grpdat\System` (`system_button00_steam_keycap.dds` 512×512 mip 10,
+`system_button00_steam_type1.dds` 256×256 mip 9, `system_button00_steam_type2.dds` 256×256
+mip 9, `sys_controller_steam.dds` 512×512 mip 10, `sys_win_title0s_steam.dds` 256×256 mip 9),
+and `grpdat\Network\new\network_icon_fpslevel_steam.dds` (64×64 mip 7). No stage `.dds` has a
+mipmap chain longer than 1. This does not establish whether the engine uses mipmaps.
+
+UNI2-IM `src/Core/Formats/DdsImage.cpp` uses `kHeaderBytes = 128`, `kReservedBytes = 44` (`:29`);
+`ReadSize :134-143` checks `DDS `, size ≥ 128, height at +12 and width at +16;
+`DecodePlain :317-333` requires 32 bpp at +88; `Decode :335+` reads flags at +80 and FourCC at
++84 and supports uncompressed ARGB32 plus DXT1/DXT5 only. It never reads reserved bytes 68–71 or
+dword 72; its writer `Header()` emits 44 zero reserved bytes at 32–75 (`:152-180`). The meaning
+and writer origin of `NVT3`/dword 72 are **UNKNOWN** (Q-14).
+
 ## What our toolkit validates
 
 `pat.py` `_check_dds` runs after extraction of the DDS buffer into memory:
@@ -106,15 +145,20 @@ bytes and SHA-256. Extracted `.dds` files are game assets: keep them outside the
 
 - No pixel decoding, colour conversion, mipmap handling, transcoding or DDS writing is
   implemented.
-- Only formats 21 and DXT5 were observed in the three verified PAT files. `DXT1` and numeric
-  formats 22/23/25/26 are handled by the size calculation but were not observed.
-- Loose `.dds` files in stage folders are outside the verified evidence set; see
-  [fbxex-stage-model.md](fbxex-stage-model.md).
+- In the three in-depth PAT files only formats 21 and DXT5 were observed. The full PAT census
+  adds `DXT1` (10 atlases); numeric formats 22/23/25/26 remain handled by the size calculation
+  only and were not observed.
+- Loose `.dds` entries were surveyed structurally (E-016) with external read-only scripts; the
+  toolkit has no loose-DDS parser, validator or extractor beyond generic archive extraction, and
+  the registry `tooling` remains limited to PAT atlas DDS.
+- `NVT3`, dword 72 and mipmap runtime semantics are **UNKNOWN**; stage `.dds` files are DXT1/5/3
+  (735 files, no mip chain longer than 1). See [fbxex-stage-model.md](fbxex-stage-model.md).
 - A valid header is a structural check only; it does not prove the pixels are correct.
 
 ## Sources
 
 - `src/Screens/PatReader.cpp:73-102,139-211`
-- `docs/research/evidence-log.md` E-004, E-005
+- `src/Core/Formats/DdsImage.cpp:29,134-180,317-360`
+- `docs/research/evidence-log.md` E-004, E-005, E-011, E-016
 - `src/uni2_mod_doc/pat.py`
 - `schemas/resource-formats/dds.json`

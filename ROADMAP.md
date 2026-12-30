@@ -81,36 +81,62 @@ Status legend: **done** · **in progress** · **planned** · **not started / gat
 - [x] Record Windows Python 3.13.5 under Wine 10 verification (E-008) and translation/check run
       (E-009).
 
+## Phase 9 — Full 0.4.0 verification and documentation pass (done in 0.4.0)
+
+- [x] Read-only census of all 591 installed `.pat` entries: 591/591 parsed with 0 issues
+      (78,422 patterns, 675,695 sprites, 93,938 parts, 911 atlases; 480 direct/431 RLE; 0 RLE
+      failures).
+- [x] PAT parser extensions (no writer): optional missing `PANA` recorded with `has_pana` and
+      `patterns_without_pana` (intentional continuation where `PatReader` stops), `PRAS` payloads,
+      `PPTE`/`PGTE` reference sizes; synthetic and real-game tests.
+- [x] Aggregate read-only surveys: loose DDS (2,809), `.cg` (112), `.img` (84), `.ha6` (143),
+      `.pal` (114) and BasePals PNGs (30), `.wav` (11,907), `.lst`/`.csv`/`.txt`/audio lists,
+      fbxex stage models (29 dirs) with binary-vs-JSON structural check, replay wrapper aggregates
+      (918), and `uni2.exe` ASCII/UTF-16LE token scan; results recorded in E-010–E-020.
+- [x] Source cross-checks for archive fields, DDS headers, `.cg`/`.ha6` scans, palette/BasePals,
+      audio lists/sound packs, replays, fbxex material fields and stage `.img` magic.
+- [x] `.env.example` plus `UNI2_GAME_DIR` fallback in CLI `archive scan`/`archive extract-path`,
+      example script and MCP `archive_scan`/`archive_extract_path` (explicit path still overrides;
+      `.env` never loaded automatically and ignored by git).
+- [x] Updated English docs, format metadata (unknown formats remain `unknown` with empty tooling),
+      pt-BR/es mirrors, root README/ROADMAP/CHANGELOG and 0.4.0 version.
+- [x] Linux verification of 38 tests with `UNI2_GAME_DIR` (35 pass + 3 skip without it), `docs
+      check`, `registry validate`, CLI/example/MCP smokes, and unchanged read-only `d/` listing
+      (E-021).
+
 ## Next: deepen verified coverage (planned)
 
 These items are ordered by how directly they unblock reconstruction work, but each requires new
 evidence first.
 
-1. **PAT full tag census.** Walk every `.pat` in the installed game read-only, count unknown tags
-   and resynchronisation events, and document what `PatReader` skips. Exit criterion: a census
-   report (aggregate counts only, no assets) and a list of unresolved tags.
+1. **PAT unknown-tag frequency census.** Structural parsing of all 591 `.pat` entries is done
+   (E-011); still walk every tag without resynchronisation loss, count unknown tags and
+   resynchronisation events, and document what `PatReader` skips.
 2. **Sprite/part semantics.** Verify what `PPUV`, `PPCC`, `PPSS`, `PPTP`, `PPPA`, `PPTE`, `PPPP`,
-   `PPJP`, sprite flags (`PRFL`, `PRRV`, `PRSP`, `APRC`, `LPRA`) and `PRA3` actually mean at
-   runtime. Requires either targeted runtime experiments or a cross-check against game behaviour.
-3. **DDS pixel decoding.** Decode ARGB and DXT5 payloads to validate surfaces and produce
-   diagnostics (for example tile checks) without shipping decoded assets. Needs synthetic
-   reference textures.
-4. **PAT writer research.** Only after the tag census and sprite semantics are understood: design
-   an encoder for the verified subset and test round-trips synthetically. **Not started; gated.**
-5. **Palette format (`.pal`).** Inspect real `.pal` files, compare with UNI2-IM's palette code and
-   the community Hantei-kun lead (licence permitting), and verify whether `.pal` can be parsed
-   independently of PNG-based `BasePals` assets.
-6. **Character data (`.ha6`, `data/`, `script/`).** Establish whether `.ha6` is a container or
-   compiled script data, and document only what is verified. No parser until then.
-7. **Stage model container (`fbxex`).** Independently verify the layout described in UNI2-IM's
-   `wiki/Stage-models.md` against real `bg.fbx.bin` entries and record it as CONFIRMED or correct
-   the wiki. No converter until verified.
-8. **Audio substitution path.** UNI2-IM's wiki describes Ogg Vorbis substitution and conversion;
-   verify the exact file naming, accepted inputs and cache behaviour from source and experiments.
-9. **Replay format.** Investigate `uni2.replay` compact functions and replay files; document only
-   the verified layout.
+   `PPJP`, `PRAS`, sprite flags (`PRFL`, `PRRV`, `PRSP`, `APRC`, `LPRA`) and `PRA3` actually mean at
+   runtime, plus shared atlas resolution (64,891/88,082 refs) and the 8 `PPSS` outlier groups.
+   Requires targeted runtime experiments or game cross-checks.
+3. **DDS pixel decoding.** Decode ARGB and DXT5/DXT1 payloads to validate surfaces and produce
+   diagnostics without shipping decoded assets, and determine `NVT3`/dword 72 semantics. Needs
+   synthetic reference textures and runtime evidence.
+4. **PAT writer research.** Only after complete tag/field semantics are understood: design an
+   encoder for the verified subset and test round-trips synthetically. **Not started; gated.**
+5. **Palette format (`.pal`).** Structural survey is done (E-014); runtime slot/costume mapping,
+   sharing protocol and whether modified files load remain open. Compare with UNI2-IM palette code
+   and the Hantei-kun lead (licence permitting) without equating UNI2-IM's own `.pal` format.
+6. **Character data (`.ha6`, `data/`, `script/`).** Prefix/tag survey is done (E-019); the complete
+   grammar and semantics remain open. No parser until verified.
+7. **Stage model container (`fbxex`).** 29-file structural comparison with `bg.fbx.json` is done
+   (E-017); full grammar, conversion/runtime behaviour, the "28 shipped stages" wording and
+   byte-for-byte rebuild remain open. No converter until verified.
+8. **Audio substitution path.** Container/list survey is done (E-020); exact runtime naming,
+   accepted inputs, conversion and cache behaviour remain open.
+9. **Replay format.** Wrapper/aggregate survey is done (E-015); inner record semantics and runtime
+   behaviour remain open.
 10. **Animation semantics.** Investigate how patterns, sprites and game timing relate. No
     animation compiler is planned until the `.pat` semantics are confirmed.
+11. **`.cg`, `.img`, lists/CSV/TXT semantics.** Structural surveys E-012/E-013/E-018 recorded
+    counts and fields but no parser/tooling; runtime meanings remain open (Q-11–Q-15).
 
 ## Later: tooling and ecosystem (planned, gated)
 

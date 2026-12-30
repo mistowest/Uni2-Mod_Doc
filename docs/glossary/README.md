@@ -24,6 +24,7 @@ labels follow [research-methodology.md](../research/research-methodology.md).
 | **Agent Skill** | A directory `skills/<id>/SKILL.md` with frontmatter `name`/`description` and workflow instructions loaded on demand by an agent. Instructions, not permissions or executable code. Each skill also has translated reference copies `SKILL.pt-BR.md` and `SKILL.es.md` next to the canonical `SKILL.md`. See [docs/skills/README.md](../skills/README.md). |
 | **`opencode.json`** | Repository OpenCode configuration; its `skills` array registers `./skills` for skill discovery. |
 | **Localized mirrors** | Complete translations of every English page under `docs/` stored in `docs/pt-BR/` (Brazilian Portuguese) and `docs/es/` (Spanish), plus localized root policy docs and skill reference copies. Checked by `docs check`; English is authoritative. |
+| **`UNI2_GAME_DIR` / `.env.example`** | Optional environment variable pointing at the game's `d/` directory, documented in `.env.example` and ignored in `.env`. Used when `d_dir` is omitted by `archive scan`, `archive extract-path`, the example script and the corresponding MCP tools. `.env` is never loaded automatically. |
 | **Wine verification (E-008)** | The toolkit/CLI/MCP test suite and real-game checks executed with Windows Python 3.13.5 under Wine 10. Does not represent native Windows or in-game UNI2-IM runtime testing. |
 
 ## Game resources and formats
@@ -33,19 +34,20 @@ labels follow [research-methodology.md](../research/research-methodology.md).
 | **`d/` directory** | The game's data folder containing 27 index files and 27 referenced archives (plus 84 non-index files in the research installation). See [game-structure/README.md](../game-structure/README.md). |
 | **Archive index** | Small file in `d/` describing folders and entries inside one archive: 64-byte header, 128-byte folder records, 80- or 64-byte entry records. See [data-archive-index.md](../formats/data-archive-index.md). |
 | **Virtual path** | A game file path such as `grpdat\System\sys_combo00.pat`, formed from folder + entry name. UNI2-IM also uses it for file-mod overrides. |
-| **`PAniDataFile` (`.pat`)** | Tag-based sprite/screen container with patterns, parts and atlases. See [panidatafile-pat.md](../formats/panidatafile-pat.md). |
+| **`PAniDataFile` (`.pat`)** | Tag-based sprite/screen container with patterns, parts and atlases. Optional `PANA`, `PRAS` and `PPTE`/`PGTE` reference sizes are exposed structurally by the 0.4.0 parser; runtime meanings UNKNOWN. See [panidatafile-pat.md](../formats/panidatafile-pat.md). |
 | **Pattern** | Named list of sprites in a `.pat` (`P_ST` + `PANA`), terminated by `P_ED`. |
 | **Sprite** | Entry in a pattern (`PRST`), with part reference, position, zoom, tint, priority, blend and angle tags. |
 | **Part** | Rectangle in a `.pat` (`PPST`) with name, UV, pivot, size and atlas ID; terminated by `PPED`. |
 | **Atlas** | Texture block in a `.pat` (`PGST`) with name (`PGNM`) and payload (`PGT2`); terminated by `PGED`. |
 | **RLE stream** | PAT atlas compression: non-zero byte = literal; `0x00 value count` = run of `value`. See [panidatafile-pat.md](../formats/panidatafile-pat.md#atlas-payloads). |
 | **Direct atlas** | Atlas stored as a raw DDS payload; detected when `packed == surface + 128`. |
-| **DDS** | Texture container: 128-byte `DDS ` header plus surface. Observed PAT output formats: numeric 21 (32-bit ARGB) and `DXT5`. See [dds.md](../formats/dds.md). |
-| **DXT1 / DXT5** | Block-compressed texture formats (8 or 16 bytes per 4×4 block). DXT5 observed in one PAT atlas; DXT1 handled by size calculation but not observed. |
-| **`.ha6`** | Character/data file extension found in archives; layout **UNKNOWN**. See [ha6.md](../formats/ha6.md). |
-| **`.pal`** | Palette file extension found in archives; layout **UNKNOWN**. Distinct from `BasePals` PNGs. See [pal.md](../formats/pal.md). |
-| **`fbxex` / `bg.fbx.bin`** | Stage-model container described by UNI2-IM's wiki; not independently verified here. See [fbxex-stage-model.md](../formats/fbxex-stage-model.md). |
-| **`.fbx` entries** | Seven archive entries under `bg\bgNNN`; whether they are standard FBX is **UNKNOWN**. |
+| **DDS** | Texture container: 128-byte `DDS ` header plus surface. PAT atlases: 911/911 valid headers (numeric 21, `DXT5`, `DXT1`); loose `.dds` (2,809) surveyed structurally; `NVT3`/dword 72 semantics **UNKNOWN**. See [dds.md](../formats/dds.md). |
+| **DXT1 / DXT3 / DXT5** | Block-compressed texture formats (8 or 16 bytes per 4×4 block). PAT atlases include DXT5 (318) and DXT1 (10); loose `.dds` include DXT1/DXT5/DXT3; stage `.dds` (735) include all three. No pixel decoding. |
+| **`.ha6`** | 143 archive entries sharing a 49-byte prefix and raw tag occurrences; full grammar/semantics **UNKNOWN**. See [ha6.md](../formats/ha6.md). |
+| **`.pal`** | 114 archive entries, each 133,136 B with fixed header and 130 blocks; block 0 RGB matches BasePals PNG PLTE (correlation only). Format/semantics **UNKNOWN**; distinct from `BasePals` PNGs and UNI2-IM's own `.pal` format. See [pal.md](../formats/pal.md). |
+| **`fbxex` / `bg.fbx.bin`** | Stage-model container in 29 stage directories; structurally compared with `bg.fbx.json` in an external survey; conversion/runtime/rebuild **UNKNOWN**, no toolkit parser. See [fbxex-stage-model.md](../formats/fbxex-stage-model.md). |
+| **`.fbx` entries** | Seven stage entries in ASCII FBX format (`; FBX 6.0`/`7.0`), not binary Kaydara. |
+| **`.img`** | 84 archive entries with five LE i32 header `(0,7,2,dword3,dword4)` and payload `20+dword3*dword4*4`; runtime semantics **UNKNOWN**. |
 | **`BasePals`** | UNI2-IM asset folder of PNGs named `chrNNN[_pS][_vR].png` for character/set/revision. See [asset-packs.md](../improvement-mod/asset-packs.md). |
 | **`stage-icons.pack`** | Stage card pack with `SICN` magic, version 1, header stamp/count and card directory. |
 | **`PATCHPACK`** | Embedded/`.pack` asset type used by UNI2-IM's `Patches` loader; internal format not audited. |

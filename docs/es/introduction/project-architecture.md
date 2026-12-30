@@ -95,7 +95,7 @@ metadatos en falso. Esto hace explícita la ausencia de soporte en lugar de impl
 |---|---|
 | `errors.py` | Jerarquía de excepciones: `NotAnIndexError`, `ArchiveIntegrityError`, `ArchiveExtractionError`, `PatError`, `PatExtractionError`, `RegistryError`, `DocsCheckError`, `DocsToolError`. |
 | `issues.py` | `Issue(severity, code, message)` con severidades `error`/`warning` y códigos estables legibles por máquina. |
-| `archive.py` | Parser `ArchiveIndex`, `find`/`find_virtual`, `validate_entries`, `inspect_index_file`, `scan_game_dir`, `extract_entry`, `extract_virtual_path`. |
+| `archive.py` | Parser `ArchiveIndex`, `find`/`find_virtual`, `validate_entries`, `inspect_index_file`, `scan_game_dir`, `extract_entry`, `extract_virtual_path` y `resolve_game_dir` compartido (respaldo en `UNI2_GAME_DIR`). |
 | `pat.py` | `parse_pat`/`load_pat`, estructuras de pattern/sprite/part/atlas, `rle_decode`, comprobaciones de cabecera DDS, `extract_dds`. |
 | `registry.py` | `load_registry`, `validate_registry`, `list_formats`, `get_format`. |
 | `checks.py` | `check_repository`: archivos/secciones obligatorios, skills, completitud de traducciones, enlaces, registro, extensiones prohibidas de assets. |
@@ -165,15 +165,24 @@ instrucciones simples y no añaden capacidades. Detalles: [Servidor MCP](../mcp/
   skills.
 - `tests/test_translations.py` verifica las comprobaciones de completitud de traducciones y los
   enlaces de documentación/pruebas localizados.
-- `tests/test_real_game.py` es opcional mediante `UNI2_GAME_DIR` (ruta a la carpeta `d/` del juego) y
-  se omite en caso contrario. Escanea la instalación y, si está presente, extrae y valida
-  `grpdat/System/sys_combo00.pat` en un directorio temporal. La suite completa, la CLI y las
-  comprobaciones stdio del MCP también se ejecutaron con Python 3.13.5 de Windows bajo Wine 10
-  (E-008).
+- `tests/test_real_game.py` es opcional mediante `UNI2_GAME_DIR` (ruta a la carpeta `d/` del juego,
+  documentada en `.env.example`) y se omite en caso contrario. Escanea la instalación y extrae a un
+  directorio temporal el PAT de ejemplo más PATs de casos límite (`PANA` opcional, `PRAS`, tamaños
+  de referencia `PPTE`/`PGTE`). La suite, la CLI y las comprobaciones stdio del MCP de 0.3.0
+  también se ejecutaron con Python 3.13.5 de Windows bajo Wine 10 (E-008, E-009); las
+  incorporaciones de 0.4.0, incluido el nuevo respaldo de entorno del MCP, se verificaron en Linux
+  (E-021).
 - `examples/inspect_installation.py` demuestra un escaneo de solo lectura, extracción de un `.pat` a
-  un directorio temporal y resumen de PAT.
-- `.github/workflows/ci.yml` ejecuta la suite de pruebas, `registry validate`, `docs check`, pruebas
-  rápidas de la CLI y una prueba rápida stdio del MCP en Python 3.11, 3.12 y 3.13.
+  un directorio temporal y resumen de PAT; comparte el respaldo `UNI2_GAME_DIR` con la CLI y las
+  herramientas MCP.
+- `.env.example` documenta `UNI2_GAME_DIR`; `.env` es ignorado por `.gitignore` y nunca se carga
+  automáticamente. La CLI `archive scan`/`archive extract-path`, el script de ejemplo y las
+  herramientas MCP `archive_scan`/`archive_extract_path` aceptan un `d_dir` omitido y recurren a
+  `UNI2_GAME_DIR`; un argumento explícito lo anula.
+- `.github/workflows/ci.yml` ejecuta la suite de pruebas (38 pruebas en total: 35
+  sintéticas/repositorio más 3 opcionales con el juego real; sin `UNI2_GAME_DIR`, 35 pasan y 3 se
+  omiten), `registry validate`, `docs check`, pruebas rápidas de la CLI y una prueba rápida stdio
+  del MCP en Python 3.11, 3.12 y 3.13.
 
 ### 5. Comprobaciones de repositorio (`checks.py`)
 

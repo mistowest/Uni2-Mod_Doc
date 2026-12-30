@@ -108,9 +108,14 @@ As árvores `___*` são recursos específicos de idioma. As contagens acima são
 | | | `.ini` | 43 | | |
 | | | `.fnt` | 33 | | |
 
-As extensões descrevem apenas nomes; elas não estabelecem o formato interno de um arquivo. Os
-arquivos `.wav` não foram inspecionados; as entradas `.dds` incluem atlas PAT e outras texturas; as
-entradas `.fbx` não foram verificadas como FBX padrão.
+As extensões descrevem apenas nomes; elas não estabelecem o formato interno de um arquivo. As
+inspeções somente leitura da 0.4.0 registraram estrutura agregada para `.wav` (11,907 arquivos
+RIFF/WAVE PCM), `.dds` (2,809 arquivos soltos), `.pat` (todos os 591 analisados com 0 problemas),
+`.cg` (112 arquivos `BMP Cutter3`), `.img` (84 cabeçalhos de cinco i32), `.ha6` (143 arquivos que
+compartilham um prefixo de 49 bytes), `.pal` (114 arquivos de 133,136 B), `.lst`/`.csv`/`.txt` e
+diretórios de palco fbxex (E-010–E-020). Entradas `.dds` incluem atlas PAT e texturas soltas; sete
+entradas `.fbx` são FBX ASCII, não Kaydara binário. Essas observações não são parsers nem
+afirmações de runtime; veja [research-status.md](../research/research-status.md).
 
 ### Entradas de palco
 
@@ -120,18 +125,24 @@ Nomes de entrada relacionados a palco encontrados sob `bg` incluem `bg.fbx.bin`,
 `bg\bg090`. Veja [stages/README.md](../stages/README.md) e
 [formats/fbxex-stage-model.md](../formats/fbxex-stage-model.md).
 
-### Campos de índice não interpretados
+### Correlações de campos de índice
 
-Registrados sem interpretação (E-003):
+Registradas a partir de todos os 27 índices (E-003, E-010):
 
-- Dword do cabeçalho em +8.
-- Dwords de pasta em +4 e +8.
-- `field0` de entrada (sempre 0 nas 20,188 entradas do jogo instalado) e `field4` (muitas vezes
-  igual ao tamanho da superfície DDS, por exemplo 4,194,432 aparece 706 vezes e 262,272 aparece 180
-  vezes).
+- Dword do cabeçalho em +8 é igual ao tamanho do arquivo referenciado e à soma dos tamanhos das
+  entradas em 27/27 índices.
+- Dword de pasta em +4 é igual à contagem cumulativa de entradas antes da pasta em 1,126/1,126
+  pastas.
+- Dword de pasta em +8 segue a recorrência de deslocamento cumulativo em 1,126/1,126 pastas.
+- Regiões de entradas de pasta são contíguas a partir do deslocamento 0 do arquivo sem
+  lacunas/sobreposições; há 0 grupos de pastas duplicadas exatas, 210 grupos de colisão de sufixo
+  e 1,239 nomes de arquivo repetidos entre pastas (mais frequente `winmes.csv`, 224 ocorrências).
+  Oito árvores com prefixo de idioma têm 73 pastas cada.
+- `field0` da entrada é sempre 0 nas 20,188 entradas do jogo instalado; `field4` muitas vezes é o
+  tamanho da superfície DDS (por exemplo 4,194,432 aparece 706 vezes e 262,272 aparece 180 vezes).
 
-O significado deles é **UNKNOWN** (Q-12). A ferramenta de arquivos os preserva na saída JSON para
-correlação futura.
+A semântica pretendida desses campos e por que existem colisões de sufixo é **UNKNOWN** (Q-12,
+Q-13). A ferramenta de arquivos os preserva na saída JSON para correlação futura.
 
 ## Lendo o jogo com segurança
 
@@ -140,6 +151,9 @@ Use o kit somente leitura para inspecionar a instalação:
 ```bash
 uni2-mod-doc archive scan "/path/to/UNDER NIGHT IN-BIRTH II Sys Celes/d"
 uni2-mod-doc archive list "/path/to/game/d/<index-file>" --folder 'grpdat\System'
+
+# Optional: copy .env.example to .env, set UNI2_GAME_DIR, source it, then omit d_dir
+uni2-mod-doc archive scan --json
 ```
 
 Nunca grave na pasta do jogo durante a pesquisa. Arquivos extraídos são assets do jogo e devem

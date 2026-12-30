@@ -29,10 +29,15 @@
     {
       "source": "installed game .pat atlas payloads",
       "detail": "Four RLE atlases across three PAT files decoded to exactly plainLen bytes and consumed their full declared stream (docs/research/evidence-log.md)."
+    },
+    {
+      "source": "installed game full .pat census (591 files)",
+      "detail": "Across all 591 files, 431 RLE atlases (of 911 total) decoded to exactly plainLen and consumed their declared stream; 431/431 complete, 0 issues (docs/research/evidence-log.md E-011)."
     }
   ],
   "limits": [
     "No RLE encoder is implemented, so round-trip compatibility is not claimed.",
-    "A zero run with count 0 makes no output progress; the reader mirrors PatReader's behaviour."
+    "A zero run with count 0 makes no output progress; the reader mirrors PatReader's behaviour.",
+    "The full census confirms completion/consumption on the 431 installed RLE atlases; encoder round-trips and edge-case construction are untested (G2-G4)."
   ]
 }

@@ -5,7 +5,7 @@ recurso original. Es un problema separado de la **extracción**: copiar bytes de
 decodificar un payload no demuestra nada sobre si un archivo modificado o reconstruido cargará,
 renderizará o se comportará correctamente.
 
-> **Estado actual (0.3.0): no se implementa ni se afirma ninguna reconstrucción.** El kit, el
+> **Estado actual (0.4.0): no se implementa ni se afirma ninguna reconstrucción.** El kit, el
 > servidor MCP y las skills son de solo lectura salvo por la extracción a rutas explícitas elegidas
 > por el llamador. No hay reempaquetador de archivos, escritor de PAT, codificador RLE, codificador
 > DDS, escritor de paletas, conversor de modelos ni pipeline de audio. Véase
@@ -35,16 +35,18 @@ Para reconstruir un recurso hay que conocer al menos cinco cosas:
 
 | Área | Leer | Escribir / reconstruir | Evidencia |
 |---|---|---|---|
-| Índice de archivo `d/` | Analizado, validado, entradas extraídas | Ninguno | [data-archive-index.md](../formats/data-archive-index.md), E-003 |
-| `PAniDataFile` (`.pat`) | Subconjunto estructural analizado y validado | Ninguno | [panidatafile-pat.md](../formats/panidatafile-pat.md), E-004/E-005 |
-| RLE de atlas PAT | Decodificado; finalización y consumo registrados | Sin codificador | [panidatafile-pat.md](../formats/panidatafile-pat.md#atlas-payloads) |
-| Payloads DDS de atlas PAT | Cabecera validada, extraído byte a byte | Sin escritor DDS ni codec de píxeles | [dds.md](../formats/dds.md) |
-| `.ha6`, `.pal`, modelos de escenario `fbxex` | No analizados | Ninguno | [ha6.md](../formats/ha6.md), [pal.md](../formats/pal.md), [fbxex-stage-model.md](../formats/fbxex-stage-model.md) |
-| Audio, replays | No analizados | Ninguno | [audio/README.md](../audio/README.md), [open-questions.md](../research/open-questions.md) Q-08/Q-09 |
+| Índice de archivo `d/` | Analizado, validado, entradas extraídas; correlaciones de campos registradas | Ninguno | [data-archive-index.md](../formats/data-archive-index.md), E-003/E-010 |
+| `PAniDataFile` (`.pat`) | Subconjunto estructural analizado y validado en los 591 archivos instalados (0 problemas) | Ninguno | [panidatafile-pat.md](../formats/panidatafile-pat.md), E-004/E-005/E-011 |
+| RLE de atlas PAT | Decodificado; 431/431 atlas RLE instalados completos | Sin codificador | [panidatafile-pat.md](../formats/panidatafile-pat.md#atlas-payloads) |
+| Payloads DDS de atlas PAT | Cabecera validada, extraído byte a byte; 911/911 atlas PAT válidos | Sin escritor DDS ni codec de píxeles | [dds.md](../formats/dds.md) |
+| Entradas `.dds` sueltas | Relevadas estructuralmente (2,809); sin analizador del kit | Ninguno | [dds.md](../formats/dds.md), E-016 |
+| `.ha6`, `.pal`, modelos de escenario `fbxex` | Solo observaciones estructurales; no analizados | Ninguno | [ha6.md](../formats/ha6.md), [pal.md](../formats/pal.md), [fbxex-stage-model.md](../formats/fbxex-stage-model.md) |
+| `.cg`, `.img`, listas/CSV/TXT/audio/replays | Relevamientos agregados de solo lectura; sin analizador del kit | Ninguno | [audio/README.md](../audio/README.md), [open-questions.md](../research/open-questions.md) |
 
-Que tres archivos `.pat` se analicen sin problemas, cuatro atlas RLE decodifiquen a su longitud
-declarada y siete payloads DDS tengan cabeceras válidas **no** establece que el juego acepte un
-`.pat`, atlas o DDS modificado.
+Que los 591 archivos `.pat` se analicen sin problemas, que 431 atlas RLE se decodifiquen a su
+longitud declarada y que 911 payloads de atlas PAT tengan cabeceras DDS válidas **no** establece que
+el juego acepte un `.pat`, atlas o DDS modificado. Los relevamientos estructurales de otras
+extensiones tampoco proporcionan lectores, escritores ni aceptación en runtime.
 
 ## Puertas para cualquier futuro escritor o conversor
 
@@ -69,11 +71,17 @@ superar primero las puertas anteriores.
 
 El roadmap en [ROADMAP.md](../../../ROADMAP.es.md) ordena los requisitos previos:
 
-1. Censo completo de etiquetas en modo de solo lectura sobre las 591 entradas `.pat` (Q-01).
-2. Semántica de campos de sprite/part (Q-02) y referencias compartidas de atlas (Q-03).
+1. Censo de frecuencia de etiquetas desconocidas y auditoría de resincronización en las 591
+   entradas `.pat` (Q-01); el censo estructural de análisis de archivos completos está hecho
+   (E-011).
+2. Semántica de campos de sprite/part (Q-02) y referencias compartidas de atlas (Q-03), incluidas
+   las 64,891 referencias `PPTP` no nulas sin resolver y los 8 grupos atípicos de `PPSS`.
 3. Investigación de codificador RLE y escritor `.pat` (Q-04) solo después de 1–2.
-4. Investigaciones separadas de `.pal` (Q-05), `.ha6` (Q-06), modelos de escenario `fbxex` (Q-07),
-   audio (Q-08) y replays (Q-09).
+4. Más relevamientos de solo lectura o pruebas de runtime controladas para `.pal` (Q-05), `.ha6`
+   (Q-06), modelos de escenario `fbxex` (Q-07), sustitución de audio (Q-08), replays (Q-09), paletas
+   compartidas (Q-10) y las demás preguntas abiertas Q-11–Q-15. Los relevamientos estructurales de
+   estas áreas se registran en E-012–E-020, pero no constituyen analizadores ni pruebas de
+   aceptación.
 
 Hasta entonces, las herramientas pueden inspeccionar, validar y extraer; no pueden reconstruir.
 

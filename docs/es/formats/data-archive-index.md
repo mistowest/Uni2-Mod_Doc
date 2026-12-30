@@ -6,9 +6,11 @@ archivos viven dentro de cada archivo, con desplazamientos de bytes y tamaños. 
 índices en `src/Game/Files/GameArchive.cpp`; el `archive.py` de este proyecto es una
 implementación independiente del mismo diseño con una validación más estricta.
 
-**Confianza:** CONFIRMED para el diseño, la ecuación de tamaño, las reglas de búsqueda y los
-recuentos del juego instalado (véase [evidence-log.md](../research/evidence-log.md) E-003).
-**UNKNOWN** para el significado de tres campos de 32 bits sin interpretar.
+**Confianza:** CONFIRMED para el diseño, la ecuación de tamaño, las reglas de búsqueda, los
+recuentos del juego instalado y las correlaciones de campos registradas (véase
+[evidence-log.md](../research/evidence-log.md) E-003, E-010).
+**UNKNOWN** para la semántica pretendida de los dwords correlacionados, los campos `field0`/`field4`
+de entrada y por qué existen colisiones de sufijo de carpeta.
 
 - Metadatos del registro: [`data-archive-index.json`](../../../schemas/resource-formats/data-archive-index.json)
 - Fuente: `src/Game/Files/GameArchive.cpp:13-331` en el commit de UNI2-IM
@@ -25,7 +27,7 @@ NUL; el juego instalado usa ASCII imprimible.
 |---:|---:|---|---|
 | 0 | 4 | `folder_count` | Debe ser 1..20,000 en UNI2-IM (`GameArchive.cpp:135-139`). |
 | 4 | 4 | `file_count` | Debe ser 1..200,000 (`:136-139`). |
-| 8 | 4 | desconocido | Varía; no interpretado. |
+| 8 | 4 | `dword8` (semántica desconocida) | Igual al tamaño del archivo referenciado y a la suma de los tamaños de entrada en 27/27 índices; significado pretendido **UNKNOWN** (E-010). |
 | 12 | 52 | `archive_name` | Nombre simple del archivo junto al índice; relleno con NUL; debe ser imprimible (`:146-152`). |
 
 ### Registros de carpeta (`folder_count` × 128 bytes)
@@ -33,8 +35,8 @@ NUL; el juego instalado usa ASCII imprimible.
 | Desplazamiento (relativo) | Tamaño | Campo | Notas |
 |---:|---:|---|---|
 | 0 | 4 | `entry_count` | Número de registros de entrada que siguen para esta carpeta. |
-| 4 | 4 | desconocido | No interpretado. |
-| 8 | 4 | desconocido | No interpretado. |
+| 4 | 4 | `dword4` (semántica desconocida) | Igual al recuento acumulado de entradas antes de esta carpeta en 1,126/1,126 carpetas (E-010). |
+| 8 | 4 | `dword8` (semántica desconocida) | Sigue `u8[0] = 0; u8[i] = (u8[i-1] + start_offset_i) mod 2^32`, donde `start_offset_i` es la suma de los tamaños de entrada de carpetas anteriores, en 1,126/1,126 carpetas (E-010). |
 | 12 | 116 | `name` | Ruta de carpeta, por ejemplo `grpdat\System`; rellena con NUL. |
 
 ### Registros de entrada (`file_count` × 80 o 64 bytes)
@@ -97,10 +99,10 @@ Fuente: `src/Game/Files/GameArchive.cpp:78-200`.
    (`EndsWithNoCase`, `:202-211,239-246`).
 3. Devuelve la primera coincidencia.
 
-`FolderFor` (usado por `List`) usa solo la prueba de sufijo (`:202-211,260-276`). `ReadHead` busca
-hasta `entry.offset`, lee `min(entry.size, limit)` bytes e informa el tamaño total de la entrada
-(`:284-322`). La ruta de lectura no valida que `offset + size` quepa en el archivo; una lectura
-truncada del archivo falla mediante `fread`.
+`FolderFor` (usado por `List`) usa solo la prueba de sufijo (`:202-211,260-276`). `ReadHead` se
+desplaza a `entry.offset`, lee `min(entry.size, limit)` bytes e informa el tamaño total de la
+entrada (`:284-322`). La ruta de lectura no valida que `offset + size` quepa en el archivo; una
+lectura truncada del archivo falla mediante `fread`.
 
 ## Evidencia del juego instalado (E-003)
 
@@ -122,6 +124,27 @@ Escaneo del `d/` de la instalación de investigación con `archive scan`:
 Los recuentos de entradas por carpeta de nivel superior y por extensión están tabulados en
 [evidence-log.md](../research/evidence-log.md) E-003. Las siete entradas `.fbx` están bajo
 `bg\bg020`, `bg\bg021`, `bg\bg022`, `bg\bg023`, `bg\bg027`, `bg\bg028` y `bg\bg090`.
+
+## Correlaciones de campos adicionales (E-010)
+
+El análisis estadístico de solo lectura de los 27 índices instalados (1,126 carpetas, 20,188
+entradas) estableció estas relaciones aritméticas; el significado pretendido de los campos sigue
+siendo **UNKNOWN**:
+
+- El dword de cabecera en +8 es igual tanto al tamaño del archivo referenciado como a la suma de
+  los tamaños de entrada en 27/27 índices (rango 124 – 2,046,465,225 bytes).
+- El dword de carpeta en +4 es igual al recuento acumulado de entradas antes de esa carpeta en
+  1,126/1,126 carpetas.
+- El dword de carpeta en +8 sigue la recurrencia de desplazamiento acumulado anterior en
+  1,126/1,126 carpetas.
+- Las regiones de entradas de carpeta son contiguas, sin huecos ni solapamientos, en todos los
+  índices; la primera carpeta empieza en el desplazamiento 0 del archivo en 27/27 índices.
+- Grupos de carpetas duplicados exactos: 0. Grupos con colisión de sufijo: 210 (tamaños de grupo
+  2→4, 9→147, 10→2, 18→29, 29→28). Ocho árboles con prefijo de idioma (`___English` …
+  `___T_Chinese`) tienen 73 carpetas cada uno. 1,239 nombres de archivo aparecen en más de una
+  carpeta (el más frecuente `winmes.csv`, 224).
+- El campo `field0` de entrada (siempre 0) y `field4` (a menudo un tamaño de superficie DDS) siguen
+  sin interpretarse.
 
 ## Nuestro lector y sus comprobaciones extra
 
@@ -153,6 +176,10 @@ comprobaciones que UNI2-IM no realiza:
 uni2-mod-doc archive scan "/path/to/game/d"
 uni2-mod-doc archive scan "/path/to/game/d" --json --indexes
 
+# Optional: omit d_dir after setting UNI2_GAME_DIR (see .env.example)
+uni2-mod-doc archive scan --json --indexes
+uni2-mod-doc archive extract-path 'grpdat/Announce/round_d00.pat' /tmp/uni2/round_d00.pat
+
 # Inspect one index
 uni2-mod-doc archive info "/path/to/game/d/<index-file>"
 uni2-mod-doc archive info "/path/to/game/d/<index-file>" --entries --json
@@ -168,17 +195,19 @@ del juego: mantenlas fuera del repositorio.
 
 ## Límites y preguntas abiertas
 
-- El significado del dword de cabecera en +8, de los dwords de carpeta en +4/+8 y de los campos de
-  entrada `field0`/`field4` es **UNKNOWN** (Q-12).
+- Las relaciones aritméticas del dword de cabecera +8 y de los dwords de carpeta +4/+8 están
+  **CONFIRMED** para los 27 índices instalados; su semántica pretendida sigue siendo **UNKNOWN**
+  (Q-12). Los campos `field0`/`field4` de entrada siguen sin interpretarse.
 - La variante de entrada de 64 bytes se acepta en la fuente, pero no se observó en el juego
   instalado.
 - La búsqueda de carpeta por sufijo puede coincidir con una carpeta distinta si el nombre de una
-  carpeta es sufijo de otra; el impacto práctico es **UNKNOWN** (Q-13).
+  carpeta es sufijo de otra; se observaron 210 grupos con colisión de sufijo y el impacto práctico
+  es **UNKNOWN** (Q-13).
 - Los casos límite del sistema de archivos insensible a mayúsculas/minúsculas de Windows y otras
   builds del juego no se probaron.
 
 ## Fuentes
 
 - `src/Game/Files/GameArchive.cpp:13-331` (commit de UNI2-IM `0fb16f9d...`)
-- `docs/research/evidence-log.md` E-002, E-003
+- `docs/research/evidence-log.md` E-002, E-003, E-010
 - `schemas/resource-formats/data-archive-index.json`

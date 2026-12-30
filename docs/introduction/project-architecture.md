@@ -91,7 +91,7 @@ explicit rather than implicit.
 |---|---|
 | `errors.py` | Exception hierarchy: `NotAnIndexError`, `ArchiveIntegrityError`, `ArchiveExtractionError`, `PatError`, `PatExtractionError`, `RegistryError`, `DocsCheckError`, `DocsToolError`. |
 | `issues.py` | `Issue(severity, code, message)` with `error`/`warning` severities and stable machine-readable codes. |
-| `archive.py` | `ArchiveIndex` parser, `find`/`find_virtual`, `validate_entries`, `inspect_index_file`, `scan_game_dir`, `extract_entry`, `extract_virtual_path`. |
+| `archive.py` | `ArchiveIndex` parser, `find`/`find_virtual`, `validate_entries`, `inspect_index_file`, `scan_game_dir`, `extract_entry`, `extract_virtual_path`, shared `resolve_game_dir` (`UNI2_GAME_DIR` fallback). |
 | `pat.py` | `parse_pat`/`load_pat`, pattern/sprite/part/atlas structures, `rle_decode`, DDS header checks, `extract_dds`. |
 | `registry.py` | `load_registry`, `validate_registry`, `list_formats`, `get_format`. |
 | `checks.py` | `check_repository`: required files/sections, skills, translation completeness, links, registry, forbidden asset extensions. |
@@ -153,14 +153,22 @@ capabilities. Details: [MCP server](../mcp/README.md) and [Skills](../skills/REA
 - `tests/test_skills.py` verifies the four skills, `opencode.json` and skill-checker rejections.
 - `tests/test_translations.py` verifies translation completeness checks and the localized
   documentation/test links.
-- `tests/test_real_game.py` is opt-in via `UNI2_GAME_DIR` (path to the game's `d/` folder) and
-  skips otherwise. It scans the installation and, if present, extracts and validates
-  `grpdat/System/sys_combo00.pat` into a temporary directory. The full suite, CLI and MCP stdio
-  checks were also run with Windows Python 3.13.5 under Wine 10 (E-008).
+- `tests/test_real_game.py` is opt-in via `UNI2_GAME_DIR` (path to the game's `d/` folder,
+  documented in `.env.example`) and skips otherwise. It scans the installation and extracts to a
+  temporary directory the sample PAT plus edge-case PATs (optional `PANA`, `PRAS`, `PPTE`/`PGTE`
+  reference sizes). The 0.3.0 suite, CLI and MCP stdio checks were also run with Windows Python
+  3.13.5 under Wine 10 (E-008, E-009); 0.4.0 additions, including the new MCP env fallback, are
+  verified on Linux (E-021).
 - `examples/inspect_installation.py` demonstrates a read-only scan, extraction of a `.pat` to a
-  temporary directory and PAT summary.
-- `.github/workflows/ci.yml` runs the test suite, `registry validate`, `docs check`, CLI smoke
-  checks and an MCP stdio smoke test on Python 3.11, 3.12 and 3.13.
+  temporary directory and PAT summary; it shares the `UNI2_GAME_DIR` fallback with the CLI and
+  MCP tools.
+- `.env.example` documents `UNI2_GAME_DIR`; `.env` is ignored by `.gitignore` and never loaded
+  automatically. The CLI `archive scan`/`archive extract-path`, the example script and the MCP
+  `archive_scan`/`archive_extract_path` tools accept an omitted `d_dir` and fall back to
+  `UNI2_GAME_DIR`; an explicit argument overrides it.
+- `.github/workflows/ci.yml` runs the test suite (38 tests total: 35 synthetic/repository plus 3
+  opt-in real-game; without `UNI2_GAME_DIR` 35 pass and 3 skip), `registry validate`, `docs
+  check`, CLI smoke checks and an MCP stdio smoke test on Python 3.11, 3.12 and 3.13.
 
 ### 5. Repository checks (`checks.py`)
 

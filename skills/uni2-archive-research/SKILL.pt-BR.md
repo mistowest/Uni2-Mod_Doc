@@ -25,9 +25,14 @@ caminho de saída explícito.
 
 1. **Localize `d/`**. É o diretório contendo os índices de arquivo do jogo e os arquivos
    referenciados, não a raiz do jogo. Não adivinhe: pergunte o caminho ao usuário se estiver incerto.
-2. **Escaneie os índices** com a ferramenta MCP `archive_scan` (`{"d_dir": "..."}`) ou a CLI:
+   A CLI, o exemplo e as ferramentas de arquivo do MCP aceitam `UNI2_GAME_DIR` (veja `.env.example`)
+   quando `d_dir` é omitido; um caminho explícito o sobrescreve. O kit nunca carrega `.env`
+   automaticamente, então carregue-o no shell ou no ambiente do servidor MCP.
+2. **Escaneie os índices** com a ferramenta MCP `archive_scan` (`{"include_indexes": true}`, com
+   `d_dir` opcional quando `UNI2_GAME_DIR` está definido) ou a CLI:
    ```bash
-   PYTHONPATH=src python3 -m uni2_mod_doc archive scan "<game>/d" --indexes
+   # After setting UNI2_GAME_DIR (or pass "<game>/d" as the first argument)
+   PYTHONPATH=src python3 -m uni2_mod_doc archive scan --indexes
    ```
    Verifique `indexes_found == indexes_valid`, `errors == []`, contagens de pastas/entradas e tamanhos
    de registro de entrada (a instalação verificada usa registros de 80 bytes).
@@ -42,11 +47,12 @@ caminho de saída explícito.
    correspondência.
 5. **Extraia para um diretório temporário** com `archive_extract_path` ou:
    ```bash
-   PYTHONPATH=src python3 -m uni2_mod_doc archive extract-path "<game>/d" \
+   PYTHONPATH=src python3 -m uni2_mod_doc archive extract-path \
      "grpdat/System/sys_combo00.pat" "/tmp/uni2-research/sys_combo00.pat"
    ```
-   Saídas existentes são recusadas a menos que `force=true`; nunca force sobre um arquivo de origem.
-   Verifique o `bytes_written` relatado e o SHA-256.
+   `d_dir` é omitido aqui porque `UNI2_GAME_DIR` está definido; passe-o explicitamente para
+   sobrescrever. Saídas existentes são recusadas a menos que `force=true`; nunca force sobre um
+   arquivo de origem. Verifique o `bytes_written` relatado e o SHA-256.
 6. **Encaminhe por conteúdo**. Para arquivos `.pat` use a skill `uni2-pat-inspection`. Para outras
    extensões, relate apenas o que foi verificado; layouts de `.ha6`, `.pal`, `fbxex`, áudio e replay
    não são analisados por este kit.

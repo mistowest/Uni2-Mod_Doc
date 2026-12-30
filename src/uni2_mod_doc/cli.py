@@ -26,9 +26,13 @@ def _print_issues(issues: Sequence[Issue | dict[str, Any]]) -> None:
             print(f"{issue.severity}: [{issue.code}] {issue.message}")
 
 
+def _resolve_d_dir(value: str | None) -> str:
+    return archive.resolve_game_dir(value)
+
+
 # ------------------------------------------------------------------- archive
 def _cmd_archive_scan(args: argparse.Namespace) -> int:
-    scan = archive.scan_game_dir(args.d_dir)
+    scan = archive.scan_game_dir(_resolve_d_dir(args.d_dir))
     payload = scan.summary_dict(include_indexes=args.indexes)
     if args.json:
         _emit_json(payload)
@@ -124,7 +128,7 @@ def _cmd_archive_extract(args: argparse.Namespace) -> int:
 
 def _cmd_archive_extract_path(args: argparse.Namespace) -> int:
     result = archive.extract_virtual_path(
-        args.d_dir,
+        _resolve_d_dir(args.d_dir),
         args.virtual_path,
         args.output,
         force=args.force,
@@ -287,7 +291,11 @@ def build_parser() -> argparse.ArgumentParser:
     archive_sub = archive_parser.add_subparsers(dest="archive_command", required=True)
 
     p = archive_sub.add_parser("scan", help="validate every index file in a d/ directory")
-    p.add_argument("d_dir", help="path to the game's d/ folder")
+    p.add_argument(
+        "d_dir",
+        nargs="?",
+        help="path to the game's d/ folder (default: UNI2_GAME_DIR)",
+    )
     p.add_argument("--json", action="store_true", help="emit JSON")
     p.add_argument("--indexes", action="store_true", help="include per-index details")
     p.set_defaults(func=_cmd_archive_scan)
@@ -316,7 +324,11 @@ def build_parser() -> argparse.ArgumentParser:
     p = archive_sub.add_parser(
         "extract-path", help="extract an entry by virtual path from a d/ directory"
     )
-    p.add_argument("d_dir", help="path to the game's d/ folder")
+    p.add_argument(
+        "d_dir",
+        nargs="?",
+        help="path to the game's d/ folder (default: UNI2_GAME_DIR)",
+    )
     p.add_argument("virtual_path", help="virtual path, for example grpdat/System/sys_combo00.pat")
     p.add_argument("output", help="destination file")
     p.add_argument("--force", action="store_true", help="replace an existing output file")

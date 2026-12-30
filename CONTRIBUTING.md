@@ -77,6 +77,10 @@ python3 -m pip install -e .
 python3 -m unittest discover -s tests -t . -v
 uni2-mod-doc docs check --root .
 uni2-mod-doc registry validate --root .
+
+# Optional: copy .env.example to .env, set UNI2_GAME_DIR to the game's d/ directory,
+# source it explicitly (set -a; . ./.env; set +a), then run real-game/CLI/MCP checks
+# without repeating the path. Never commit .env.
 ```
 
 - Supported Python versions: 3.11, 3.12, 3.13. Use the standard library only; CI does not install
@@ -88,7 +92,9 @@ uni2-mod-doc registry validate --root .
   `docs check` and `tests/test_skills.py`; translation changes are checked by `docs check` and
   `tests/test_translations.py`.
 - Game-dependent tests are opt-in: set `UNI2_GAME_DIR` to the game's `d/` directory to enable them
-  (see `tests/test_real_game.py`). They must skip cleanly when the variable is unset.
+  (see `.env.example` and `tests/test_real_game.py`). They must skip cleanly when the variable is
+  unset. CLI `archive scan`/`archive extract-path`, the example and the MCP archive tools fall
+  back to the same variable when `d_dir` is omitted; explicit paths still override it.
 - Keep documentation links relative and valid; `docs check` verifies internal links and complete
   pt-BR/Spanish translations. Every English doc change needs matching mirror updates.
 

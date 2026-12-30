@@ -440,6 +440,30 @@ class ScanResult:
         return data
 
 
+GAME_DIR_ENV = "UNI2_GAME_DIR"
+
+
+def resolve_game_dir(value: str | os.PathLike[str] | None = None) -> str:
+    """Return an explicit game ``d/`` path or the ``UNI2_GAME_DIR`` fallback.
+
+    An explicit argument always wins, so existing scripts can keep passing the
+    path directly. When it is omitted, ``UNI2_GAME_DIR`` (documented in
+    ``.env.example``) is used; the CLI, example script and MCP tools all share
+    this resolution rule.
+    """
+
+    if value is not None:
+        resolved = os.fspath(value)
+    else:
+        resolved = os.environ.get(GAME_DIR_ENV)
+    if not resolved:
+        raise ArchiveError(
+            "d/ directory not given; pass it as an argument or set "
+            f"{GAME_DIR_ENV} (see .env.example)"
+        )
+    return resolved
+
+
 def scan_game_dir(d_dir: str | os.PathLike[str]) -> ScanResult:
     """Scan a game ``d/`` directory for data archive indexes.
 

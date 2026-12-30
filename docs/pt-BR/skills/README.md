@@ -1,6 +1,6 @@
 # Skills
 
-**Status (desde 0.2.0; traduções de referência em 0.3.0):** o repositório distribui quatro Agent
+**Status (desde 0.2.0; traduções de referência em 0.3.0; orientação de `UNI2_GAME_DIR` em 0.4.0):** o repositório distribui quatro Agent
 Skills locais em [`skills/`](../../../skills). Elas codificam fluxos de trabalho apoiados pela
 implementação verificada em modo somente leitura: pesquisa de arquivos, inspeção de PAT, referência
 de add-ons do UNI2-IM e contribuição para este repositório. Nenhuma skill promete reconstrução,
@@ -14,7 +14,7 @@ ferramentas MCP correspondentes e os comandos CLI.
 
 | ID da skill | Use para | Capacidades apoiadas na fonte |
 |---|---|---|
-| [`uni2-archive-research`](../../../skills/uni2-archive-research/SKILL.pt-BR.md) | Localizar, validar e extrair entradas de um diretório `d/`; planejar a colocação de File Mods do UNI2-IM. | `archive scan/info/list/extract/extract-path`, MCP `archive_*`, docs do formato de índice. |
+| [`uni2-archive-research`](../../../skills/uni2-archive-research/SKILL.pt-BR.md) | Localizar, validar e extrair entradas de um diretório `d/`; planejar a colocação de File Mods do UNI2-IM. | `archive scan/info/list/extract/extract-path` (fallback de ambiente via `UNI2_GAME_DIR`), MCP `archive_*`, docs do formato de índice. |
 | [`uni2-pat-inspection`](../../../skills/uni2-pat-inspection/SKILL.pt-BR.md) | Inspeção estrutural de `.pat`, validação, resumo RLE/DDS e extração temporária de DDS. | `pat inspect/validate/extract-dds`, MCP `pat_*`, docs de PAT/DDS. |
 | [`uni2-improvement-mod-addons`](../../../skills/uni2-improvement-mod-addons/SKILL.pt-BR.md) | Responder perguntas sobre manifesto/módulo/Lua/nativo/asset-pack/distribuição do UNI2-IM e orientar a autoria de add-ons. | Docs do UNI2-IM verificados na fonte e fixados no commit `0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b`, registro de discrepâncias. |
 | [`uni2-mod-doc-contributor`](../../../skills/uni2-mod-doc-contributor/SKILL.pt-BR.md) | Alterar este repositório: evidências, registro, docs, testes, ferramentas MCP, skills. | Metodologia de pesquisa, contrato do registro, verificações/testes, evidence log. |

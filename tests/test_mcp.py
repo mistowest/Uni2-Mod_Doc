@@ -37,15 +37,27 @@ EXPECTED_TOOLS = {
 }
 
 
-def _subprocess_env() -> dict[str, str]:
+def _subprocess_env(
+    overrides: dict[str, str] | None = None,
+    remove: tuple[str, ...] = (),
+) -> dict[str, str]:
     env = os.environ.copy()
     existing = env.get("PYTHONPATH")
     env["PYTHONPATH"] = str(SRC_DIR) + ((os.pathsep + existing) if existing else "")
+    for key in remove:
+        env.pop(key, None)
+    if overrides:
+        env.update(overrides)
     return env
 
 
 def run_mcp(
-    messages: list[Any], *, root: Path = REPO_ROOT, timeout: int = 60
+    messages: list[Any],
+    *,
+    root: Path = REPO_ROOT,
+    timeout: int = 60,
+    env_overrides: dict[str, str] | None = None,
+    remove_env: tuple[str, ...] = (),
 ) -> tuple[list[dict[str, Any]], subprocess.CompletedProcess[str]]:
     lines = [
         message if isinstance(message, str) else json.dumps(message, ensure_ascii=False)
@@ -67,7 +79,7 @@ def run_mcp(
         text=True,
         encoding="utf-8",
         cwd=REPO_ROOT,
-        env=_subprocess_env(),
+        env=_subprocess_env(env_overrides, remove_env),
         timeout=timeout,
     )
     responses: list[dict[str, Any]] = []
@@ -93,8 +105,16 @@ def initialize_message(request_id: int, version: str = "2025-06-18") -> dict[str
 class McpScript:
     """Build a batch of JSON-RPC messages and inspect responses by id."""
 
-    def __init__(self, *, root: Path = REPO_ROOT) -> None:
+    def __init__(
+        self,
+        *,
+        root: Path = REPO_ROOT,
+        env_overrides: dict[str, str] | None = None,
+        remove_env: tuple[str, ...] = (),
+    ) -> None:
         self.root = root
+        self.env_overrides = env_overrides
+        self.remove_env = remove_env
         self.messages: list[Any] = []
         self._next_id = 1
         self.responses: list[dict[str, Any]] = []
@@ -127,7 +147,12 @@ class McpScript:
         return self.request("tools/call", params)
 
     def run(self) -> "McpScript":
-        self.responses, self.proc = run_mcp(self.messages, root=self.root)
+        self.responses, self.proc = run_mcp(
+            self.messages,
+            root=self.root,
+            env_overrides=self.env_overrides,
+            remove_env=self.remove_env,
+        )
         self.by_id = {
             response.get("id"): response
             for response in self.responses
@@ -300,6 +325,48 @@ class McpProtocolTests(unittest.TestCase):
 
         for request_id in (traversal_id, unknown_kind_id, missing_id, non_markdown_id):
             self.assertEqual(script.error(request_id)["code"], -32002)
+
+    def test_archive_tools_env_fallback(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp = Path(tmp_dir)
+            game_dir = tmp / "d"
+            pat_bytes = build_pat_bytes()
+            write_archive_fixture(
+                game_dir,
+                entries=[FixtureEntry("grpdat\\System", "demo.pat", pat_bytes)],
+            )
+            output = tmp / "from-env.pat"
+
+            script = McpScript(
+                root=REPO_ROOT, env_overrides={"UNI2_GAME_DIR": str(game_dir)}
+            )
+            script.request("initialize", initialize_message(0)["params"])
+            scan_id = script.call("archive_scan", {"include_indexes": True})
+            extract_id = script.call(
+                "archive_extract_path",
+                {
+                    "virtual_path": "grpdat/System/demo.pat",
+                    "output": str(output),
+                },
+            )
+            script.run()
+            assert script.proc is not None
+            self.assertEqual(script.proc.returncode, 0, script.proc.stderr)
+            self.assertEqual(script.proc.stderr, "")
+            scan = script.payload(scan_id)
+            self.assertTrue(scan["ok"])
+            self.assertEqual(scan["entries"], 1)
+            extracted = script.payload(extract_id)
+            self.assertEqual(extracted["bytes_written"], len(pat_bytes))
+            self.assertEqual(output.read_bytes(), pat_bytes)
+
+            no_env = McpScript(root=REPO_ROOT, remove_env=("UNI2_GAME_DIR",))
+            no_env.request("initialize", initialize_message(0)["params"])
+            missing_id = no_env.call("archive_scan", {})
+            no_env.run()
+            assert no_env.proc is not None
+            self.assertEqual(no_env.proc.returncode, 0, no_env.proc.stderr)
+            self.assertIn("UNI2_GAME_DIR", no_env.tool_error(missing_id))
 
     def test_archive_and_pat_tools_end_to_end(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:

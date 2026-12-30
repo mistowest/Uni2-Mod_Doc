@@ -21,15 +21,25 @@ Exige Python 3.11 ou mais recente; não há dependências de terceiros.
 
 ### `archive scan` encontra 0 índices
 
-Passe o diretório **`d/` do jogo**, não a raiz do jogo:
+Passe o diretório **`d/` do jogo**, não a raiz do jogo, ou configure `UNI2_GAME_DIR`:
 
 ```bash
 uni2-mod-doc archive scan "/path/to/UNDER NIGHT IN-BIRTH II Sys Celes/d"
+# or copy .env.example to .env, set UNI2_GAME_DIR, source it, then:
+uni2-mod-doc archive scan
 ```
 
-O scanner só olha arquivos regulares diretamente no diretório que você passa. Arquivos menores que 64
-bytes ou maiores que 32 MiB, e arquivos que não satisfazem as regras de cabeçalho/tamanho de índice, são
-contados como arquivos não índice pulados (CONFIRMED: `src/uni2_mod_doc/archive.py`).
+O scanner só olha arquivos regulares diretamente no diretório que você passa ou que a variável de
+ambiente fornece. Arquivos menores que 64 bytes ou maiores que 32 MiB, e arquivos que não satisfazem
+as regras de cabeçalho/tamanho de índice, são contados como arquivos não índice pulados (CONFIRMED:
+`src/uni2_mod_doc/archive.py`).
+
+### `archive scan` diz `d/ directory not given`
+
+Nem um argumento `d_dir` nem `UNI2_GAME_DIR` foi fornecido. Passe o diretório `d/` do jogo
+explicitamente ou defina `UNI2_GAME_DIR` (copie `.env.example` para `.env`, edite-o e carregue-o com
+`set -a; . ./.env; set +a`). O `.env` nunca é carregado automaticamente, e a CLI, o exemplo e as
+ferramentas MCP de arquivo retornam erro quando nenhuma das duas fontes está presente.
 
 ### `archive extract` se recusa a sobrescrever
 
@@ -176,8 +186,10 @@ UNI2_GAME_DIR="/path/to/UNDER NIGHT IN-BIRTH II Sys Celes/d" \
   PYTHONPATH=src python3 -m unittest tests.test_real_game -v
 ```
 
-É somente leitura, extrai no máximo um `.pat` para um diretório temporário e o apaga. Sem a variável,
-ele é pulado de forma limpa para que a CI nunca precise de arquivos do jogo.
+A mesma variável pode ser armazenada em `.env` (ignorado pelo git) e carregada antes da execução.
+Os três testes opcionais são somente leitura, extraem arquivos `.pat` de amostra/casos extremos para
+diretórios temporários e os apagam. Sem a variável, eles são pulados de forma limpa para que a CI
+nunca precise de arquivos do jogo.
 
 ## Comportamento do UNI2-IM
 

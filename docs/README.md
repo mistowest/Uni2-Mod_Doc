@@ -72,10 +72,10 @@ rebuilt.
 | [Format index](formats/README.md) | — | Registry overview and how to add a format. |
 | [Data archive index](formats/data-archive-index.md) | CONFIRMED | `d/` index layout, lookup semantics, validation, extraction. |
 | [PAniDataFile (.pat)](formats/panidatafile-pat.md) | CONFIRMED (subset) | Signature, patterns, sprites, parts, atlases, RLE, DDS, limits. |
-| [DDS output](formats/dds.md) | CONFIRMED | Header layout as produced by PAT atlases and what is validated. |
-| [HA6](formats/ha6.md) | UNKNOWN | What is known to exist; no layout. |
-| [Palette (.pal)](formats/pal.md) | UNKNOWN | Existence and related UNI2-IM features; no layout. |
-| [fbxex stage model](formats/fbxex-stage-model.md) | UNKNOWN | UNI2-IM wiki claims, our observations, what must be verified. |
+| [DDS output](formats/dds.md) | CONFIRMED | Header layout as produced by PAT atlases, PAT atlas census (911/911 valid) and loose-DDS structural survey (2,809), limits. |
+| [HA6](formats/ha6.md) | UNKNOWN | Structural observations (shared prefix, raw tag occurrences) only; no grammar or tooling. |
+| [Palette (.pal)](formats/pal.md) | UNKNOWN | Fixed size/header/block and BasePals correlation observations only; no parser or tooling. |
+| [fbxex stage model](formats/fbxex-stage-model.md) | UNKNOWN | Structural 29-file/JSON comparison and `.img` observations; conversion/rebuild unverified, no tooling. |
 
 ### MCP and Skills
 
@@ -88,8 +88,8 @@ rebuilt.
 
 | Page | What it covers |
 |---|---|
-| [Game structure](game-structure/README.md) | Installation layout, `d/` inventory, executables, build metadata. |
-| [Extraction](extraction/README.md) | Safe extraction workflow, output hygiene, legal/asset rules. |
+| [Game structure](game-structure/README.md) | Installation layout, `d/` inventory, executables, build metadata, index field correlations. |
+| [Extraction](extraction/README.md) | Safe extraction workflow, `UNI2_GAME_DIR` convenience, output hygiene, legal/asset rules. |
 | [Sprites](sprites/README.md) | PAT sprite/part/atlas model as far as verified; limits. |
 | [Palettes](palettes/README.md) | UNI2-IM palette features vs. unverified `.pal` binary layout. |
 | [Animation](animation/README.md) | Patterns and sprite fields; what "animation" is and is not verified. |

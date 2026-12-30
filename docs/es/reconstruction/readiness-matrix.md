@@ -5,22 +5,23 @@ Esta matriz es el resumen autoritativo de lo que el kit puede hacer por formato 
 codificado en su payload) y **escribir/reconstruir**. La preparación para escribir está condicionada
 por los criterios de [README.md](README.md).
 
-**Instantánea:** `uni2-mod-doc` 0.3.0, 2026-12-30. Ningún flag `write` o `reconstruct` es verdadero
+**Instantánea:** `uni2-mod-doc` 0.4.0, 2026-12-30. Ningún flag `write` o `reconstruct` es verdadero
 en ningún archivo de metadatos del registro, `reconstruction_implied` es `false` en todas partes, y
-las herramientas MCP, skills de 0.2.0 y la documentación localizada de 0.3.0 no añaden ninguna
-superficie de escritura/reconstrucción.
+las herramientas MCP, skills y documentación localizada no añaden ninguna superficie de
+escritura/reconstrucción. Los relevamientos de solo lectura de 0.4.0 añadieron evidencia agregada y
+scripts externos, no herramientas del registro.
 
 ## Formatos registrados
 
 | Formato | Confianza | Leer | Validar | Extraer | Decodificar | Escribir / reconstruir | Aceptación en runtime | Principales bloqueos |
 |---|---|---|---|---|---|---|---|---|
-| Índice de archivo `d/` (`data-archive-index`) | CONFIRMED | Sí | Sí (más estricto que UNI2-IM) | Sí, entradas individuales | n/a | **No** | No probado | Dwords desconocidos de cabecera/carpeta/entrada; sin escritor de índice/archivo; expectativas desconocidas del motor; G1–G5. |
-| `PAniDataFile` (`.pat`, `panidatafile-pat`) | CONFIRMED (subconjunto estructural) | Sí, subconjunto de etiquetas de `PatReader` | Sí (comprobaciones estructurales + DDS/RLE) | Payloads DDS de atlas | Sí para atlas RLE | **No** | No probado | Q-01 etiquetas desconocidas; Q-02 semántica de campos; Q-03 IDs de atlas compartidos; sin codificador RLE; sin escritor; solo 3 de 591 archivos examinados; G1–G5. |
-| RLE de atlas PAT (`pat-rle-atlas`) | CONFIRMED | Sí | Sí (finalización/consumo) | n/a | Sí | **No** (sin codificador) | No probado | Codificador e ida y vuelta no probados; casos extremos (por ejemplo count 0, bytes sobrantes del flujo) no se relevaron en todos los archivos; G2–G4. |
-| Contenedor de textura DDS (`dds`) | CONFIRMED (cabecera + payloads observados) | Cabecera/metadatos | Cabecera/dimensiones/tamaño | Sí, bytes de payload de PAT | Sin decodificación de píxeles | **No** | No probado | Sin códec de píxeles, sin escritor DDS, mipmaps/otros formatos no verificados; DDS sueltos de escenario no examinados; G1–G4. |
-| HA6 (`ha6`) | UNKNOWN | No | No | Solo copia genérica de archivo | No | **No** | No probado | Diseño totalmente desconocido; Q-06. |
-| PAL (`pal`) | UNKNOWN | No | No | Solo copia genérica de archivo | No | **No** | No probado | Diseño desconocido; no debe inferirse de los PNG `BasePals`; Q-05. |
-| Modelo de escenario fbxex (`fbxex-stage-model`) | UNKNOWN | No | No | Solo copia genérica de archivo | No | **No** | No probado | Afirmaciones de la wiki sin verificar; diseño del contenedor desconocido; Q-07. |
+| Índice de archivo `d/` (`data-archive-index`) | CONFIRMED | Sí | Sí (más estricto que UNI2-IM) | Sí, entradas individuales | n/a | **No** | No probado | Significado pretendido de los dwords correlacionados de cabecera/carpeta/entrada; 210 grupos de colisión de sufijo; sin escritor de índice/archivo; expectativas desconocidas del motor; G1–G5. |
+| `PAniDataFile` (`.pat`, `panidatafile-pat`) | CONFIRMED (subconjunto estructural) | Sí, subconjunto de etiquetas de `PatReader` más campos opcionales PANA/PRAS/PPTE/PGTE | Sí (comprobaciones estructurales + DDS/RLE) | Payloads DDS de atlas | Sí para atlas RLE | **No** | No probado | Q-01 frecuencia de etiquetas desconocidas; Q-02 semántica de campos; Q-03 IDs de atlas compartidos (64,891/88,082 referencias); 8 grupos atípicos de `PPSS` deduplicados; sin codificador RLE; sin escritor; G1–G5. |
+| RLE de atlas PAT (`pat-rle-atlas`) | CONFIRMED | Sí | Sí (finalización/consumo) | n/a | Sí | **No** (sin codificador) | No probado | Codificador e ida y vuelta no probados; casos extremos construidos sintéticamente pero no todos relevados exhaustivamente; G2–G4. |
+| Contenedor de textura DDS (`dds`) | CONFIRMED (cabecera + payloads observados) | Cabecera/metadatos | Cabecera/dimensiones/tamaño | Sí, bytes de payload de PAT | Sin decodificación de píxeles | **No** | No probado | Sin códec de píxeles, sin escritor DDS; DDS sueltos relevados solo estructuralmente (2,809 archivos; 15 archivos de UI con mipmaps); semántica de `NVT3`/dword 72 UNKNOWN; G1–G4. |
+| HA6 (`ha6`) | UNKNOWN | No | No | Solo copia genérica de archivo | No | **No** | No probado | Solo se observaron el prefijo de 49 bytes y ocurrencias de etiquetas sin procesar; gramática/semántica completas UNKNOWN; Q-06. |
+| PAL (`pal`) | UNKNOWN | No | No | Solo copia genérica de archivo | No | **No** | No probado | Solo se observaron el diseño de 133,136 B y la correlación bloque/PLTE; semántica de formato/slot UNKNOWN; no debe inferirse de los PNG `BasePals` ni del formato `.pal` propio de UNI2-IM; Q-05. |
+| Modelo de escenario fbxex (`fbxex-stage-model`) | UNKNOWN | No | No | Solo copia genérica de archivo | No | **No** | No probado | Solo 29 `bg.fbx.bin` comparados estructuralmente con `bg.fbx.json`; semántica de conversión/runtime y reconstrucción byte a byte no probadas; Q-07. |
 
 "Copia genérica de archivo solo" significa que el comando `archive extract`, independiente de
 formato, puede copiar los bytes de la entrada; no los interpreta ni valida.
@@ -29,12 +30,13 @@ formato, puede copiar los bytes de la entrada; no los interpreta ni valida.
 
 | Dominio | Qué se sabe | Herramientas | Estado de reconstrucción |
 |---|---|---|---|
-| Audio (entradas `.wav`, packs de sonido) | 11,907 entradas `.wav`; módulos `Music`/`VoicesAndSound` de UNI2-IM; afirmaciones de la wiki sobre sustitución por Ogg Vorbis | Ninguna (solo copia de archivo) | **No**; formatos y reglas de sustitución no verificados (Q-08). |
-| Replays | Funciones `uni2.replay` registradas, incluidos helpers de replay compacto; los archivos viven fuera de `d/` | Ninguna | **No**; diseño desconocido (Q-09). |
-| Animación | Hay patterns/sprites en `.pat`; no se verificaron datos de timing/keyframe | Solo inspección estructural de PAT | **No**; semántica y reproducción desconocidas. |
-| Paletas (runtime) | Módulo `Palettes` y búsqueda de PNG `BasePals` confirmados en la fuente | Ninguna | **No**; diseño de la hoja `BasePals` desconocido (Q-10), `.pal` desconocido (Q-05). |
-| Personajes | Entradas en `data/` y recuento de `.ha6`; convención de nombres `BasePals` | Solo copia de archivo | **No**; formatos de datos de personaje desconocidos (Q-06). |
-| Escenarios | Entradas `bg`, nombres de archivos de escenario, formato del pack `StageIcons` analizado por la fuente de UNI2-IM (no por nuestro kit) | Solo copia de archivo | **No**; formatos de modelo/textura/lista no verificados (Q-07). |
+| Audio (entradas `.wav`, packs de sonido) | 11,907 entradas `.wav`, todas RIFF/WAVE PCM tag 1, 48 kHz, 16 bits, 0 errores de análisis; 29 listas de audio / 5,794 atributos `file=`; auditoría de fuente de UNI2-IM del código de listas/packs de sonido (E-020) | Ninguna (solo copia de archivo) | **No**; reglas de sustitución/conversión/caché en runtime UNKNOWN (Q-08). |
+| Replays | Solo agregados de 918 archivos `.rep`: envoltorio `UNI2IMRP` v3, deflate OK 918/918, magic de payload `MBTLReplayFile\0\0`; auditoría de fuente (E-015) | Ninguna | **No**; semántica de registros internos y comportamiento en runtime UNKNOWN (Q-09). |
+| Animación | Patrones/sprites en `.pat`; censo estructural 591/591; no se verificaron datos de timing/keyframe | Solo inspección estructural de PAT | **No**; semántica y reproducción UNKNOWN. |
+| Paletas (runtime) | Módulo `Palettes` y búsqueda de PNG `BasePals` confirmados en la fuente; 30 PNG instalados inspeccionados estructuralmente; `.pal` relevado solo estructuralmente | Ninguna | **No**; diseño de la hoja `BasePals` (Q-10) y `.pal` (Q-05) UNKNOWN. |
+| Personajes | Entradas en `data/` y 143 `.ha6`; 112 `.cg` y 113 manifiestos de proyecto relevados; convención de nombres `BasePals` | Solo copia de archivo | **No**; formatos de datos de personaje UNKNOWN (Q-06). |
+| Escenarios | 29 directorios de escenario con `bg.fbx.bin` estructuralmente comparables con `bg.fbx.json`; 84 cabeceras `.img`; 735 `.dds` de escenario; formato del pack `StageIcons` leído por la fuente de UNI2-IM (no por nuestro kit) | Solo copia de archivo | **No**; semántica de modelo/textura/lista UNKNOWN (Q-07, Q-15). |
+| Listas, CSV, TXT, `.cg`, `.img` | Relevamientos agregados estructurales: 170 `.lst`, 1,785 `.csv`, 924 `.txt`, 112 `.cg`, 84 `.img` (E-012, E-013, E-018) | Solo copia de archivo | **No**; sin analizadores ni escritores en el kit. |
 
 ## Lista de puertas para un futuro escritor
 

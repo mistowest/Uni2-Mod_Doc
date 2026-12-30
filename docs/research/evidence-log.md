@@ -5,8 +5,11 @@ repository. Inputs are hashed; extracted outputs are never committed. Paths such
 `/tmp/opencode/verify` are temporary working directories on the research machine.
 
 Environment: Linux host, Python 3.13.5, `uni2-mod-doc` 0.1.0 (E-001–E-006) / 0.2.0 (E-007–E-008) /
-0.3.0 (E-009), UNI2-IM source at commit `0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b` (v1.1.4),
-Steam installation of app `2076010`.
+0.3.0 (E-009) / 0.4.0 (E-010–E-021), UNI2-IM source at commit
+`0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b` (v1.1.4), Steam installation of app `2076010`.
+Read-only survey scripts and raw JSON results for 0.4.0 live outside the repository; only
+aggregate counts, hashes and paths needed as evidence are recorded here. No game assets or
+player identifiers are committed.
 
 ---
 
@@ -460,8 +463,406 @@ verified.
 
 ---
 
+## E-010 — Archive index extra-field correlations (2026-12-30)
+
+Scope: read-only statistical analysis of all 27 installed index files (1,126 folders, 20,188
+entries; see E-003) using an external research script. Only aggregate relations were recorded;
+no game files were modified.
+
+- Header dword at +8 equals both the referenced archive file size and the sum of entry sizes in
+  27/27 indexes (range 124 – 2,046,465,225 bytes).
+- Folder dword at +4 equals the cumulative entry count before that folder in 1,126/1,126 folders.
+- Folder dword at +8 follows `u2[0] = 0; u2[i] = (u2[i-1] + start_offset_i) mod 2^32`, where
+  `start_offset_i` is the sum of entry sizes in earlier folders, in 1,126/1,126 folders.
+- Folder entry regions are contiguous with zero gaps and no overlaps in all indexes; the first
+  folder starts at archive offset 0 in 27/27 indexes.
+- Exact duplicate folder groups: 0. Suffix-collision groups: 210 (group sizes: 2→4, 9→147,
+  10→2, 18→29, 29→28). Eight language-prefixed trees (`___English` … `___T_Chinese`) each have 73
+  folders. 1,239 file names occur in more than one folder (most frequent: `winmes.csv`, 224).
+- Entry `field0` (always 0) and `field4` (often a DDS surface size) remain uninterpreted.
+
+**Confidence:** CONFIRMED (this project) for the arithmetic relations and counts above;
+**UNKNOWN** for the intended semantics of the fields and the reason for suffix collisions (Q-12,
+Q-13).
+
+---
+
+## E-011 — Full `.pat` census and parser extensions (2026-12-30)
+
+Scope: all 591 `.pat` archive entries (1,689,309,167 bytes) were extracted one at a time to
+memory/temporary storage and parsed read-only with the toolkit's PAT parser plus 0.4.0 extensions
+(optional `PANA`, `PRAS` payload, `PPTE`/`PGTE` reference sizes). Aggregate counts only; no `.pat`
+content is committed.
+
+Census totals:
+
+- 591/591 files parsed with **0 issues**; 78,422 patterns, 675,695 sprites, 93,938 parts and 911
+  atlases; 911/911 atlases carry a valid DDS header; 480 direct + 431 RLE atlases; all 431 RLE
+  atlases decoded to exactly `plainLen` and consumed their stream.
+- Atlas formats: numeric `21` = 583, `DXT5` = 318, `DXT1` = 10.
+- 12 unnamed patterns (no `PANA`) in 3 files:
+  - `data\_coloredit\edit_chr024.pat` (SHA-256
+    `27efc5a85876c5efb6be0ce1c343131f7e9a13e12cafde1b07a772e77a5088dd`): 6 unnamed of 728
+    patterns, 556 parts, 2 atlases.
+  - `data\_csel\csel_chr007.pat` and `grpdat\Network\new\avater\ava_chr007.pat` (byte-identical,
+    SHA-256 `fb9803d4b4cf2e86aafdbddd4ade880c8a0f4743ac7729a8cf9423c7fa6d44fb`): 3 unnamed each
+    of 725 patterns, 600 parts, 1 atlas.
+- `PRAS` payload (two i32 at +4/+8): 1,772 occurrences — 882 each in
+  `data\_coloredit\edit_chr027.pat` and `data\chr027\chr027.pat`, 4 each in
+  `data\_coloredit\edit_chr020.pat` and `data\chr020\chr020.pat`. Payload pairs: `(0,-100)` 868,
+  `(0,-200)` 852, `(0,-110)` 16, `(0,-10)` 8, `(0,-114)` 8, `(0,-115)` 8, `(0,-50)` 4,
+  `(0,-55)` 4, `(0,-57)` 4.
+- `PPTE` (part reference size, two u16 at +4) present in 93,938/93,938 parts; dimension range
+  32–2,048, no zero dimensions. Most frequent pairs: 1024×1024 (56,672), 2048×2048 (19,545),
+  512×512 (8,137), 2048×1024 (5,842), 512×256 (1,295), 1024×2048 (908), 1024×512 (733),
+  256×256 (543), 128×128 (228). `PGTE` present in 911/911 atlases; most frequent: 1024×1024 (298),
+  512×256 (253), 512×512 (177), 256×256 (57), 2048×2048 (55), 128×128 (38), 2048×1024 (26).
+- Duplicate pattern names: 25 files, 150 excess occurrences. Missing sprite→part references: 0.
+  Non-zero `PPTP` atlas references: 88,082, of which 64,891 (73.67%) point to an atlas ID not
+  embedded in the same file; 543 files have at least one such reference, 44 files have all
+  references embedded; 121 distinct missing atlas IDs and 20 distinct present IDs were observed.
+- `PPSS` size relation: `width == (PPUV.w * PPTE.width) // 256` and the equivalent height formula
+  hold for 93,915/93,938 parts (99.976%). Mismatches: 14 width, 21 height, 12 both (23 union
+  parts; 8 deduplicated groups). Affected part IDs only: 117, 120, 121, 123, 124, 175, 390, 393,
+  756; paths in `grpdat\CSel\csel00.pat` across the 8 language trees and base, `data\_coloredit`
+  / `data` files for `chr012` (6 parts each) and `chr019` (1 part each). Pattern/part names are
+  intentionally not reproduced.
+
+Parser extension and tests:
+
+- The repo parser now treats `PANA` as optional: when absent it records an empty name,
+  `has_pana=false` and `counts.patterns_without_pana`, and continues the structural walk. UNI2-IM's
+  `PatReader.cpp` stops the entire pattern walk at a missing `PANA`; this is an intentional
+  extension, recorded in [doc-source-discrepancies.md](doc-source-discrepancies.md).
+- `PRAS` is exposed as `pras` (two i32); `PPTE`/`PGTE` low 16-bit pairs are exposed as
+  `reference_size` for parts and atlases. Runtime meaning of these fields is **UNKNOWN**.
+- Synthetic test `test_optional_pana_pras_ppte_and_pgte`; opt-in real-game test
+  `test_edge_file_unnamed_patterns_and_reference_sizes` covers `edit_chr024.pat`,
+  `csel_chr007.pat`/`ava_chr007.pat` and `edit_chr027.pat` (882 `PRAS` with first int 0).
+
+**Confidence:** CONFIRMED (this project) for the structural census and parser behaviour;
+**UNKNOWN** for runtime meaning of `PRAS`, `PPTE`/`PGTE` reference sizes, shared atlas resolution
+and the 8 `PPSS` outlier groups.
+
+---
+
+## E-012 — `.cg` BMP Cutter3 survey (2026-12-30)
+
+Scope: all 112 `.cg` archive entries (1,769,872,720 bytes; min 465,712, max 143,221,416), read-only
+aggregate parse; no images or palettes exported into the repository.
+
+- All 112 begin with the `BMP Cutter3` signature. Header table offset is `0x2014`; page count is
+  `u32@0x2014`, alignment count `u32@0x201c`, image count `u32@0x2020` (8212 decimal = `0x2014`).
+- Families: `_coloredit`/other 28 files (19,959,448 B; 309 pages, 133 images, 4,394 alignments),
+  `_csel` 28 (34,572,440 B; 528/495/9,004), `chr` 28 (1,636,933,352 B; 24,801/20,819/434,158),
+  `avater` 28 (78,407,480 B; 1,192/1,181/20,670). Totals: 26,830 pages, 22,628 images, 468,226
+  alignments.
+- All 22,628 images have `typeId 0` and 8 bpp; all alignment width, height, source X and source Y
+  values are multiples of 32 (and 16); 16-pixel cell collisions = 0; parse errors = 0; embedded
+  palette is non-zero in 112/112 files.
+- UNI2-IM source: `src/Game/Customize/CgImage.cpp:15-25,70-135,380-459,470-505,546+` (reader
+  structures and the targeted `edit_chrNNN.ha6` scan noted in E-019).
+
+**Confidence:** CONFIRMED (this project) for structural counts and field ranges; **UNKNOWN** for
+runtime meaning and decoding semantics. No toolkit parser is added.
+
+---
+
+## E-013 — Lists, CSV, TXT, project manifests and other text/data entries (2026-12-30)
+
+Scope: read-only aggregate survey of `.lst`, `.csv`, `.txt`, `.json`, `.dat`, `.bmp`, `.png`,
+`.ini` and `.fnt` archive entries. File contents are not reproduced in the repository.
+
+- **`.lst`**: 170 files, 17,673,872 B (min 328, max 179,144); families `data_effect` 2,
+  `_coloredit` 28, `_csel` 28, `data_chr` 84, `avater` 28. For 168/170 files the first LE u32
+  equals the number of 32-byte NUL-padded `.bmp` name slots (64,266 slots total). Two zero-count
+  files (`data\effect.LST`, `data\effect_temp.LST`, 128,008 B each) have different bodies. The
+  remaining body layout is **UNKNOWN**.
+- **`.csv`**: 1,785 files, 6,756,633 B (min 5, max 510,662); language families `jp` 145 plus
+  8 languages × 205. Encodings: ASCII 290, cp932 76, cp1252 805, cp949 204, cp950 204, gb18030
+  205, UTF-8 1 (`System\str_jp\Utf8.csv`). 12 files in non-JP language folders fall back to cp932
+  (English 6; German, Korean, Spanish, Italian, French and T_Chinese 1 each; paths recorded in
+  the external research JSON). Line endings CRLF 1,778 / none 7; 70,475 records and 372,968
+  fields; 1,618 files contain quotes and 1,587 embedded newlines.
+- **`.txt`**: 924 files, 8,794,192 B; categories other 781, `bgm.txt` 1, project manifests 113,
+  character SE lists 28, normal SE list 1. Encodings cp932 687 / ASCII 198 / UTF-8 39; CRLF 895 /
+  no EOL 29. The 113 project manifests (112 per-character files plus `data\effect.txt`) contain
+  347 file references, all resolving case-insensitively: `.ha6` 170, `.pat` 65, `.cg` 112; 319
+  direct and 28 parent-relative.
+- **Audio lists**: 28 `chrNNN_se_list.txt` files (9,972 lines) contain 84 `Path.append(` calls
+  (3 per file, all associated with `Status.resize`) and 5,791 `file=` attributes;
+  `se\normal_se_list.txt` is 14,619 B, 229 lines, 0 `Path.append(`, 3 `file=` attributes and 11
+  comment lines. Combined: 29 lists, 10,201 lines, 5,794 `file=` attributes.
+- **`Bgm\bgm.txt`**: 4,865 B, 291 CRLF lines, cp932; key occurrences `File` 52, `IsLoop` 52,
+  `LoopPos` 52, `Volume` 1; 16 comment lines; no `.ogg` or `.wav` mentions. Japanese comments and
+  values are not reproduced here or in any repository page.
+- **`.json`**: 29 files, all named `bg.fbx.json`, 400,797,525 B (min 798,352, max 27,205,095);
+  top-level key `fbxex` in 29/29; all parse as JSON (details in E-017).
+- **`.dat`**: 1,340 files, 1,388,078 B (270–2,988 B), all under `grpdat\tutorial\chrNNN`; first
+  8 bytes `0100000008000000` in 1,340/1,340.
+- **`.bmp`**: 56 files, all 3,382 B, 48×48 8 bpp, under `grpdat\Network\dot_face`.
+- **`.png`**: 12 files, 9,460,411 B; 9 under `BattleRes\talk\st_bg`, 1 each in `bg\bg007`,
+  `bg\bg012`, `grpdat\System`.
+- **`.ini`**: 43 files, 359,342 B; **`.fnt`**: 33 files, 4,590,230 B, all starting with `BMF`.
+
+**Confidence:** CONFIRMED (this project) for counts, encodings, line endings and reference
+resolution; **UNKNOWN** for semantics of fields and engine use. No toolkit parser is added for
+these extensions.
+
+---
+
+## E-014 — `.pal` and `BasePals` PNG survey (2026-12-30)
+
+Scope: all 114 `.pal` entries (133,136 B each) and the 30 shipped `BasePals` PNGs (read-only
+aggregate analysis; assets not copied into the repository).
+
+- `.pal`: every file is 133,136 B with header `(65535, 1, 0, 130)` and 130 blocks of 1,024 B
+  (14,820/14,820 blocks non-zero). Each block has 256 4-byte entries; alpha is 255 in all entries.
+  There are 29 unique SHA-256 groups (28 groups of 4 copies plus `chr027_p1` in 2 copies). Unique
+  block counts per file: 40 blocks in 106 files, 67 in 4 `chr008` files, 79 in 4 `chr010` files.
+  The common tail layout (blocks 0, 1–39, 0) holds in 106/114 files; the 8 mismatches are exactly
+  the `chr008`/`chr010` files in four folders each.
+- `BasePals` PNGs: 30 files (`chr000`–`chr027`, `chr027_p1`, `chr027_p1_v1`), 88,769–163,665 B,
+  all 1,500×1,300 8-bit indexed (color type 3), `PLTE` 768 B, `tRNS` 1 B (`00`), 256 distinct
+  indices, zero-pixel fraction 0.3139–0.6444, 0 CRC errors. Chunk counts: `IHDR` 30, `sBIT` 26,
+  `PLTE` 30, `tRNS` 30, `pHYs` 29, `iTXt` 3, `IDAT` 429, `eXIf` 3, `IEND` 30. The 29 `pHYs`
+  chunks are 3780×3780 unit 1; `sBIT` is `(8,8,8)` in 26; `iTXt` appears in `chr000`, `chr007`,
+  `chr020` (Photoshop marker in `chr007`/`chr020` XMP); `eXIf` is 14 B in 3 files.
+- Block 0 RGB matches the PNG `PLTE` RGB entries in all 30 PNGs (observed correlation only; it does
+  not prove how the engine uses either file).
+- UNI2-IM source: `src/Game/Customize/BasePals.cpp:16-19,22-38,58-118,120-176`;
+  `src/Game/Customize/PngPalette.cpp:11-18,201-249,286-606,691-719,722-777`. `PngPalette::Write`
+  has no callers in the pinned tree; `Recolour` is called only from `PaletteWindow.cpp:105` and
+  `Read` from `PaletteWindow.cpp:1238`. `src/Palette/PaletteFile.cpp:1-60,115-180,193-270` defines
+  UNI2-IM's own `.pal` format and must not be equated with the game's `.pal` entries.
+
+**Confidence:** CONFIRMED (this project) for file sizes, block structure, PNG metadata and source
+calls; **UNKNOWN** for runtime slot/costume mapping, palette sharing protocol and how the engine
+consumes `.pal` or PNGs. Registry metadata stays `unknown` with no tooling.
+
+---
+
+## E-015 — Replay aggregate survey (2026-12-30)
+
+Scope: 918 `.rep` files under `UNI2-IM/Replays` (908 in the root, 3 and 7 in dated
+subdirectories), 3,232,240 B total (min 1,693, max 9,750). Only aggregate counters were recorded;
+names, player identifiers and records were not stored.
+
+- Wrapper magic `UNI2IMRP` version 3 in 918/918; record size 31,368 in 918/918; 128-byte name
+  block present in 918/918; zlib/deflate decompression succeeded 918/918 and decompressed size
+  matched 918/918; record decode errors = 0.
+- Inner version histogram: 101 = 895, 100 = 8, 0 = 15. Payload sizes 7,584–26,752 B, total
+  10,327,920 B. Locked flag 0 in 918/918; winner 0 = 489, 1 = 429. Payload magic
+  `MBTLReplayFile\0\0` in 918/918; compact U2CR record start = 0. Character histogram covered IDs
+  0–27 in aggregate only.
+- UNI2-IM source: `src/Game/Replays/ReplayRecord.h:8-35`,
+  `src/Game/Replays/ReplayFiles.cpp:30-210,686-716,850-1085`,
+  `src/Game/Replays/CompactReplay.cpp:1-200`, `src/Game/Replays/ReplayArchive.cpp`.
+
+**Confidence:** CONFIRMED (this project) for aggregate wrapper/decode counts; **UNKNOWN** for
+inner record semantics and runtime behaviour. No replay parser or extractor is added.
+
+---
+
+## E-016 — Loose DDS survey and `DdsImage.cpp` check (2026-12-30)
+
+Scope: all 2,809 loose `.dds` archive entries (7,119,518,448 B; min 160, max 21,233,792), read-only
+header/payload survey; aggregate only.
+
+- 2,809/2,809 start with `DDS `, header size 124 and pixel-format size 32. Formats:
+  uncompressed ARGB32 1,856, `DXT5` 488, `DXT1` 443, `DXT3` 22. Flags: `0x100f` 1,833, `0x81007`
+  936, `0x1007` 25, `0xa1007` 15. Depth: 1 in 2,070, 0 in 739. Mipmap counts: 1 in 2,056, 0 in
+  738, 10 in 11, 9 in 3, 7 in 1. Caps: `0x1000` 2,790, `0x401008` 15, `0x1002` 4; caps2/3/4 all 0.
+- Payload length matches either the base surface (2,794) or the full mip chain (15) in all 2,809
+  files; mismatches = 0.
+- The 15 files with `mipmap_count > 1` are all outside `bg/`: nine copies of
+  `grpdat\MainMenuCS\option_list00.dds` (256×512, mip 10; base + 8 language trees), five in
+  `grpdat\System` (`system_button00_steam_keycap.dds` 512×512 mip 10,
+  `system_button00_steam_type1.dds` 256×256 mip 9, `system_button00_steam_type2.dds` 256×256
+  mip 9, `sys_controller_steam.dds` 512×512 mip 10, `sys_win_title0s_steam.dds` 256×256 mip 9),
+  and `grpdat\Network\new\network_icon_fpslevel_steam.dds` (64×64 mip 7). No stage `.dds` has a
+  mipmap chain longer than 1.
+- Bytes 68–71 are ASCII `NVT3` in 2,070 files; the dword at 72 is 0 in 1,540 and 1 in 530.
+  `NVT3` by format/dword72: ARGB32|0 1,347, ARGB32|1 447, DXT1|1 38, DXT5|0 193, DXT5|1 45.
+- UNI2-IM `src/Core/Formats/DdsImage.cpp`: `kHeaderBytes = 128`, `kReservedBytes = 44` (`:29`);
+  `ReadSize :134-143` checks `DDS `, size ≥ 128, height at +12 and width at +16;
+  `DecodePlain :317-333` requires 32 bpp at +88; `Decode :335+` reads flags at +80 and FourCC at
+  +84 and supports uncompressed ARGB32 plus DXT1/DXT5 only. It never reads reserved bytes 68–71 or
+  dword 72; its writer `Header()` emits 44 zero reserved bytes at 32–75 (`:152-180`).
+- The 911 PAT atlas payloads (E-011) also all have valid `DDS ` headers; the PAT extraction
+  validator remains unchanged. No loose-DDS parser was added to the toolkit.
+
+**Confidence:** CONFIRMED (this project) for header/payload counts and source reading;
+**UNKNOWN** for the meaning of `NVT3`/dword 72, mipmap use at runtime and pixel decoding. All 15
+mipmapped loose files are UI/system/language-folder assets, not stage textures.
+
+---
+
+## E-017 — `fbxex` stage survey and binary-vs-JSON verification (2026-12-30)
+
+Scope: all 29 stage directories containing `bg.fbx.bin` (`bg001`–`bg028` and `bg090`; 229,909,212 B,
+min 549,192, max 16,314,292) and their 29 `bg.fbx.json` files (400,797,525 B). Read-only parse;
+no model/texture data committed.
+
+- Every `bg.fbx.bin` starts with magic `fbxex\0\0\0` followed by 8 zero bytes (16-byte header
+  `66627865780000000000000000000000` in 29/29), contains 4 blocks and has no trailing bytes; all 29
+  parse cleanly.
+- Aggregate totals: 691 textures, 5,516 materials, 6,634 nodes, 6,634 anime records, 1,425,937
+  anime frames, 1,600 multi-frame records, 5,325 meshes, 5,516 submeshes, 5,516 submesh material
+  references, 2,562,679 vertices, 3,455,685 indices and 93,772 material floats (17 per material).
+  Node types: 0 = 1,309, 1 = 5,325. Blend mode: 0 = 3,868, 1 = 1,457. Alpha flag: 0 = 5,299,
+  1 = 26. Material slot presence: 1.0 = 20,178, 0.0 = 1,886.
+- UNI2-IM source defines the 17 material floats as `DiffuseColor[0..3]`, `AmbientColor[4..7]`,
+  `SpecularColor[8..11]`, `EmissiveColor[12..15]` and `Shininess[16]`
+  (`src/Game/Stages/FbxToFbxEx.cpp:237-242,1183-1186`, `FbxExReader.cpp:150-166`,
+  `FbxExWriter.cpp:109-117`, `FbxExWriter.h:10,31-36`). Slots 3/7/11/15 contain only 0.0/1.0;
+  slots 0–2 range 0.0699782–1 (5,511 ones); 4–6 are 0 in 3,352 and 1 in 4; 8–10 are 0 in 4,178
+  and 1 in 80; 12–14 are 0 in 5,483 with max 0.125193; slot 16 is 0 in 1,880 with max 50.
+  Normals range 0–1.0000008619446286, colours 0–1, UVs −31.411–52.3398.
+- 39 texture entries reference names that are not present as stage files (including two empty
+  names in `bg010`/`bg025`); 204 material texture references are not stage files (199 in `bg020`,
+  3 in `bg010`, 2 in `bg025`).
+- Stage directory file extensions: `.dds` 735 (DXT1 443, DXT5 270, DXT3 22), `.bin` 29, `.json` 29,
+  `.img` 81, `.pat` 4, `.txt` 5, `.png` 2, `.fbx` 7. The seven `.fbx` entries are ASCII FBX
+  (`; FBX 6.0` or `; FBX 7.0` prefix), not binary Kaydara FBX.
+- Binary-vs-JSON check: 29/29 counts, block order, texture names, node types, blend/alpha
+  histograms and per-anime frame lists match the JSON. Material value hashes differ in 6 stages
+  (`bg010`, `bg013`, `bg014`, `bg019`, `bg023`, `bg028`) only because the JSON stores rounded
+  decimals while the binary stores float32; maximum absolute difference is ≈3.6×10⁻⁸ (effectively
+  equal). This is a structural comparison, **not** an independent byte-for-byte rebuild.
+
+**Confidence:** CONFIRMED (this project) for container/JSON structural agreement and source field
+names; **UNKNOWN** for conversion/runtime behaviour. UNI2-IM's wiki claim of "28 shipped stages"
+and byte-for-byte rebuild remain unverified: 29 directories carry `bg.fbx.bin`, including `bg090`.
+Registry metadata stays `unknown` with no tooling.
+
+---
+
+## E-018 — All `.img` entries and `StageArchive.cpp` check (2026-12-30)
+
+Scope: all 84 `.img` archive entries (2,197,160 B; min 24, max 32,788), read-only header/payload
+check.
+
+- Every file begins with five LE i32: `(0, 7, 2, dword3, dword4)`. Histogram: `(4096,2)` ×54,
+  `(4096,1)` ×26, `(1,1)` ×2, `(1,2)` ×2. Payload size `20 + dword3 * dword4 * 4` matches 84/84.
+- 28 directories contain `.img`: 81 files in 27 stage directories (three per stage:
+  `stage_bokashi_alpha.img`, `stage_color.img`, `stage_specular.img`, 28 occurrences of each name);
+  `bg027` and `bg028` have `bg.fbx.bin` but no `.img`. `bg\bg65535` has 3 `.img` entries and no
+  `bg.fbx.bin`/`bg.fbx.json`: `stage_bokashi_alpha.img` 24 B `(1,1)`, `stage_color.img` 32,788 B
+  `(4096,2)`, `stage_specular.img` 28 B `(1,2)`.
+- UNI2-IM `src/Game/Stages/StageArchive.cpp:67-72` lists `.img` magic
+  `"\0\0\0\0\x07\0\0\0"` (length 8), checked by `MagicFor :101-112` and `MagicOk :1879-1893`;
+  `Take`/`MbtlSource :270-315`; `StageMbtlIndex.inc` lists three `.img` files per stage.
+
+**Confidence:** CONFIRMED (this project) for header layout, payload equation and counts;
+**UNKNOWN** for runtime meaning of the two size dwords, pixel interpretation and engine use. No
+toolkit parser is added.
+
+---
+
+## E-019 — `.ha6` survey and `CgImage.cpp` targeted scan (2026-12-30)
+
+Scope: all 143 `.ha6` entries (18,944,168 B; min 14,304, max 664,080), read-only header/raw-tag
+scan; no character data or scripts reproduced.
+
+- Extensions as stored: `HA6` 2, `ha6` 141. All 143 have unique SHA-256 hashes. Families:
+  `data` 3 files (515,293 B), `edit_chr` 28 (405,640), `csel_chr` 28 (447,968), `chr` 28
+  (14,346,605), `chr_temp` 28 (2,731,498), `ava_chr` 28 (497,164).
+- All 143 share an exact 49-byte prefix: ASCII `Hantei6DataFile` (15 bytes) + 17 NUL bytes to
+  offset 32, `_STR` + LE u32 1000 at 32–40, `PSTR` + u32 0 at 40–48, followed by byte `P`.
+- Raw byte tag presence (substring scan, not a grammar): all 143 contain `PSTR`, `PENDPSTR`,
+  `PTT2`, `PDS2`, `FSTR`, `AFST`, `AFGX`, `FEND`, `AFED`, `ASED`; `AFOF` 142; `ASSM` 116,
+  `AFF1` 116, `ASVX` 71, `AFD3` 62, `HRNM` 60, `FSNH` 60, `HRNS` 57, `AFJC` 57, `AFJH` 57. All
+  28 `edit_chr` files contain `PSTR`, `AFGX` and `AFOF`.
+- UNI2-IM `src/Game/Customize/CgImage.cpp:380-459` byte-scans `edit_chrNNN.ha6` for `PSTR`
+  (skips 8 bytes), `AFGX` (skips 16 bytes, reads three i32 fields) and `AFOF` (skips 12 bytes, reads
+  two offset i32 values). `PatchLibrary.cpp:25-37,270`, `PatchDigest.cpp:14`,
+  `AddedCharacters.cpp:18` and `ModLayout.cpp:18` also reference `.ha6` paths.
+
+**Confidence:** CONFIRMED (this project) for prefix bytes, family counts and raw tag presence;
+**UNKNOWN** for the complete grammar, field meanings, other tags and runtime behaviour. The
+registry remains `unknown` with no parser/tooling.
+
+---
+
+## E-020 — `.wav` survey, audio lists and `uni2.exe` token scan (2026-12-30)
+
+Scope: all 11,907 `.wav` entries (4,641,533,038 B), the audio-list files, and an ASCII/UTF-16LE
+substring scan of `uni2.exe` (6,921,216 B, SHA-256
+`0c3e86429ff1239f98eed1570fb90139a79bac3484de684e228927b30ce4d2ba`). No audio data or game
+strings beyond tag tokens are reproduced.
+
+- All 11,907 files are RIFF/WAVE with `riff_size + 8 == file size`; PCM tag 1, 48,000 Hz, 16-bit,
+  `fmt ` size 16; mono 11,891, stereo 16; block-align formula matches 11,907/11,907; data chunks
+  even; 0 errors. Chunk sequences: `fmt+data` 11,873; `fmt+data+LIST+id3 ` 17;
+  `fmt+data+LIST+iXML` 16; `fmt+data+_PMX+DISP` 1. Data chunk is last in 11,873 and not last in
+  34. Data bytes 4,640,988,498; total frames 2,318,613,765; total duration 48,304.453 s.
+- Top directories: `se\battle_se` 5,499 files / 730,889,750 B / 7,592.137 s; `se\talk` 2,253 /
+  2,521,775,546 B / 26,267.463 s; `se\normal_se` 2,117 / 290,940,878 B / 3,009.049 s;
+  `se\gallery` 677 / 180,510,522 B / 1,880.008 s; `se\winner_message` 578 / 736,835,246 B /
+  7,675.102 s; `se\mainmenu_se` 470 / 57,536,244 B / 599.12 s; `se\chat_se` 112 / 25,424,356 B /
+  264.786 s; `se\charaselect_se` 85 / 40,217,034 B / 418.888 s; `se\rannyuu_dst` 60 / 34,570,052 B
+  / 360.077 s; `se\continue_se` 56 / 22,833,410 B / 237.822 s (sum 11,907).
+- Audio lists: 28 character lists contain 9,972 lines, 84 `Path.append(` calls (3 per file, all
+  with `Status.resize`) and 5,791 `file=` attributes; `se\normal_se_list.txt` has 229 lines, 0
+  `Path.append(` calls, 3 `file=` attributes and 11 comment lines. Combined totals: 10,201 lines
+  and 5,794 `file=` attributes. `Bgm\bgm.txt` aggregate counts are in E-013 (content not quoted).
+- UNI2-IM source: `src/Game/Audio/SeList.cpp:12-15` defines `Path.append(`, `file=`, `path=` and
+  `};`; `SeListFile.cpp:1-30,76-165`; `SoundPacks.cpp:29,64-67,151-180,182-200,492-542,692-719`;
+  `AudioFile.cpp:517-536,617-663`; `ModFiles.cpp:413-431,524-531`.
+- `uni2.exe` ASCII token hits: `Hantei6DataFile` 1, `_STR` 4, `PSTR` 1, `PTT2` 1, `PDS2` 1,
+  `AFST` 3, `AFGX` 1, `AFOF` 1, `AFED` 1, `AFJC` 1, `AFJH` 1, `AFD3` 1, `AFF1` 1, `ASSM` 3,
+  `ASVX` 1, `ASED` 2, `HRNS` 5, `HRNM` 5, `FSNH` 3, `FEND` 3, `PAniDataFile` 1, `PPTP`/`PPTE`/
+  `PGTE`/`PPSS`/`PPUV`/`PANA`/`PRAS` 1 each, `stage_specular.img` 1, `stage_bokashi_alpha.img` 1,
+  `fbxex` 5, `BMP Cutter3` 1, `RIFF` 2, `chr%03d` 16. No ASCII hits for `PENDPSTR`, `FSTR`,
+  `NVT3`, `stage_color.img`, `bg.fbx.json`, `bg.fbx.bin`, `DDS `, `BasePals`, `BaseData.HA6`,
+  `edit_chr`; all UTF-16LE counts were 0. Token presence is binary-string evidence only, not proof
+  of runtime behaviour; absence in this scan is not proof of absence from the binary.
+
+**Confidence:** CONFIRMED (this project) for container/stream statistics, list counts and token
+counts; **UNKNOWN** for runtime substitution rules, loop metadata, mixing/decoding and engine use.
+No audio parser is added.
+
+---
+
+## E-021 — 0.4.0 Linux verification, tests and environment fallback (2026-12-30)
+
+Scope: Linux host, Python 3.13.5, `uni2-mod-doc` 0.4.0, installed game `d/` at
+`/home/mrwest/.local/share/Steam/steamapps/common/UNDER NIGHT IN-BIRTH II Sys Celes/d`. No game
+files were written; the game session was not touched.
+
+- Test suite: **38 tests total** = 35 synthetic/repository tests + 3 opt-in real-game tests.
+  Without `UNI2_GAME_DIR`: 35 pass, 3 skip. With `UNI2_GAME_DIR` set: 38 pass, 0 skipped. New
+  coverage: synthetic optional-`PANA`/`PRAS`/`PPTE`/`PGTE` PAT fields; real-game edge PATs
+  (`edit_chr024.pat`, byte-identical `csel_chr007.pat`/`ava_chr007.pat`, `edit_chr027.pat`);
+  CLI `archive scan`/`extract-path` with `UNI2_GAME_DIR` and missing-variable error (exit 2);
+  MCP `archive_scan`/`archive_extract_path` env fallback and missing-variable tool error.
+- Repository checks: `python -m uni2_mod_doc docs check --root .` → `docs check OK`;
+  `registry validate --root .` → `registry OK`; `python -m compileall -q src examples` passed.
+- CLI/example smoke: `archive scan --json` with omitted `d_dir` and `UNI2_GAME_DIR` set matched
+  the explicit-path result (27 indexes, 1,126 folders, 20,188 entries, 0 errors);
+  `examples/inspect_installation.py` ran with `UNI2_GAME_DIR`; missing variable produced a clear
+  error/exit 2. Environment variables are only read from the process environment; `.env` is ignored
+  by git and never loaded automatically by the toolkit.
+- MCP stdio smoke: `mcp serve` handshake reports 0.4.0 and 15 tools; real-game `archive_scan`
+  returns 27 indexes, 1,126 folders, 20,188 entries with 0 errors; `docs_check` and
+  `registry_validate` succeed; optional-`d_dir` calls work with `UNI2_GAME_DIR`.
+- Read-only invariant: the `d/` listing (111 top-level files; sorted `name<TAB>size<TAB>mtime_ns`
+  plus trailing LF) hashed before and after the 0.4.0 surveys and tests as
+  `e518ec586144bd9fcdf0357a895918194756eab67582227ce058833c61b0bde3` (unchanged).
+- Windows verification for 0.4.0 was not rerun: the 0.3.0 suite/CLI/MCP checks under Windows
+  Python 3.13.5 via Wine 10 remain recorded in E-008/E-009; the Wine interpreter was not present
+  during this pass. Native Windows, GUI MCP clients and in-game UNI2-IM runtime were not tested.
+
+**Confidence:** CONFIRMED (this project) for the Linux suite, repository checks, CLI/example/MCP
+smokes and unchanged read-only listing; Windows-native and in-game behaviour remain UNTESTED.
+
+---
+
 ## Pending experiments
 
-Recorded in [open-questions.md](open-questions.md). The next planned experiment is a read-only
-tag census across all 591 `.pat` entries (aggregate counts only), followed by independent
-verification of the `fbxex` container description in UNI2-IM's wiki.
+Recorded in [open-questions.md](open-questions.md). Remaining work requires either controlled
+runtime/in-game tests (sprite/part semantics, PAT rebuild acceptance, audio substitution, replay
+playback, `.pal` slot mapping) or deeper parser work (unknown-tag frequency census, `.ha6` full
+grammar, `.lst` body, `.img` runtime semantics, `NVT3`/dword-72 semantics, `fbxex` independent
+rebuild).

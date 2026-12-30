@@ -65,7 +65,7 @@ Ela deve se tornar o lugar onde um modder pode responder, com citações:
 - **Mantenedores do UNI2-IM** que querem discrepâncias entre sua documentação e seu código-fonte
   documentadas com números de linha.
 
-## Escopo entregue (0.1.0–0.3.0)
+## Escopo entregue (0.1.0–0.4.0)
 
 Dentro do escopo e entregue:
 
@@ -83,14 +83,21 @@ Dentro do escopo e entregue:
 - na 0.3.0, espelhos completos da documentação em português do Brasil e espanhol, documentos de
   política raiz localizados e traduções de referência das skills, exigidos por `docs check`;
   verificação do kit, CLI, testes com o jogo real e verificações stdio do MCP com Python 3.13.5 do
-  Windows sob Wine 10 (E-008).
+  Windows sob Wine 10 (E-008);
+- na 0.4.0, uma passagem completa de verificação/documentação somente leitura: todas as 591
+  entradas `.pat` analisadas com 0 problemas e extensões do parser de PAT para `PANA` opcional,
+  `PRAS` e tamanhos de referência `PPTE`/`PGTE`; levantamentos agregados de DDS soltos, `.cg`,
+  `.img`, `.ha6`, `.pal`/`BasePals`, áudio, listas, modelos de palco fbxex, agregados de replays e
+  presença de tokens em `uni2.exe`; verificações cruzadas com o código-fonte; e configuração
+  opcional de `UNI2_GAME_DIR` via `.env.example` compartilhada por CLI, exemplo e MCP.
 
 Fora do escopo destas versões (e condicionados a pesquisa adicional):
 
 - escrever, aplicar patches, reempacotar, codificar RLE, decodificar pixels, converter modelos ou
   animações;
-- especificações verificadas para `.ha6`, `.pal`, `fbxex`, arquivos de replay, contêineres de áudio
-  ou scripts;
+- semântica em runtime verificada ou escritores para `.ha6`, `.pal`, `fbxex`, `.img`, arquivos de
+  replay, contêineres de áudio ou scripts (os levantamentos estruturais da 0.4.0 não são parsers nem
+  especificações);
 - prompts MCP, sampling, elicitation, assinaturas de recursos, a extensão
   `io.modelcontextprotocol/skills` ou qualquer serviço de rede;
 - runtime nativo do Windows, testes de execução de add-ons do UNI2-IM dentro do jogo ou afirmações

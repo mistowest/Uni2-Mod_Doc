@@ -7,13 +7,16 @@ Evidence-based technical knowledge base and read-only research tooling for moddi
 **Languages:** English (this file) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md)
 · **Full docs:** [Português (Brasil)](docs/pt-BR/README.md) · [Español](docs/es/README.md)
 
-> **Status: release 0.3.0.** Complete documentation is now available in English, Brazilian
-> Portuguese and Spanish, including the technical pages, policy documents and skill reference
-> translations. Version 0.2.0 shipped a local stdio **MCP server** and four **Agent Skills** that
-> expose only the verified, read-only capabilities below; version 0.3.0 also records verification
-> of the toolkit and real-game tests on Windows Python 3.13.5 via Wine 10 (E-008). There is still
-> **no writer, patcher, repacker, model converter, animation compiler or game-asset distribution**.
-> See [ROADMAP.md](ROADMAP.md) and [docs/research/research-status.md](docs/research/research-status.md).
+> **Status: release 0.4.0.** A full read-only verification/documentation pass: all 591 installed
+> `.pat` entries parsed with zero issues; aggregate surveys of loose DDS, `.cg`, `.img`, `.ha6`,
+> `.pal`/`BasePals`, audio, text/list entries, fbxex stage models, replay aggregates and `uni2.exe`
+> tokens; source cross-checks; PAT parser extensions for optional `PANA`, `PRAS` and
+> `PPTE`/`PGTE` reference sizes; and optional `UNI2_GAME_DIR` configuration via `.env.example`.
+> Complete documentation remains available in English, Brazilian Portuguese and Spanish, and the
+> local stdio **MCP server** and four **Agent Skills** expose only the verified, read-only
+> capabilities below. There is still **no writer, patcher, repacker, model converter, animation
+> compiler or game-asset distribution**. See [ROADMAP.md](ROADMAP.md) and
+> [docs/research/research-status.md](docs/research/research-status.md).
 
 ## What this project is
 
@@ -33,6 +36,10 @@ Evidence-based technical knowledge base and read-only research tooling for moddi
   under [`docs/pt-BR/`](docs/pt-BR/README.md) and a Spanish mirror under
   [`docs/es/`](docs/es/README.md); `CONTRIBUTING`, `SECURITY`, `ROADMAP`, `CHANGELOG` and the
   skill reference texts are also translated.
+- **Optional environment configuration:** [`.env.example`](.env.example) documents
+  `UNI2_GAME_DIR` for the game's `d/` directory; `.env` is ignored by git and never loaded
+  automatically. CLI `archive scan`/`archive extract-path`, the example script and MCP
+  `archive_scan`/`archive_extract_path` omit `d_dir` when it is set (explicit paths still win).
 
 ## What this project is not (yet)
 
@@ -45,7 +52,8 @@ Evidence-based technical knowledge base and read-only research tooling for moddi
 - It does **not** distribute game assets, decrypted content, extracted textures, audio, or
   converted models. All verification outputs stay outside version control.
 - It does **not** document formats that were not verified. `.ha6`, `.pal` and the `fbxex`
-  stage-model container are registered as `unknown`; see [docs/formats/README.md](docs/formats/README.md).
+  stage-model container are registered as `unknown` with structural observations only and no
+  tooling; see [docs/formats/README.md](docs/formats/README.md).
 
 ## Verified at a glance
 
@@ -55,21 +63,24 @@ Everything in this table is backed by evidence recorded in
 
 | Area | Finding | Confidence |
 |---|---|---|
-| `d/` archive indexes | 64-byte header + 128-byte folders + 80- or 64-byte entries; exact size equation; installed game: 27 indexes, 1,126 folders, 20,188 entries, all 80-byte records | CONFIRMED |
-| `PAniDataFile` (`.pat`) | Tag-based container with `P_ST`/`PANA` patterns, `PPST` parts and `PGST`/`PGT2` atlases; parsed structurally as UNI2-IM's `PatReader.cpp` does | CONFIRMED (structural subset) |
-| PAT atlas RLE | Non-zero byte = literal; `0x00 value count` = run; four real RLE atlases decoded to exactly their declared size | CONFIRMED |
-| Atlas DDS payloads | 128-byte `DDS ` header + surface; ARGB (format 21) and DXT5 observed; header fields match atlas dimensions | CONFIRMED |
+| `d/` archive indexes | 64-byte header + 128-byte folders + 80- or 64-byte entries; exact size equation; installed game: 27 indexes, 1,126 folders, 20,188 entries, all 80-byte records; header/folder field correlations 27/27 and 1,126/1,126 | CONFIRMED |
+| `PAniDataFile` (`.pat`) | Tag-based container with `P_ST`/`PANA` patterns, `PPST` parts and `PGST`/`PGT2` atlases; **591/591** installed files parse with 0 issues; optional `PANA` (12 patterns), `PRAS` and `PPTE`/`PGTE` reference sizes exposed structurally | CONFIRMED (structural subset) |
+| PAT atlas RLE | Non-zero byte = literal; `0x00 value count` = run; **431/431** installed RLE atlases decode to exactly their declared size | CONFIRMED |
+| Atlas DDS payloads | 128-byte `DDS ` header + surface; 911/911 PAT atlases valid (480 direct, 431 RLE); formats numeric 21 (583), DXT5 (318), DXT1 (10) | CONFIRMED |
+| Loose `.dds` entries | 2,809 files surveyed structurally: ARGB32/DXT5/DXT1/DXT3; payload matches base or mip chain 2,809/2,809; 15 mipmapped files are UI/system/language assets only; `NVT3`/dword 72 semantics unknown | CONFIRMED (header/payload structure) |
+| Other 0.4.0 surveys | 112 `.cg` (`BMP Cutter3`), 84 `.img` (five-i32 header), 143 `.ha6` (shared 49-byte prefix + raw tags), 114 `.pal` (133,136 B; BasePals PLTE correlation), 11,907 `.wav` (RIFF PCM 48 kHz/16-bit), 29 stage dirs with fbxex/JSON structural agreement, 918 replay wrapper aggregates | CONFIRMED (structural observations) / UNKNOWN runtime |
 | UNI2-IM native add-on API | `UNI2_ADDON_API_VERSION 7u`, exports `UNI2_AddonInit` / `UNI2_AddonShutdown`; `MODDING_GUIDE.md` still says v2 | CONFIRMED (source) |
 | UNI2-IM feature modules | 14 entries in `FeatureCatalog.cpp` | CONFIRMED (source) |
 | UNI2-IM Lua API | Global `uni2` table with root functions and subtables; `MODDING_GUIDE.md` omits or misstates some entries | CONFIRMED (source) |
 | UNI2-IM manifests | `addon.ini` (`[Addon]`) and `mod.ini` (`[mod]`) keys and validation rules | CONFIRMED (source) |
-| `.ha6`, `.pal`, `fbxex` | Exist in the game; internal layout not verified by this project | UNKNOWN |
+| `.ha6`, `.pal`, `fbxex` | Exist in the game; structural observations only (shared prefix/tags, fixed blocks/PLTE correlation, fbxex binary-vs-JSON match); no grammar/tooling and runtime/rebuild unverified | UNKNOWN |
 
-Toolkit verification: the 34-test suite (32 synthetic/repository tests including translation
-checks, plus two real-game tests against the installed `d/`), CLI checks, the example script and
-an MCP stdio smoke test pass on Linux and on Windows Python 3.13.5 under Wine 10 (E-008, E-009).
-CI runs on Linux Python 3.11, 3.12 and 3.13. Native Windows and in-game UNI2-IM runtime behaviour
-were not tested by this project.
+Toolkit verification: the 38-test suite (35 synthetic/repository tests including translation and
+CLI/MCP env-fallback checks, plus three opt-in real-game tests against the installed `d/`), CLI
+checks, the example script and an MCP stdio smoke test pass on Linux (the 0.3.0 suite, CLI, example
+and MCP checks also passed on Windows Python 3.13.5 under Wine 10; E-008, E-009, E-021). Without
+`UNI2_GAME_DIR`, 35 pass and 3 skip. CI runs on Linux Python 3.11, 3.12 and 3.13. Native Windows
+and in-game UNI2-IM runtime behaviour were not tested by this project.
 
 ## Quick start
 
@@ -86,9 +97,17 @@ uni2-mod-doc --version
 
 ### Inspect a game installation (read-only)
 
-Point the tool at the game's `d/` directory. Nothing is written next to the game files.
+Point the tool at the game's `d/` directory, or configure it once with `.env.example`. Nothing is
+written next to the game files.
 
 ```bash
+# Option A: copy .env.example to .env, edit UNI2_GAME_DIR, then source it explicitly:
+#   set -a; . ./.env; set +a
+uni2-mod-doc archive scan
+uni2-mod-doc archive scan --json
+uni2-mod-doc archive scan --indexes
+
+# Option B: pass the d/ path explicitly (overrides UNI2_GAME_DIR)
 uni2-mod-doc archive scan "/path/to/UNDER NIGHT IN-BIRTH II Sys Celes/d"
 uni2-mod-doc archive scan "/path/to/UNDER NIGHT IN-BIRTH II Sys Celes/d" --json
 uni2-mod-doc archive scan "/path/to/UNDER NIGHT IN-BIRTH II Sys Celes/d" --indexes
@@ -107,6 +126,9 @@ uni2-mod-doc archive extract "/path/to/d/<index-file>" "grpdat\\System" sys_comb
 
 # Or resolve a virtual path across every valid index in d/
 uni2-mod-doc archive extract-path "/path/to/d" "grpdat/System/sys_combo00.pat" /tmp/uni2/sys_combo00.pat
+
+# With UNI2_GAME_DIR set (see .env.example), omit the d/ path:
+uni2-mod-doc archive extract-path "grpdat/System/sys_combo00.pat" /tmp/uni2/sys_combo00.pat
 ```
 
 Extraction is streamed, writes to a temporary `.part` file and renames on success, refuses to
@@ -182,7 +204,7 @@ repository.
 README.md, README.pt-BR.md, README.es.md   entry points (English, pt-BR, Spanish)
 CONTRIBUTING/SECURITY/ROADMAP/CHANGELOG    English policy docs + .pt-BR.md and .es.md mirrors
 LICENSE                                    MIT licence
-pyproject.toml                             package metadata (uni2-mod-doc 0.3.0)
+pyproject.toml                             package metadata (uni2-mod-doc 0.4.0)
 opencode.json                              registers ./skills for OpenCode
 src/uni2_mod_doc/                          read-only toolkit + MCP server (stdlib only)
   archive.py                               d/ index parser, scanner, safe extractor
@@ -196,6 +218,7 @@ skills/                                    four Agent Skills (SKILL.md + pt-BR/e
 schemas/resource-formats/                  registry.json + per-format metadata
 tests/                                     synthetic unit tests + opt-in game tests
 examples/                                  runnable read-only walkthrough
+.env.example                               optional UNI2_GAME_DIR template (.env is ignored)
 docs/                                      English knowledge base (start at docs/README.md)
   pt-BR/, es/                              complete Brazilian Portuguese and Spanish mirrors
 .github/workflows/ci.yml                   tests, checks and MCP smoke test

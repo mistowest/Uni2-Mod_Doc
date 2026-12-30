@@ -6,9 +6,10 @@ archive, with byte offsets and sizes. UNI2-IM reads these indexes in
 `src/Game/Files/GameArchive.cpp`; this project's `archive.py` is an independent implementation
 of the same layout with stricter validation.
 
-**Confidence:** CONFIRMED for the layout, size equation, lookup rules and installed-game counts
-(see [evidence-log.md](../research/evidence-log.md) E-003). **UNKNOWN** for the meaning of three
-uninterpreted 32-bit fields.
+**Confidence:** CONFIRMED for the layout, size equation, lookup rules, installed-game counts and
+recorded field correlations (see [evidence-log.md](../research/evidence-log.md) E-003, E-010).
+**UNKNOWN** for the intended semantics of the correlated dwords, entry `field0`/`field4`, and
+why folder suffix collisions exist.
 
 - Registry metadata: [`data-archive-index.json`](../../schemas/resource-formats/data-archive-index.json)
 - Source: `src/Game/Files/GameArchive.cpp:13-331` at UNI2-IM commit
@@ -25,7 +26,7 @@ game uses printable ASCII.
 |---:|---:|---|---|
 | 0 | 4 | `folder_count` | Must be 1..20,000 in UNI2-IM (`GameArchive.cpp:135-139`). |
 | 4 | 4 | `file_count` | Must be 1..200,000 (`:136-139`). |
-| 8 | 4 | unknown | Varies; not interpreted. |
+| 8 | 4 | `dword8` (semantics unknown) | Equals the referenced archive size and the sum of entry sizes in 27/27 indexes; intended meaning **UNKNOWN** (E-010). |
 | 12 | 52 | `archive_name` | Plain file name of the archive next to the index; NUL-padded; must be printable (`:146-152`). |
 
 ### Folder records (`folder_count` × 128 bytes)
@@ -33,8 +34,8 @@ game uses printable ASCII.
 | Offset (relative) | Size | Field | Notes |
 |---:|---:|---|---|
 | 0 | 4 | `entry_count` | Number of entry records that follow for this folder. |
-| 4 | 4 | unknown | Not interpreted. |
-| 8 | 4 | unknown | Not interpreted. |
+| 4 | 4 | `dword4` (semantics unknown) | Equals the cumulative entry count before this folder in 1,126/1,126 folders (E-010). |
+| 8 | 4 | `dword8` (semantics unknown) | Follows `u8[0] = 0; u8[i] = (u8[i-1] + start_offset_i) mod 2^32`, where `start_offset_i` is the sum of entry sizes in earlier folders, in 1,126/1,126 folders (E-010). |
 | 12 | 116 | `name` | Folder path, for example `grpdat\System`; NUL-padded. |
 
 ### Entry records (`file_count` × 80 or 64 bytes)
@@ -118,6 +119,22 @@ Top-level folder entry counts and extension counts are tabulated in
 [evidence-log.md](../research/evidence-log.md) E-003. The seven `.fbx` entries are under
 `bg\bg020`, `bg\bg021`, `bg\bg022`, `bg\bg023`, `bg\bg027`, `bg\bg028` and `bg\bg090`.
 
+## Extra field correlations (E-010)
+
+Read-only statistical analysis of all 27 installed indexes (1,126 folders, 20,188 entries)
+established these arithmetic relations; the intended meaning of the fields remains **UNKNOWN**:
+
+- Header dword at +8 equals both the archive file size and the sum of entry sizes in 27/27
+  indexes (range 124 – 2,046,465,225 bytes).
+- Folder dword at +4 equals the cumulative entry count before that folder in 1,126/1,126 folders.
+- Folder dword at +8 follows the cumulative-offset recurrence above in 1,126/1,126 folders.
+- Folder entry regions are contiguous with zero gaps and no overlaps in all indexes; the first
+  folder starts at archive offset 0 in 27/27 indexes.
+- Exact duplicate folder groups: 0. Suffix-collision groups: 210 (group sizes 2→4, 9→147, 10→2,
+  18→29, 29→28). Eight language-prefixed trees (`___English` … `___T_Chinese`) each have 73
+  folders. 1,239 file names occur in more than one folder (most frequent `winmes.csv`, 224).
+- Entry `field0` (always 0) and `field4` (often a DDS surface size) remain uninterpreted.
+
 ## Our reader and its extra checks
 
 `src/uni2_mod_doc/archive.py` implements the same header, folder and entry layout, plus checks
@@ -145,6 +162,10 @@ that UNI2-IM does not perform:
 uni2-mod-doc archive scan "/path/to/game/d"
 uni2-mod-doc archive scan "/path/to/game/d" --json --indexes
 
+# Optional: omit d_dir after setting UNI2_GAME_DIR (see .env.example)
+uni2-mod-doc archive scan --json --indexes
+uni2-mod-doc archive extract-path 'grpdat/Announce/round_d00.pat' /tmp/uni2/round_d00.pat
+
 # Inspect one index
 uni2-mod-doc archive info "/path/to/game/d/<index-file>"
 uni2-mod-doc archive info "/path/to/game/d/<index-file>" --entries --json
@@ -160,15 +181,17 @@ assets: keep them outside the repository.
 
 ## Limits and open questions
 
-- Meaning of header dword at +8, folder dwords at +4/+8, and entry fields `field0`/`field4` is
-  **UNKNOWN** (Q-12).
+- The arithmetic relations for header dword +8 and folder dwords +4/+8 are **CONFIRMED** for the
+  installed 27 indexes; their intended semantics remain **UNKNOWN** (Q-12). Entry `field0`/`field4`
+  remain uninterpreted.
 - The 64-byte entry variant is accepted by source but was not observed in the installed game.
 - The suffix folder lookup can match a different folder if one folder name is a suffix of
-  another; the practical impact is **UNKNOWN** (Q-13).
+  another; 210 suffix-collision groups were observed and the practical impact is **UNKNOWN**
+  (Q-13).
 - Windows case-insensitive filesystem edge cases and other game builds were not tested.
 
 ## Sources
 
 - `src/Game/Files/GameArchive.cpp:13-331` (UNI2-IM commit `0fb16f9d...`)
-- `docs/research/evidence-log.md` E-002, E-003
+- `docs/research/evidence-log.md` E-002, E-003, E-010
 - `schemas/resource-formats/data-archive-index.json`

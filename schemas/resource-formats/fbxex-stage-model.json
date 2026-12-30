@@ -3,9 +3,12 @@
   "name": "Stage model container (bg.fbx.bin / fbxex)",
   "category": "3d-model",
   "confidence": "unknown",
-  "summary": "UNI2-IM's wiki describes stage models as bg.fbx.bin files in French-Bread's fbxex container. The extension .fbx appears in 7 archive entries, but this project has not independently verified the container layout.",
+  "summary": "UNI2-IM's wiki describes stage models as bg.fbx.bin files in French-Bread's fbxex container. All 29 installed bg.fbx.bin entries (bg001-bg028, bg090) parse structurally in an external read-only survey and match bg.fbx.json counts/order/texture names/types/anime frames; 84 .img entries also have a five-i32 header. Conversion/runtime semantics and byte-for-byte rebuild are not verified; no parser/tooling is registered.",
   "container": "d/ archive entries under bg\\bgNNN (wiki also describes loose stage folders)",
-  "extensions": [".fbx", ".fbx.bin"],
+  "extensions": [
+    ".fbx",
+    ".fbx.bin"
+  ],
   "byte_order": null,
   "specification": "docs/formats/fbxex-stage-model.md",
   "tooling": {
@@ -24,12 +27,22 @@
       "detail": "Documentation describes bg.fbx.bin, DDS textures, object.txt and PAniDataFile .pat as stage files; documentation claim only."
     },
     {
-      "source": "installed game d/ inventory",
-      "detail": "7 archive entries end in .fbx; bg.fbx.bin is named in wiki examples (docs/research/evidence-log.md)."
+      "source": "installed game stage read-only survey",
+      "detail": "29 stage directories contain bg.fbx.bin (bg001-bg028, bg090; 229,909,212 bytes), all starting with fbxex\\0\\0\\0 + 8 zero header bytes, 4 blocks, no trailing bytes; 691 textures, 5,516 materials, 6,634 nodes, 1,425,937 anime frames; binary-vs-JSON counts/order/names/types/anime frame lists match 29/29 (material values equal up to JSON decimal rounding in 6 stages). Structural comparison only, not an independent rebuild (E-017). 7 .fbx entries are ASCII FBX, not binary Kaydara."
+    },
+    {
+      "source": "installed game .img survey and StageArchive.cpp",
+      "detail": "All 84 .img entries have five LE i32 (0,7,2,dword3,dword4) and payload size 20+dword3*dword4*4; StageArchive.cpp:67-72 checks the first 8 bytes as magic. Runtime semantics UNKNOWN (E-018)."
+    },
+    {
+      "source": "Zanaylo/UNI2-Improvement-Mod source",
+      "commit": "0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b",
+      "detail": "FbxToFbxEx.cpp:237-242,1183-1186; FbxExReader.cpp:150-166; FbxExWriter.cpp:109-117; FbxExWriter.h:10,31-36 define the 17 material floats; StageArchive.cpp:67-72,101-112,270-315,1879-1893 cover .img magic and access."
     }
   ],
   "limits": [
-    "Container layout, versioning and conversion requirements are unverified.",
-    "No importer, exporter or converter is implemented."
+    "Structural header/block observations only; full container grammar, rendering/animation semantics, field semantics and conversion requirements are UNKNOWN.",
+    "Binary-vs-JSON agreement is not a byte-for-byte rebuild; the wiki's 28-stages wording and byte-for-byte rebuild claim remain unverified (29 directories carry bg.fbx.bin, including bg090).",
+    "No importer, exporter, converter, parser or writer is implemented; registry tooling stays empty and confidence unknown."
   ]
 }

@@ -31,19 +31,23 @@ E-004, E-006, E-007, E-008).
 ## Paso a paso
 
 ```bash
-export GAME_D="/path/to/UNDER NIGHT IN-BIRTH II Sys Celes/d"
+# Optional convenience: copy .env.example to .env, set UNI2_GAME_DIR to the d/ path,
+# then source it explicitly (the toolkit never loads .env automatically):
+cp .env.example .env
+# edit .env, then:
+set -a; . ./.env; set +a
 export WORK="/tmp/uni2-work"
 mkdir -p "$WORK"
 
-# 1. Validate the installation's indexes (read-only)
-uni2-mod-doc archive scan "$GAME_D"
+# 1. Validate the installation's indexes (read-only; d_dir defaults to UNI2_GAME_DIR)
+uni2-mod-doc archive scan
 
 # 2. Find an index and folder. Example: sys_combo00.pat lives in grpdat\System
 #    (use `archive scan --indexes --json` or `archive list` to locate files)
-uni2-mod-doc archive scan "$GAME_D" --indexes --json > "$WORK/scan.json"
+uni2-mod-doc archive scan --indexes --json > "$WORK/scan.json"
 
-# 3. Extract one entry by explicit index, or resolve a virtual path across indexes
-uni2-mod-doc archive extract-path "$GAME_D" 'grpdat/System/sys_combo00.pat' "$WORK/sys_combo00.pat"
+# 3. Extract one entry by virtual path across indexes (d_dir omitted via UNI2_GAME_DIR)
+uni2-mod-doc archive extract-path 'grpdat/System/sys_combo00.pat' "$WORK/sys_combo00.pat"
 
 # 4. Inspect and validate the .pat structure
 uni2-mod-doc pat inspect "$WORK/sys_combo00.pat"
@@ -56,25 +60,32 @@ uni2-mod-doc pat extract-dds "$WORK/sys_combo00.pat" "$WORK/sys_combo00-dds"
 rm -rf "$WORK"
 ```
 
+Un argumento de ruta explícito sigue funcionando y anula `UNI2_GAME_DIR`:
+
+```bash
+uni2-mod-doc archive scan "/path/to/game/d"
+uni2-mod-doc archive extract-path "/path/to/game/d" 'grpdat/System/sys_combo00.pat' "$WORK/sys_combo00.pat"
+```
+
 Para un archivo de índice explícito (nombre visible en `scan --indexes`):
 
 ```bash
-uni2-mod-doc archive info "$GAME_D/<index-file>" --entries
-uni2-mod-doc archive extract "$GAME_D/<index-file>" 'grpdat\System' sys_combo00.pat "$WORK/sys_combo00.pat"
+uni2-mod-doc archive info "$UNI2_GAME_DIR/<index-file>" --entries
+uni2-mod-doc archive extract "$UNI2_GAME_DIR/<index-file>" 'grpdat\System' sys_combo00.pat "$WORK/sys_combo00.pat"
 ```
 
 ## Referencia de comandos
 
 | Comando | Lee | Escribe | Notas |
 |---|---|---|---|
-| `archive scan <d_dir> [--json] [--indexes]` | todos los archivos en `d/` hasta 32 MiB | nada | Valida índices, existencia del archivo y límites de las entradas. |
+| `archive scan [d_dir] [--json] [--indexes]` | todos los archivos en `d/` hasta 32 MiB | nada | Valida índices, existencia del archivo y límites de las entradas. `d_dir` se toma de `UNI2_GAME_DIR` por defecto. |
 | `archive info <index_file> [--entries] [--json]` | un índice y los metadatos de su archivo | nada | Muestra cabecera/carpetas/entradas y problemas. |
 | `archive list <index_file> [--folder F] [--json]` | un índice | nada | Lista carpetas o entradas de una carpeta. |
 | `archive extract <index_file> <folder> <file> <output> [--force] [--json]` | índice + entrada del archivo | `<output>` | Se niega a sobrescribir sin `--force`; se niega a sobrescribir el origen. |
-| `archive extract-path <d_dir> <virtual_path> <output> [--force] [--json]` | índices válidos en orden de nombre ordenado | `<output>` | La ruta virtual debe ser relativa, con carpeta y archivo. |
+| `archive extract-path [d_dir] <virtual_path> <output> [--force] [--json]` | índices válidos en orden de nombre ordenado | `<output>` | La ruta virtual debe ser relativa, con carpeta y archivo. `d_dir` se toma de `UNI2_GAME_DIR` por defecto. |
 | `pat inspect <file.pat> [--json] [--no-details]` | `.pat` | nada | Imprime recuentos, atlas, estado RLE y problemas. |
 | `pat validate <file.pat> [--json]` | `.pat` | nada | Termina con código distinto de cero si hay problemas de nivel de error. |
-| `pat extract-dds <file.pat> <output_dir> [--force] [--json]` | `.pat` | archivos `.dds` | Rechaza documentos con errores; se niega a sobrescribir sin `--force`. |
+| `pat extract-dds <file.pat> <output_dir> [--force] [--json]` | `.pat` | archivos `.dds` | Rechaza documentos con problemas de nivel de error; se niega a sobrescribir sin `--force`. |
 
 La salida `--json` son datos legibles por máquina estables, destinados a scripts y registros de
 evidencia.
@@ -86,11 +97,11 @@ seguridad:
 
 | Herramienta MCP | Equivalente CLI | Notas |
 |---|---|---|
-| `archive_scan` | `archive scan --json` | `include_indexes: true` opcional añade resúmenes por índice. |
+| `archive_scan` | `archive scan --json` | `include_indexes: true` opcional añade resúmenes por índice; `d_dir` usa por defecto el `UNI2_GAME_DIR` del servidor cuando se omite. |
 | `archive_index_info` | `archive info --json` | Solo resumen; sin lista de entradas. |
 | `archive_list_folders` | `archive list --json` | Paginado (`limit` 1–1000, predeterminado 200). |
 | `archive_list_entries` | `archive list --folder F --json` | Paginado; filtro opcional por carpeta exacta. |
-| `archive_extract_path` | `archive extract-path ... --json` | Escribe solo en `output` explícito; `force` desactivado por defecto. |
+| `archive_extract_path` | `archive extract-path ... --json` | `d_dir` usa por defecto el `UNI2_GAME_DIR` del servidor cuando se omite; escribe solo en `output` explícito; `force` desactivado por defecto. |
 | `pat_inspect` | `pat inspect --json` | Detalles acotados mediante `include_details` y `max_items` (1–500). |
 | `pat_validate` | `pat validate --json` | Devuelve problemas en el payload; no hace fallar la llamada del protocolo. |
 | `pat_extract_dds` | `pat extract-dds ... --json` | Escribe solo en `output_dir` explícito; `force` desactivado por defecto. |
@@ -130,8 +141,8 @@ Extracción PAT (`src/uni2_mod_doc/pat.py`):
 
 Al publicar un hallazgo, registra:
 
-- la ruta virtual de la entrada de origen, nombre del archivo de índice, nombre del archivo,
-  desplazamiento y tamaño;
+- la ruta virtual de la entrada de origen, nombre del archivo de índice, nombre del archivo de
+  datos, desplazamiento y tamaño;
 - el SHA-256 de la entrada extraída;
 - la versión de la herramienta y la línea de comandos;
 - recuentos/valores de campos o hashes de payloads derivados;
@@ -144,12 +155,16 @@ comunes de assets y binarios (`.pat`, `.dds`, `.wav`, `.ha6`, `.pal`, `.fbx`, `.
 ## Límites
 
 - Extraer un `.pat` o un DDS no implica que el juego pueda cargar una versión modificada.
-- Solo los formatos documentados en [formats/README.md](../formats/README.md) tienen lectores.
+- Solo los formatos documentados en [formats/README.md](../formats/README.md) tienen lectores; las
+  encuestas de 0.4.0 de DDS sueltos, `.cg`, `.img`, `.ha6`, `.pal`, audio, listas y replays
+  añadieron evidencia, no extractores ni parsers.
 - Sin reempaquetado de archivos, sin escritura de PAT, sin codificación RLE, sin codificación DDS,
   sin conversión de audio/modelo.
+- `.env` nunca se carga automáticamente; cárgalo explícitamente (`set -a; . ./.env; set +a`) y
+  nunca hagas commit de `.env` (ignorado por `.gitignore`).
 
 ## Fuentes
 
 - `src/uni2_mod_doc/archive.py`, `pat.py`, `cli.py`, `mcp.py`
-- `docs/research/evidence-log.md` E-003, E-004, E-006, E-007
+- `docs/research/evidence-log.md` E-003, E-004, E-006, E-007, E-021
 - [CONTRIBUTING.md](../../../CONTRIBUTING.es.md), [SECURITY.md](../../../SECURITY.es.md)

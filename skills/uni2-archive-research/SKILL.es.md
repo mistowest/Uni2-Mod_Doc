@@ -26,9 +26,14 @@ solo en una ruta de salida explícita.
 
 1. **Localiza `d/`**. Es el directorio que contiene los índices de archivo del juego y los archivos
    referenciados, no la raíz del juego. No lo adivines: pregunta la ruta al usuario si no está clara.
-2. **Escanea los índices** con la herramienta MCP `archive_scan` (`{"d_dir": "..."}`) o la CLI:
+   La CLI, el ejemplo y las herramientas de archivo MCP aceptan `UNI2_GAME_DIR` (véase
+   `.env.example`) cuando se omite `d_dir`; una ruta explícita lo anula. El kit nunca carga `.env`
+   automáticamente, así que cárgalo en el entorno del shell o del servidor MCP.
+2. **Escanea los índices** con la herramienta MCP `archive_scan` (`{"include_indexes": true}`, con
+   `d_dir` opcional cuando `UNI2_GAME_DIR` está definido) o la CLI:
    ```bash
-   PYTHONPATH=src python3 -m uni2_mod_doc archive scan "<game>/d" --indexes
+   # After setting UNI2_GAME_DIR (or pass "<game>/d" as the first argument)
+   PYTHONPATH=src python3 -m uni2_mod_doc archive scan --indexes
    ```
    Comprueba `indexes_found == indexes_valid`, `errors == []`, los recuentos de carpetas/entradas y
    los tamaños de registro de entrada (la instalación verificada usa registros de 80 bytes).
@@ -43,9 +48,10 @@ solo en una ruta de salida explícita.
    coincidencia.
 5. **Extrae a un directorio temporal** con `archive_extract_path` o:
    ```bash
-   PYTHONPATH=src python3 -m uni2_mod_doc archive extract-path "<game>/d" \
+   PYTHONPATH=src python3 -m uni2_mod_doc archive extract-path \
      "grpdat/System/sys_combo00.pat" "/tmp/uni2-research/sys_combo00.pat"
    ```
+   Aquí se omite `d_dir` porque `UNI2_GAME_DIR` está definido; pásalo explícitamente para anularlo.
    Las salidas existentes se rechazan salvo que `force=true`; nunca fuerces sobre un archivo de
    origen. Verifica el `bytes_written` informado y el SHA-256.
 6. **Deriva según el contenido**. Para archivos `.pat` usa la skill `uni2-pat-inspection`. Para otras

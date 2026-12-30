@@ -1,6 +1,6 @@
 # Skills
 
-**Estado (desde 0.2.0; traducciones de referencia en 0.3.0):** el repositorio distribuye cuatro
+**Estado (desde 0.2.0; traducciones de referencia en 0.3.0; guía de `UNI2_GAME_DIR` en 0.4.0):** el repositorio distribuye cuatro
 Agent Skills locales en [`skills/`](../../../skills). Codifican flujos de trabajo respaldados por la
 implementación verificada de solo lectura: investigación de archivos, inspección de PAT, referencia
 de add-ons de UNI2-IM y contribución a este repositorio. Ninguna skill promete reconstrucción,
@@ -14,7 +14,7 @@ herramientas MCP correspondientes y los comandos CLI.
 
 | ID de skill | Úsala para | Capacidades respaldadas en la fuente |
 |---|---|---|
-| [`uni2-archive-research`](../../../skills/uni2-archive-research/SKILL.es.md) | Localizar, validar y extraer entradas de un directorio `d/`; planificar la ubicación de File Mods de UNI2-IM. | `archive scan/info/list/extract/extract-path`, MCP `archive_*`, docs del formato de índice. |
+| [`uni2-archive-research`](../../../skills/uni2-archive-research/SKILL.es.md) | Localizar, validar y extraer entradas de un directorio `d/`; planificar la ubicación de File Mods de UNI2-IM. | `archive scan/info/list/extract/extract-path` (respaldo de entorno vía `UNI2_GAME_DIR`), MCP `archive_*`, docs del formato de índice. |
 | [`uni2-pat-inspection`](../../../skills/uni2-pat-inspection/SKILL.es.md) | Inspección estructural de `.pat`, validación, resumen RLE/DDS y extracción temporal de DDS. | `pat inspect/validate/extract-dds`, MCP `pat_*`, docs de PAT/DDS. |
 | [`uni2-improvement-mod-addons`](../../../skills/uni2-improvement-mod-addons/SKILL.es.md) | Responder preguntas sobre manifiesto/módulo/Lua/nativo/asset-pack/distribución de UNI2-IM y orientar la autoría de add-ons. | Docs de UNI2-IM verificados en la fuente y fijados en el commit `0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b`, registro de discrepancias. |
 | [`uni2-mod-doc-contributor`](../../../skills/uni2-mod-doc-contributor/SKILL.es.md) | Modificar este repositorio: evidencia, registro, docs, pruebas, herramientas MCP, skills. | Metodología de investigación, contrato del registro, comprobaciones/pruebas, registro de evidencia. |

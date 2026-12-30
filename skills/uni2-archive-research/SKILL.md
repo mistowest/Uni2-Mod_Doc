@@ -25,10 +25,14 @@ to an explicit output path.
 
 1. **Locate `d/`**. It is the directory containing the game's archive indexes and
    referenced archives, not the game root. Do not guess: ask the user for the path if it
-   is unclear.
-2. **Scan indexes** with the MCP tool `archive_scan` (`{"d_dir": "..."}`) or the CLI:
+   is unclear. The CLI, example and MCP archive tools accept `UNI2_GAME_DIR` (see
+   `.env.example`) when `d_dir` is omitted; an explicit path overrides it. The toolkit
+   never loads `.env` automatically, so source it in the shell or MCP server environment.
+2. **Scan indexes** with the MCP tool `archive_scan` (`{"include_indexes": true}`, with
+   `d_dir` optional when `UNI2_GAME_DIR` is set) or the CLI:
    ```bash
-   PYTHONPATH=src python3 -m uni2_mod_doc archive scan "<game>/d" --indexes
+   # After setting UNI2_GAME_DIR (or pass "<game>/d" as the first argument)
+   PYTHONPATH=src python3 -m uni2_mod_doc archive scan --indexes
    ```
    Check `indexes_found == indexes_valid`, `errors == []`, folder/entry counts and
    entry record sizes (the verified installation uses 80-byte records).
@@ -43,9 +47,10 @@ to an explicit output path.
    picks the first match.
 5. **Extract to a temporary directory** with `archive_extract_path` or:
    ```bash
-   PYTHONPATH=src python3 -m uni2_mod_doc archive extract-path "<game>/d" \
+   PYTHONPATH=src python3 -m uni2_mod_doc archive extract-path \
      "grpdat/System/sys_combo00.pat" "/tmp/uni2-research/sys_combo00.pat"
    ```
+   `d_dir` is omitted here because `UNI2_GAME_DIR` is set; pass it explicitly to override.
    Existing outputs are refused unless `force=true`; never force over a source archive.
    Verify the reported `bytes_written` and SHA-256.
 6. **Hand off by content**. For `.pat` files use the `uni2-pat-inspection` skill. For

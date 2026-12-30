@@ -16,9 +16,9 @@ Os rótulos de confiança descrevem **evidências**, não permissão para redist
 | `panidatafile-pat` | `PAniDataFile` (`.pat`) | **CONFIRMED** (subconjunto estrutural) | sim | sim | extrair atlas DDS | não | [panidatafile-pat.md](panidatafile-pat.md) |
 | `pat-rle-atlas` | stream RLE com escape zero de atlas PAT | **CONFIRMED** | sim | sim | decodificar | não | [panidatafile-pat.md](panidatafile-pat.md#atlas-payloads) |
 | `dds` | contêiner de textura DDS (saída de atlas PAT) | **CONFIRMED** | cabeçalho | cabeçalho | extrair DDS | não | [dds.md](dds.md) |
-| `ha6` | arquivos de dados HA6 (`.ha6`) | **UNKNOWN** | não | não | não | não | [ha6.md](ha6.md) |
-| `pal` | arquivos de paleta (`.pal`) | **UNKNOWN** | não | não | não | não | [pal.md](pal.md) |
-| `fbxex-stage-model` | contêiner de modelo de palco (`bg.fbx.bin` / `fbxex`) | **UNKNOWN** | não | não | não | não | [fbxex-stage-model.md](fbxex-stage-model.md) |
+| `ha6` | arquivos de dados HA6 (`.ha6`) | **UNKNOWN** (apenas observações estruturais) | não | não | não | não | [ha6.md](ha6.md) |
+| `pal` | arquivos de paleta (`.pal`) | **UNKNOWN** (apenas observações estruturais) | não | não | não | não | [pal.md](pal.md) |
+| `fbxex-stage-model` | contêiner de modelo de palco (`bg.fbx.bin` / `fbxex`) | **UNKNOWN** (apenas observações estruturais) | não | não | não | não | [fbxex-stage-model.md](fbxex-stage-model.md) |
 
 Todo arquivo de metadados define `"reconstruction_implied": false`. Nenhum formato possui
 ferramentas de `write` ou `reconstruct`.
@@ -41,11 +41,15 @@ ferramentas de `write` ou `reconstruct`.
   contagens em [evidence-log.md](../research/evidence-log.md)) e verificados de forma cruzada
   com o código-fonte do UNI2-IM quando aplicável.
 - **CONFIRMED (structural subset)** para `.pat` significa que o subconjunto de tags e campos lidos
-  por `PatReader.cpp` do UNI2-IM foi verificado em três arquivos reais. **Não** é uma gramática
-  completa: tags desconhecidas são puladas por ressincronização, e a semântica de animação/render
-  não foi verificada.
-- Formatos **UNKNOWN** são conhecidos apenas por extensão e contagem. Nenhum parser, layout ou
-  semântica é afirmado.
+  por `PatReader.cpp` do UNI2-IM foi verificado em três arquivos em profundidade (E-004) e
+  estruturalmente em todas as 591 entradas instaladas com zero problemas (E-011). **Não** é uma
+  gramática completa: tags desconhecidas são puladas por ressincronização, e a semântica de
+  animação/render não foi verificada.
+- Formatos **UNKNOWN** (`ha6`, `pal`, `fbxex-stage-model`) têm observações estruturais registradas
+  em suas páginas e no evidence log, mas nenhuma gramática verificada e nenhum parser/ferramenta.
+  Nenhum layout ou semântica é afirmado. Outras extensões pesquisadas (`.wav`, `.cg`, `.img`,
+  `.lst`, `.csv`, `.txt`, replays) estão documentadas em páginas de domínio/evidência, mas não são
+  formatos registrados e não têm parsers no kit.
 
 A extração nunca implica reconstrução. Veja
 [reconstruction/readiness-matrix.md](../reconstruction/readiness-matrix.md).

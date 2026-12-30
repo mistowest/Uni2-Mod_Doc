@@ -1,6 +1,6 @@
 # MCP server
 
-**Status (since 0.2.0; Windows Python under Wine verified in 0.3.0):**
+**Status (since 0.2.0; Windows Python under Wine verified in 0.3.0; `UNI2_GAME_DIR` fallback in 0.4.0):**
 `uni2-mod-doc mcp serve` runs a local, stdlib-only Model Context Protocol server over
 stdio. It exposes only capabilities that already exist in the read-only toolkit: archive
 scanning/listing/extraction, PAT inspection/validation/DDS extraction, registry
@@ -22,6 +22,11 @@ After `pip install -e .`, use `uni2-mod-doc mcp serve --root /path/to/Uni2-Mod_D
 Use `--root` to point documentation and registry tools at a checkout of this
 repository. Archive and PAT tools take explicit file/directory paths in their arguments,
 so they work even when `--root` points elsewhere.
+
+`archive_scan` and `archive_extract_path` accept an omitted `d_dir` and fall back to the
+server process's `UNI2_GAME_DIR` (documented in `.env.example`); an explicit `d_dir`
+argument overrides it. `.env` is not loaded automatically — source it in the environment
+that launches the server. The other archive tools still take an explicit index-file path.
 
 The server speaks newline-delimited JSON-RPC 2.0 over stdin/stdout (the MCP stdio
 transport). Diagnostics, if any, go to stderr; stdout carries only protocol messages.
@@ -124,11 +129,11 @@ only to explicit caller-supplied paths. Annotations mark read-only tools with
 
 | Tool | Access | What it does | Bounds / notes |
 |---|---|---|---|
-| `archive_scan` | read-only | Scan and validate every index in a game `d/` directory; optional per-index summaries. | Default omits per-index detail. Returns `ok`, counts, entry sizes, errors, warnings. |
+| `archive_scan` | read-only | Scan and validate every index in a game `d/` directory; optional per-index summaries. | `d_dir` defaults to `UNI2_GAME_DIR`; default omits per-index detail. Returns `ok`, counts, entry sizes, errors, warnings. |
 | `archive_index_info` | read-only | Inspect one index file, its referenced archive and entry bounds. | Summary plus `valid` and `issues`. |
 | `archive_list_folders` | read-only | List folders in one index with declared counts and unknown fields. | `limit` 1–1000 (default 200), `offset` ≥ 0. |
 | `archive_list_entries` | read-only | List entries in one index, optionally filtered by exact folder (case-insensitive). | `limit` 1–1000 (default 200), `offset` ≥ 0; returns `total` and `truncated`. |
-| `archive_extract_path` | writes output file | Extract one entry by virtual path from `d/` to an explicit output file. | Refuses existing output unless `force=true`; refuses overwriting the source archive; returns SHA-256. |
+| `archive_extract_path` | writes output file | Extract one entry by virtual path from `d/` to an explicit output file. | `d_dir` defaults to `UNI2_GAME_DIR`; refuses existing output unless `force=true`; refuses overwriting the source archive; returns SHA-256. |
 | `pat_inspect` | read-only | Structural PAT summary: counts, atlases, RLE completion, DDS metadata, issues. | `include_details=false` by default; details are bounded by `max_items` 1–500 (default 50) with totals/truncation flags. |
 | `pat_validate` | read-only | Validate PAT structure, RLE completion and DDS headers. | Returns `ok`, counts, issues; errors are payload data. |
 | `pat_extract_dds` | writes output files | Validate a PAT and write atlas DDS payloads to `output_dir` with sanitised names. | Refuses error-level PATs and existing `.dds` files unless `force=true`. |
@@ -179,10 +184,11 @@ Skills are also available as ordinary local skill files (see
   game data. `docs check` and the repository policy reject asset extensions.
 - **No reconstruction.** No tool writes archives or PAT files, encodes RLE, decodes
   pixels, modifies the game or UNI2-IM, executes add-ons or accesses the network.
-- **Wine-tested, not native Windows or in-game.** The suite, CLI and this MCP stdio
-  server pass under Windows Python 3.13.5 via Wine 10 (E-008), including a real-game
-  `archive_scan`; native Windows, GUI MCP clients and in-game UNI2-IM runtime/add-on
-  behaviour were not tested here.
+- **Wine-tested (0.3.0), not native Windows or in-game.** The 0.3.0 suite, CLI and this MCP
+  stdio server passed under Windows Python 3.13.5 via Wine 10 (E-008), including a real-game
+  `archive_scan`; the 0.4.0 PAT/MCP/env-fallback additions were verified on Linux (E-021).
+  Native Windows, GUI MCP clients and in-game UNI2-IM runtime/add-on behaviour were not tested
+  here.
 - **Documentation/registry tools need `--root`.** If the package is installed outside a
   repository checkout, point `--root` at a checkout containing `docs/` and
   `schemas/resource-formats/`.
@@ -191,9 +197,10 @@ Skills are also available as ordinary local skill files (see
 
 `tests/test_mcp.py` starts the real server over stdio as a subprocess and verifies the
 `initialize` handshake, `ping`, tool/resource listings, protocol and argument errors,
-resource reads and traversal rejection, and end-to-end calls of every tool class against
-synthetic archive/PAT fixtures and this repository. No third-party MCP SDK is required;
-the CI matrix runs the tests on Linux Python 3.11, 3.12 and 3.13. The same tests, plus an
+resource reads and traversal rejection, `UNI2_GAME_DIR` fallback (and its missing-variable
+error), and end-to-end calls of every tool class against synthetic archive/PAT fixtures and
+this repository. No third-party MCP SDK is required; the CI matrix runs the tests on Linux
+Python 3.11, 3.12 and 3.13. The same tests, plus an
 MCP smoke test spawning `mcp serve` and scanning the real `d/`, were also run with
 Windows Python 3.13.5 under Wine 10 (E-008).
 

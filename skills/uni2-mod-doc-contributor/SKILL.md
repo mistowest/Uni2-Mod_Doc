@@ -41,7 +41,7 @@ CLI/library code, MCP server tools, skills, tests or CI.
    capabilities.
 4. **Add tests with the implementation**:
    - library/CLI tests: `tests/test_*.py`, standard-library `unittest` only;
-   - real-game checks must be opt-in via `UNI2_GAME_DIR` and skip cleanly;
+   - real-game checks must be opt-in via `UNI2_GAME_DIR` (see `.env.example`) and skip cleanly;
    - MCP changes need stdio protocol tests in `tests/test_mcp.py`;
    - skills need valid frontmatter/description under `skills/<id>/SKILL.md` (checked by
      `docs check`) and useful relative links.
@@ -51,8 +51,9 @@ CLI/library code, MCP server tools, skills, tests or CI.
    PYTHONPATH=src python3 -m uni2_mod_doc registry validate --root .
    PYTHONPATH=src python3 -m uni2_mod_doc docs check --root .
    ```
-   Optionally run the opt-in real-game tests with `UNI2_GAME_DIR="<game>/d"` and the
-   example `python3 examples/inspect_installation.py "<game>/d"`.
+   Optionally source `.env` with `UNI2_GAME_DIR` set and run the real-game tests or
+   `python3 examples/inspect_installation.py` without repeating the game path (an explicit
+   path argument still works and overrides the environment variable).
 6. **Document changes**: update affected pages under `docs/`, the relevant skill if
    workflow changes, [CHANGELOG.md](../../CHANGELOG.md), [ROADMAP.md](../../ROADMAP.md)
    and the evidence log for new verified runs. Update the MCP/skills pages when adding

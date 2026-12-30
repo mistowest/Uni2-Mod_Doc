@@ -61,7 +61,7 @@ It should become the place where a modder can answer, with citations:
 - **Maintainers of UNI2-IM** who want discrepancies between their docs and source documented
   with line numbers.
 
-## Delivered scope (0.1.0–0.3.0)
+## Delivered scope (0.1.0–0.4.0)
 
 In scope and delivered:
 
@@ -78,12 +78,18 @@ In scope and delivered:
 - in 0.3.0, complete Brazilian Portuguese and Spanish documentation mirrors, localized root
   policy docs and skill reference translations, enforced by `docs check`; verification of the
   toolkit, CLI, real-game tests and MCP stdio checks with Windows Python 3.13.5 under Wine 10
-  (E-008).
+  (E-008);
+- in 0.4.0, a full read-only verification/documentation pass: all 591 `.pat` entries parsed with
+  0 issues and PAT parser extensions for optional `PANA`, `PRAS` and `PPTE`/`PGTE` reference
+  sizes; aggregate surveys of loose DDS, `.cg`, `.img`, `.ha6`, `.pal`/`BasePals`, audio, lists,
+  fbxex stage models, replay aggregates and `uni2.exe` token presence; source cross-checks; and
+  optional `UNI2_GAME_DIR` configuration via `.env.example` shared by CLI, example and MCP.
 
 Out of scope for these releases (and gated on further research):
 
 - writing, patching, repacking, RLE encoding, pixel decoding, model or animation conversion;
-- verified specifications for `.ha6`, `.pal`, `fbxex`, replay files, audio containers or scripts;
+- verified runtime semantics or writers for `.ha6`, `.pal`, `fbxex`, `.img`, replay files, audio
+  containers or scripts (0.4.0 structural surveys are not parsers or specifications);
 - MCP prompts, sampling, elicitation, resource subscriptions, the `io.modelcontextprotocol/skills`
   extension or any network service;
 - native Windows runtime, in-game UNI2-IM add-on execution tests or runtime compatibility claims

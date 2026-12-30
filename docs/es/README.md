@@ -74,10 +74,10 @@ suponer que algún formato puede reconstruirse.
 | [Índice de formatos](formats/README.md) | — | Visión general del registro y cómo añadir un formato. |
 | [Índice de archivo de datos](formats/data-archive-index.md) | CONFIRMED | Diseño del índice de `d/`, reglas de búsqueda, validación, extracción. |
 | [PAniDataFile (.pat)](formats/panidatafile-pat.md) | CONFIRMED (subconjunto) | Firma, patrones, sprites, partes, atlas, RLE, DDS, límites. |
-| [Salida DDS](formats/dds.md) | CONFIRMED | Diseño de la cabecera producida por los atlas de PAT y lo que se valida. |
-| [HA6](formats/ha6.md) | UNKNOWN | Lo que se sabe que existe; sin diseño. |
-| [Paleta (.pal)](formats/pal.md) | UNKNOWN | Existencia y features relacionadas de UNI2-IM; sin diseño. |
-| [Modelo de escenario fbxex](formats/fbxex-stage-model.md) | UNKNOWN | Afirmaciones del wiki de UNI2-IM, nuestras observaciones, lo que falta verificar. |
+| [Salida DDS](formats/dds.md) | CONFIRMED | Diseño de la cabecera producida por los atlas de PAT, censo de atlas PAT (911/911 válidos) y encuesta estructural de DDS sueltos (2,809), límites. |
+| [HA6](formats/ha6.md) | UNKNOWN | Solo observaciones estructurales (prefijo compartido, apariciones de etiquetas brutas); sin gramática ni herramientas. |
+| [Paleta (.pal)](formats/pal.md) | UNKNOWN | Solo observaciones de tamaño fijo/cabecera/bloque y correlación con BasePals; sin parser ni herramientas. |
+| [Modelo de escenario fbxex](formats/fbxex-stage-model.md) | UNKNOWN | Comparación estructural de 29 archivos/JSON y observaciones de `.img`; conversión/reconstrucción no verificadas, sin herramientas. |
 
 ### MCP y Skills
 
@@ -90,8 +90,8 @@ suponer que algún formato puede reconstruirse.
 
 | Página | Qué cubre |
 |---|---|
-| [Estructura del juego](game-structure/README.md) | Diseño de la instalación, inventario de `d/`, ejecutables, metadatos de build. |
-| [Extracción](extraction/README.md) | Flujo seguro de extracción, higiene de salida, reglas legales y de assets. |
+| [Estructura del juego](game-structure/README.md) | Diseño de la instalación, inventario de `d/`, ejecutables, metadatos de build, correlaciones de campos de índice. |
+| [Extracción](extraction/README.md) | Flujo seguro de extracción, comodidad que ofrece `UNI2_GAME_DIR`, higiene de salida, reglas legales y de assets. |
 | [Sprites](sprites/README.md) | Modelo de sprite/parte/atlas de PAT hasta donde se verificó; límites. |
 | [Paletas](palettes/README.md) | Features de paleta de UNI2-IM frente al diseño binario no verificado de `.pal`. |
 | [Animación](animation/README.md) | Patrones y campos de sprite; qué es "animación" y qué no está verificado. |

@@ -4,6 +4,71 @@ All notable changes to Uni2-Mod_Doc are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses semantic versioning
 while in the 0.x foundation series.
 
+## [0.4.0] — 2026-12-30
+
+Full read-only verification and documentation pass. No writers, patchers, pixel decoders, model
+converters, runtime hooks or game assets are added; unknown formats remain UNKNOWN with empty
+tooling.
+
+### Added
+
+- **Full PAT census and parser extensions:** all 591 installed `.pat` entries parsed read-only
+  (1,689,309,167 bytes) with 0 issues, 78,422 patterns, 675,695 sprites, 93,938 parts and 911
+  atlases (911 valid DDS headers: 480 direct + 431 RLE, 431/431 complete). The parser exposes
+  optional missing `PANA` (`has_pana=false`, empty name, `counts.patterns_without_pana`, intentional
+  continuation where `PatReader` stops; 12 patterns in 3 files), `PRAS` payloads (1,772
+  occurrences in 4 files) and `PPTE`/`PGTE` reference sizes; summary/JSON outputs gain
+  `reference_size`, `pras` and the new count. Synthetic and opt-in real-game tests added.
+- **Read-only aggregate surveys (external scripts/results kept outside the repo):** loose `.dds`
+  (2,809), `.cg` (112), `.img` (84), `.ha6` (143), `.pal` (114) and BasePals PNGs (30), `.wav`
+  (11,907), `.lst`/`.csv`/`.txt` and audio lists, fbxex stage models (29 dirs) with a
+  binary-vs-JSON structural check, replay wrapper aggregates (918) and `uni2.exe` ASCII/UTF-16LE
+  token scan. Findings, hashes and limits are in E-010–E-020; none of these adds registry tooling.
+- **Source cross-checks:** archive field correlations, `DdsImage.cpp`, `CgImage.cpp` `.cg`/`.ha6`
+  handling, `BasePals.cpp`/`PngPalette.cpp`/`PaletteFile.cpp` separation, `StageArchive.cpp`
+  `.img` magic, fbxex material fields, audio list/sound-pack code and replay sources at the
+  pinned UNI2-IM commit.
+- **Environment convenience:** `.env.example` documents `UNI2_GAME_DIR`; `.env` is ignored by
+  `.gitignore` and never loaded automatically. A shared `archive.resolve_game_dir` fallback makes
+  `d_dir` optional on CLI `archive scan`/`archive extract-path`, the example script and MCP
+  `archive_scan`/`archive_extract_path`; explicit paths still override the environment variable and
+  a missing value returns a clear error/exit 2. Tests cover positive and missing-env cases in the
+  CLI and MCP stdio protocol.
+- **Documentation and metadata:** updated research pages, format pages and per-format metadata
+  (DDS/loose-DDS, PAT census, archive-field correlations, structural observations for unknown
+  formats), domain/reconstruction/game-structure/extraction/introduction/MCP/skills/troubleshooting
+  pages, glossary, `.env.example` guidance, complete pt-BR/es mirrors, and the 0.4.0 versions.
+
+### Changed
+
+- Version bumped to `0.4.0` in `pyproject.toml` and `uni2_mod_doc.__version__`.
+- Unknown formats (`ha6`, `pal`, `fbxex-stage-model`) stay `confidence: "unknown"` with all
+  tooling flags false and empty CLI/tool lists; DDS registry tooling remains limited to PAT atlas
+  payloads.
+- MCP `archive_scan` and `archive_extract_path` schemas no longer require `d_dir` when
+  `UNI2_GAME_DIR` is present; protocol/error semantics are unchanged.
+
+### Verified in this release
+
+- Linux suite: 38 tests total; with `UNI2_GAME_DIR` all 38 pass; without it 35 pass and 3 real-game
+  tests skip (E-021). `docs check`, `registry validate`, `compileall`, CLI/example env-fallback
+  smoke tests and an MCP stdio smoke test pass.
+- Read-only invariant: post-run `d/` listing hash matches the pre-run baseline
+  (`e518ec586144bd9fcdf0357a895918194756eab67582227ce058833c61b0bde3`).
+- Windows Python 3.13.5 under Wine 10 verification remains the 0.3.0 suite (E-008, E-009); the
+  0.4.0 additions were verified on Linux only.
+
+### Known limitations
+
+- Structural surveys are not complete grammars or runtime proofs: `PRAS`/`PPTE`/`PGTE`, shared
+  atlas resolution (64,891/88,082 refs), 8 `PPSS` outlier groups, unknown-tag frequency, `.ha6`
+  grammar, `.pal` slot/sharing semantics, `.img`/`NVT3`/dword 72 meaning, fbxex conversion/rebuild,
+  audio substitution and replay record semantics remain UNKNOWN.
+- The wiki's "28 shipped stages" and byte-for-byte rebuild claim remain unverified (29 stage
+  directories carry `bg.fbx.bin`); the binary-vs-JSON comparison is structural only.
+- No writers, encoders, pixel decoders, converters or runtime hooks. Native Windows, GUI MCP
+  clients and in-game UNI2-IM tests were not performed.
+
 ## [0.3.0] — 2026-12-30
 
 Completes the documentation set in Brazilian Portuguese and Spanish and records Windows Python
@@ -192,3 +257,4 @@ tests, CI and documentation. No game assets are included.
 [0.1.0]: https://github.com/mistowest/Uni2-Mod_Doc/releases/tag/v0.1.0
 [0.2.0]: https://github.com/mistowest/Uni2-Mod_Doc/releases/tag/v0.2.0
 [0.3.0]: https://github.com/mistowest/Uni2-Mod_Doc/releases/tag/v0.3.0
+[0.4.0]: https://github.com/mistowest/Uni2-Mod_Doc/releases/tag/v0.4.0

@@ -3,9 +3,11 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from uni2_mod_doc import cli
 from tests.fixtures import FixtureEntry, build_pat_bytes, write_archive_fixture
@@ -94,6 +96,29 @@ class CliTests(unittest.TestCase):
             self.assertEqual(len(extracted["extracted"]), 2)
             self.assertTrue((dds_dir / "test.dds").is_file())
             self.assertTrue((dds_dir / "rle.dds").is_file())
+
+    def test_archive_d_dir_env_fallback(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pat_bytes = build_pat_bytes()
+            write_archive_fixture(root, entries=[FixtureEntry("grpdat\\System", "demo.pat", pat_bytes)])
+            out_pat = root / "from-env.pat"
+
+            with mock.patch.dict(os.environ, {"UNI2_GAME_DIR": str(root)}, clear=False):
+                code, out, err = run_cli("archive", "scan", "--json")
+                self.assertEqual(code, 0, err)
+                self.assertEqual(json.loads(out)["entries"], 1)
+                code, out, err = run_cli(
+                    "archive", "extract-path", "grpdat/System/demo.pat", str(out_pat), "--json"
+                )
+                self.assertEqual(code, 0, err)
+                self.assertTrue(out_pat.is_file())
+
+            env = {key: value for key, value in os.environ.items() if key != "UNI2_GAME_DIR"}
+            with mock.patch.dict(os.environ, env, clear=True):
+                code, _, err = run_cli("archive", "scan")
+                self.assertEqual(code, 2)
+                self.assertIn("UNI2_GAME_DIR", err)
 
     def test_archive_info_and_errors(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

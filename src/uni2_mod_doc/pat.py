@@ -48,6 +48,7 @@ ATLAS_TAGS = (b"PGST", b"PPST", b"P_ST", b"VEST", b"_END")
 SPRITE_TAG_PAYLOADS: dict[bytes, int] = {
     b"PRXY": 8,
     b"PRZM": 8,
+    b"PRAS": 8,
     b"PRST": 4,
     b"PRID": 4,
     b"PRPR": 4,
@@ -116,6 +117,7 @@ class Sprite:
     pitch: float = 0.0
     yaw: float = 0.0
     turns: float = 0.0
+    pras: tuple[int, int] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -131,6 +133,7 @@ class Sprite:
             "pitch": self.pitch,
             "yaw": self.yaw,
             "turns": self.turns,
+            "pras": list(self.pras) if self.pras is not None else None,
         }
 
 
@@ -139,6 +142,7 @@ class Pattern:
     name: str
     offset: int
     name_bytes: int
+    has_pana: bool = True
     sprites: list[Sprite] = field(default_factory=list)
 
     def summary_dict(self) -> dict[str, Any]:
@@ -146,6 +150,7 @@ class Pattern:
             "name": self.name,
             "offset": self.offset,
             "name_bytes": self.name_bytes,
+            "has_pana": self.has_pana,
             "sprite_count": len(self.sprites),
         }
 
@@ -164,6 +169,8 @@ class Part:
     pivot_y: int = 0
     width: int = 0
     height: int = 0
+    ref_width: int = 0
+    ref_height: int = 0
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -174,6 +181,11 @@ class Part:
             "uv": [self.u, self.v, self.w, self.h],
             "pivot": [self.pivot_x, self.pivot_y],
             "size": [self.width, self.height],
+            "reference_size": (
+                [self.ref_width, self.ref_height]
+                if self.ref_width or self.ref_height
+                else None
+            ),
         }
 
 
@@ -197,6 +209,8 @@ class Atlas:
     rle_complete: bool | None = None
     rle_written: int | None = None
     rle_consumed: int | None = None
+    ref_width: int = 0
+    ref_height: int = 0
 
     @property
     def dds_sha256(self) -> str | None:
@@ -224,6 +238,11 @@ class Atlas:
             "rle_complete": self.rle_complete,
             "rle_written": self.rle_written,
             "rle_consumed": self.rle_consumed,
+            "reference_size": (
+                [self.ref_width, self.ref_height]
+                if self.ref_width or self.ref_height
+                else None
+            ),
         }
 
 
@@ -267,6 +286,9 @@ class PatDocument:
                 "parts": len(self.parts),
                 "atlases": len(self.atlases),
                 "atlases_with_dds": self.atlases_with_dds,
+                "patterns_without_pana": sum(
+                    1 for pattern in self.patterns if not pattern.has_pana
+                ),
             },
             "atlases": [atlas.to_dict() for atlas in self.atlases],
             "issues": [issue.to_dict() for issue in self.issues],
@@ -372,39 +394,39 @@ def rle_decode(data: bytes, offset: int, packed: int, plain_size: int) -> tuple[
 
 # -------------------------------------------------------------------- parsing
 def _read_pattern(data: bytes, doc: PatDocument, at: int) -> int:
-    if not _tag(data, at, b"PANA"):
-        doc.issues.append(
-            Issue(
-                "error",
-                "pattern_missing_pana",
-                f"P_ST at {max(at - 8, 0):#x} is not followed by PANA; parser stops",
-            )
-        )
-        return len(data)
-
+    has_pana = _tag(data, at, b"PANA")
     offset = at
-    if at + 5 > len(data):
-        doc.issues.append(
-            Issue("error", "pattern_header_truncated", f"PANA at {at:#x} is truncated")
-        )
-        return len(data)
+    length = 0
+    raw_name = b""
 
-    length = data[at + 4]
-    raw_name = data[at + 5 : at + 5 + length]
-    if at + 5 + length > len(data):
-        doc.issues.append(
-            Issue(
-                "error",
-                "pattern_name_truncated",
-                f"pattern name at {at:#x} extends beyond the file",
+    if has_pana:
+        if at + 5 > len(data):
+            doc.issues.append(
+                Issue("error", "pattern_header_truncated", f"PANA at {at:#x} is truncated")
             )
-        )
-    at += 5 + length
+            return len(data)
+
+        length = data[at + 4]
+        raw_name = data[at + 5 : at + 5 + length]
+        if at + 5 + length > len(data):
+            doc.issues.append(
+                Issue(
+                    "error",
+                    "pattern_name_truncated",
+                    f"pattern name at {at:#x} extends beyond the file",
+                )
+            )
+        at += 5 + length
+    # Three installed files contain unnamed P_ST patterns without a PANA
+    # block. UNI2-IM's PatReader stops the whole walk there; this reader
+    # continues structurally with an empty name, matching the optional-PANA
+    # walk described in the evidence log.
 
     pattern = Pattern(
         name=_decode_cp932(raw_name),
         offset=offset,
         name_bytes=length,
+        has_pana=has_pana,
     )
     doc.patterns.append(pattern)
 
@@ -444,6 +466,8 @@ def _read_pattern(data: bytes, doc: PatDocument, at: int) -> int:
                 current.pitch = _f32(data, at + 8)
                 current.yaw = _f32(data, at + 12)
                 current.turns = _f32(data, at + 16)
+            elif tag == b"PRAS":
+                current.pras = (_i32(data, at + 4), _i32(data, at + 8))
 
         at += 4 + payload
 
@@ -512,7 +536,13 @@ def _read_part(data: bytes, doc: PatDocument, at: int, part_id: int) -> int:
             at += 8
             continue
 
-        if _tag(data, at, b"PPPA") or _tag(data, at, b"PPTE") or _tag(data, at, b"PPPP"):
+        if _tag(data, at, b"PPTE"):
+            if at + 8 <= len(data):
+                part.ref_width, part.ref_height = struct.unpack_from("<HH", data, at + 4)
+            at += 8
+            continue
+
+        if _tag(data, at, b"PPPA") or _tag(data, at, b"PPPP"):
             at += 8
             continue
 
@@ -584,6 +614,12 @@ def _read_atlas(data: bytes, doc: PatDocument, at: int, atlas_id: int) -> int:
             raw = data[at + 4 : at + 4 + 0x20]
             atlas.name = _decode_atlas_name(raw)
             at += 4 + 0x20
+            continue
+
+        if _tag(data, at, b"PGTE"):
+            if at + 8 <= size:
+                atlas.ref_width, atlas.ref_height = struct.unpack_from("<HH", data, at + 4)
+            at += 8
             continue
 
         if not _tag(data, at, b"PGT2"):

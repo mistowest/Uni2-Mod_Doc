@@ -7,15 +7,17 @@ comprimidos por RLE, que decodifican a DDS).
 
 **Confianza:** CONFIRMED (subconjunto estructural) para la firma, el desplazamiento del cuerpo, el
 recorrido de etiquetas, los campos de pattern y sprite, los campos de part, los campos de atlas,
-la decodificación RLE y los payloads DDS, verificado en tres archivos reales y contrastado con
-`src/Screens/PatReader.cpp` en el commit de UNI2-IM `0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b`.
-**UNKNOWN** para la gramática completa, las etiquetas desconocidas, el timing de animación, la
-semántica de renderizado y la reconstrucción en runtime.
+la decodificación RLE y los payloads DDS. Verificado en profundidad en tres archivos (E-004), luego
+en modo de solo lectura en **591/591** entradas `.pat` instaladas con 0 problemas (E-011), y
+contrastado con `src/Screens/PatReader.cpp` en el commit de UNI2-IM
+`0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b`. **UNKNOWN** para la gramática completa, las etiquetas
+desconocidas, el significado en runtime de `PRAS`/`PPTE`/`PGTE`, la semántica de valores atípicos de
+`PPSS`, el timing de animación, la semántica de renderizado y la reconstrucción en runtime.
 
 - Metadatos del registro: [`panidatafile-pat.json`](../../../schemas/resource-formats/panidatafile-pat.json)
 - Metadatos RLE: [`pat-rle-atlas.json`](../../../schemas/resource-formats/pat-rle-atlas.json)
 - Kit: `src/uni2_mod_doc/pat.py`
-- Evidencia: [evidence-log.md](../research/evidence-log.md) E-004, E-005
+- Evidencia: [evidence-log.md](../research/evidence-log.md) E-004, E-005, E-011
 
 > **Solo lectura.** El parser y el extractor nunca escriben archivos `.pat`, nunca recodifican
 > RLE y no afirman que el juego acepte un `.pat` modificado o reconstruido. Véase
@@ -66,8 +68,15 @@ Bloque de pattern (`PatReader.cpp:352-409,418-419`):
 - `P_ST` en el desplazamiento `N`; `ReadPattern` se llama en `N + 8`, así que los bytes
   `N + 4 .. N + 7` no se interpretan.
 - `PANA` en `N + 8`; el byte en `PANA + 4` es la longitud del nombre; el nombre sigue en `+5`
-  (CP932 en nuestro parser, terminado en NUL en el primer cero). Si falta `PANA`, `ReadPattern`
-  devuelve el fin del archivo.
+  (CP932 en nuestro parser, terminado en NUL en el primer cero).
+  - **Extensión intencional del parser:** el `PatReader` de UNI2-IM devuelve fin de archivo si
+    falta `PANA`, deteniendo todo el recorrido de patterns. Tres archivos instalados contienen **12**
+    patterns `P_ST` sin `PANA`: `data\_coloredit\edit_chr024.pat` (6),
+    `data\_csel\csel_chr007.pat` (3) y `grpdat\Network\new\avater\ava_chr007.pat` (3; los dos
+    últimos son idénticos byte a byte, SHA-256
+    `fb9803d4b4cf2e86aafdbddd4ade880c8a0f4743ac7729a8cf9423c7fa6d44fb`). Nuestro parser registra
+    un nombre vacío, `has_pana=false` y `counts.patterns_without_pana`, y luego continúa el
+    recorrido estructural (E-011).
 - Las etiquetas de sprite siguen hasta `P_ED` (4 bytes, sin payload), que termina el pattern.
 
 Las etiquetas de sprite son etiquetas de 4 bytes más un payload fijo (`SpriteTagSize`, `:301-322`):
@@ -78,6 +87,7 @@ Las etiquetas de sprite son etiquetas de 4 bytes más un payload fijo (`SpriteTa
 | `PRID` | 4 | ID de la part (i32). |
 | `PRXY` | 8 | `x`, `y` (dos i32). |
 | `PRZM` | 8 | `zoomX`, `zoomY` (dos f32). |
+| `PRAS` | 8 | Dos i32 en +4 y +8; expuestos por nuestro parser como `pras`; significado en runtime **UNKNOWN**. |
 | `PRCL` | 4 | `tint` (u32). |
 | `PRPR` | 4 | `priority` (i32). |
 | `PRAL` | 1 | `blend` (u8). |
@@ -91,9 +101,12 @@ primero inicia un nuevo sprite; las etiquetas anteriores al primer `PRST` se con
 de sprite (`:387-405`).
 
 Nuestro parser expone `id`, `part`, `x`, `y`, `zoom_x`, `zoom_y`, `tint`, `priority`, `blend`,
-`pitch`, `yaw`, `turns` para cada sprite (`pat.py`). Lo que estos valores significan en tiempo de
-renderizado (unidades de coordenada, semántica de zoom/rotación, modo de blend, orden de
-prioridad) es **UNKNOWN** (Q-02).
+`pitch`, `yaw`, `turns` y `pras` para cada sprite (`pat.py`). `PRAS` apareció 1,772 veces en cuatro
+archivos instalados (882 en cada uno de `edit_chr027.pat`/`chr027.pat`, 4 en cada uno de
+`edit_chr020.pat`/`chr020.pat`), con pares de payload como `(0,-100)` y `(0,-200)`; todos los
+primeros valores observados son 0. Qué significan estos valores en tiempo de renderizado (unidades
+de coordenada, semántica de zoom/rotación, modo de blend, orden de prioridad, `PRAS`) es
+**UNKNOWN** (Q-02).
 
 ### Búsqueda de pattern
 
@@ -114,7 +127,8 @@ Un bloque de part es `PPST` + ID de la part (i32 en +4) + cuerpo en +8, que term
 | `PPCC` | 12 | `pivot_x`, `pivot_y` (i32 en +4, +8). |
 | `PPSS` | 12 | `width`, `height` (i32 en +4, +8). |
 | `PPTP` | 8 | ID del `atlas` (i32 en +4). |
-| `PPPA`, `PPTE`, `PPPP` | 8 | Omitidos. |
+| `PPTE` | 8 | Dos u16 en +4 (`reference_size` en nuestro parser: ancho, alto); significado en runtime **UNKNOWN**. |
+| `PPPA`, `PPPP` | 8 | Omitidos. |
 | `PPJP` | 12 | Omitido. |
 | `PPED` | 4 | Termina la part. |
 
@@ -123,7 +137,11 @@ posterior con el mismo ID reemplaza a la anterior (nuestro parser emite una adve
 `duplicate_part_id`, reflejando la asignación en el map de UNI2-IM en `:296`).
 
 Las unidades de `PPUV`/`PPSS`/`PPCC` y el significado de `PPPA`/`PPTE`/`PPPP`/`PPJP` no están
-verificados.
+verificados. `PPTE` está presente en 93,938/93,938 parts sondeadas, con dimensiones 32–2,048 y sin
+valores cero (E-011). La relación `PPSS.width == (PPUV.w * PPTE.width) // 256` (y la misma para la
+altura) se cumple en 93,915/93,938 parts (99.976%); los valores atípicos son 23 parts en 8 grupos
+deduplicados (IDs 117, 120, 121, 123, 124, 175, 390, 393, 756; nombres de pattern/part no
+reproducidos). Si `PPTE` es un tamaño de referencia con el mismo sentido que `PGTE` es **UNKNOWN**.
 
 ## Payloads de atlas
 
@@ -143,6 +161,8 @@ Etiquetas del cuerpo:
     `surface + 128`.
   - En caso contrario: flujo **RLE**; `streamLen` en `+36`, `plainLen` en `+40`, flujo en `+44`.
     `PatReader` decodifica solo cuando `128 < plainLen <= 64 MiB` (`:184-190`).
+- `PGTE`: dos u16 en +4 (`reference_size` en nuestro parser: ancho, alto), presente en 911/911
+  atlas sondeados; significado en runtime **UNKNOWN** (E-011).
 - Cualquier otra etiqueta avanza 8 bytes (`:155-159`); `PGED` termina el cuerpo del atlas.
 
 Reglas de tamaño de superficie (`SurfaceBytes`, `PatReader.cpp:73-102`):
@@ -214,6 +234,31 @@ Observaciones:
   referencian IDs de atlas que no tienen bloque `PGST` en el mismo archivo (Q-03). Tres, tres y una
   parts respectivamente tienen nombres vacíos. Se registran, no se tratan como errores de parser.
 
+## Censo completo del juego instalado (E-011)
+
+Las **591/591** entradas `.pat` instaladas (1,689,309,167 bytes) se extrajeron en modo de solo
+lectura una a una y se parsearon con el parser de 0.4.0: **0 problemas**; 78,422 patterns, 675,695
+sprites, 93,938 parts y 911 atlas.
+
+| Medida | Resultado |
+|---|---|
+| Atlas con cabecera `DDS ` válida | 911/911 (480 directos + 431 RLE) |
+| Finalización RLE | 431/431 decodificados exactamente a `plainLen` y consumieron el flujo |
+| Formatos de atlas | numérico `21` = 583, `DXT5` = 318, `DXT1` = 10 |
+| Patterns `P_ST` sin nombre y sin `PANA` | 12 en 3 archivos (véase arriba) |
+| Apariciones de `PRAS` | 1,772 en 4 archivos |
+| `PPTE` presente | 93,938/93,938 parts; dimensiones 32–2,048 |
+| `PGTE` presente | 911/911 atlas |
+| Nombres de pattern duplicados | 25 archivos, 150 apariciones en exceso |
+| Referencias sprite → part ausentes | 0 |
+| Referencias de atlas `PPTP` distintas de cero | 88,082 en total; 64,891 (73.67%) apuntan a un ID de atlas no embebido en el mismo archivo |
+| Archivos con al menos un ID `PPTP` sin resolver | 543 (44 archivos resuelven todas las referencias distintas de cero internamente; 121 IDs de atlas ausentes distintos, 20 IDs presentes distintos) |
+| Relación de tamaño `PPSS` | 93,915/93,938 parts (99.976%); 23 parts atípicas en 8 grupos deduplicados |
+
+El censo es estructural. No enumera las etiquetas omitidas por resincronización, y no establece el
+significado en runtime de `PRAS`, `PPTE`/`PGTE`, la resolución de atlas compartidos ni los valores
+atípicos de `PPSS` (Q-01, Q-02, Q-03).
+
 ## Comandos
 
 ```bash
@@ -235,17 +280,22 @@ añadiendo el ID del atlas y se niega a sobrescribir sin `--force`. Límites: ar
 
 ## Límites y preguntas abiertas
 
-- El escaneo de etiquetas no es una gramática completa; las etiquetas desconocidas se omiten
-  (Q-01).
-- La semántica de los campos (coordenadas, zoom, tint, blend, prioridad, pivot, UV) no está
-  verificada (Q-02).
-- Las parts que referencian IDs de atlas ausentes en el archivo no están explicadas (Q-03).
+- El escaneo de etiquetas no es una gramática completa; las etiquetas desconocidas omitidas por
+  resincronización no se enumeraron en los 591 archivos (Q-01).
+- La semántica de los campos (coordenadas, zoom, tint, blend, prioridad, pivot, UV, `PRAS`,
+  tamaños de referencia `PPTE`/`PGTE`) no está verificada (Q-02).
+- 64,891/88,082 referencias `PPTP` distintas de cero apuntan a IDs de atlas no embebidos en el mismo
+  archivo; el mecanismo de resolución no está explicado (Q-03).
+- 23 parts `PPSS` (8 grupos deduplicados) no siguen la relación de tamaño del 99.976%; la causa es
+  **UNKNOWN**.
 - No existe escritor, codificador RLE ni prueba de aceptación en runtime (Q-04).
-- Solo se examinaron en profundidad 3 de las 591 entradas `.pat` del juego instalado.
+- Los tres archivos de E-004 se examinaron en profundidad; los 591 archivos están cubiertos solo por
+  el censo estructural. El kit continúa intencionalmente más allá de un `PANA` ausente donde
+  `PatReader` se detiene.
 
 ## Fuentes
 
 - `src/Screens/PatReader.cpp:1-490` (commit de UNI2-IM `0fb16f9d...`)
-- `docs/research/evidence-log.md` E-004, E-005
+- `docs/research/evidence-log.md` E-004, E-005, E-011
 - `src/uni2_mod_doc/pat.py`
 - `schemas/resource-formats/panidatafile-pat.json`, `pat-rle-atlas.json`

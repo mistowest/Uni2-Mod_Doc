@@ -1,6 +1,6 @@
 # Sources
 
-This page lists the sources used through release 0.3.0 and how each is treated. For the
+This page lists the sources used through release 0.4.0 and how each is treated. For the
 evidence drawn from them, see [evidence-log.md](evidence-log.md).
 
 ## 1. UNI2-Improvement-Mod (primary integration target)
@@ -19,6 +19,11 @@ Key source files referenced in these docs:
 |---|---|
 | Data archives | `src/Game/Files/GameArchive.cpp`, `GameArchive.h` |
 | PAT reading | `src/Screens/PatReader.cpp` |
+| DDS headers/decoding | `src/Core/Formats/DdsImage.cpp` |
+| Customization, `.cg` and `.ha6` scan | `src/Game/Customize/CgImage.cpp`, `BasePals.cpp`, `PngPalette.cpp`, `src/Palette/PaletteFile.cpp` (UNI2-IM's own `.pal`, not the game format) |
+| Stage models and `.img` | `src/Game/Stages/FbxToFbxEx.cpp`, `FbxExReader.cpp`, `FbxExWriter.cpp`, `FbxExWriter.h`, `StageArchive.cpp`, `StageMbtlIndex.inc` |
+| Audio lists and sound packs | `src/Game/Audio/SeList.cpp`, `SeListFile.cpp`, `SoundPacks.cpp`, `AudioFile.cpp`, `src/Game/Files/ModFiles.cpp` |
+| Replays | `src/Game/Replays/ReplayRecord.h`, `ReplayFiles.cpp`, `CompactReplay.cpp`, `ReplayArchive.cpp` |
 | Add-on manifests and loading | `src/Addons/AddonManifest.{h,cpp}`, `AddonPaths.cpp`, `AddonManager.cpp`, `AddonApi.h`, `AddonCatalog.h` |
 | Lua bindings | `src/Addons/LuaBindingsCore.cpp`, `LuaBindingsMedia.cpp`, `LuaBindingsUi.cpp`, `LuaBindingsRml.cpp`, `LuaBindingsSocket.cpp`, `LuaBindingsMissions.cpp`, `LuaBindingsTraining.cpp`, `LuaHost.cpp` |
 | Feature modules and config | `src/Core/Config/FeatureCatalog.cpp`, `Features.cpp`, `settings.def`, `default_ini.h`, `ConfigLayout.cpp`, `ConfigBoot.cpp`, `ConfigFiles.cpp`, `Settings.cpp`, `src/Core/Boot/dllmain.cpp` |
@@ -59,10 +64,15 @@ independently verified):
 
 ## 3. This project
 
-- `uni2-mod-doc` 0.2.0/0.3.0, commits recorded in the repository history.
+- `uni2-mod-doc` 0.2.0/0.3.0/0.4.0, commits recorded in the repository history.
 - Synthetic fixtures in `tests/fixtures.py` (constructed from documented layouts, not game data).
 - Real-file verification outputs kept outside the repository under `/tmp/opencode/verify` on the
   research machine; hashes recorded in [evidence-log.md](evidence-log.md).
+- 0.4.0 read-only survey scripts and aggregate JSON results in `/home/mrwest/uni2-research/`
+  (external to the repository); only aggregate counts and hashes are recorded in the evidence log.
+- `uni2.exe` was scanned as raw bytes for ASCII/UTF-16LE tag tokens (E-020). This is binary-string
+  evidence only: no disassembly or decompilation was performed, and token presence does not prove
+  runtime use.
 
 ## 4. Protocol and agent conventions (0.2.0)
 
@@ -86,7 +96,7 @@ and their licences were not confirmed.
 
 | Lead | Referenced by | Status |
 |---|---|---|
-| **Hantei-kun** (community palette tool) | UNI2-IM `wiki/Palettes.md` says `.pal` is "the one Hantei-kun writes". | Not inspected. `.pal` remains **UNKNOWN**. |
+| **Hantei-kun** (community palette tool) | UNI2-IM `wiki/Palettes.md` says `.pal` is "the one Hantei-kun writes". | Not inspected. `.pal` structural observations are recorded (E-014), but the format remains **UNKNOWN**. |
 | **inbirth.wiki.gg** gallery | UNI2-IM `wiki/Portraits.md` as the source of a portrait pack. | Not inspected; contains game artwork. Not a technical format source. |
 | **Fatih120/undernightinbirth** | Community UNI2 research/tooling project noted during initial scoping. | Not inspected; licence unconfirmed; not used for any claim. |
 | **Zanaylo/Hantei-kun** | Community repository name associated with the palette tool. | Not inspected; licence unconfirmed. |

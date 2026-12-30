@@ -3,9 +3,11 @@
   "name": "PAniDataFile (.pat)",
   "category": "sprite-animation-container",
   "confidence": "confirmed",
-  "summary": "Tag-based container starting with the PAniDataFile signature. Contains patterns (P_ST/PANA with sprites), parts (PPST), and texture atlases (PGST/PGT2). The structural subset parsed by UNI2-IM's PatReader is verified; full animation and rendering semantics are not.",
+  "summary": "Tag-based container starting with the PAniDataFile signature. Contains patterns (P_ST/PANA with sprites), parts (PPST), and texture atlases (PGST/PGT2). The structural subset parsed by the toolkit is verified across all 591 installed .pat entries with zero issues; optional missing PANA is handled as an intentional parser extension, and PRAS/PPTE/PGTE fields are exposed structurally. Full animation and rendering semantics are not verified.",
   "container": "d/ archive entries; file-mod overlay paths",
-  "extensions": [".pat"],
+  "extensions": [
+    ".pat"
+  ],
   "byte_order": "little",
   "specification": "docs/formats/panidatafile-pat.md",
   "tooling": {
@@ -31,11 +33,18 @@
     {
       "source": "installed game .pat files",
       "detail": "sys_combo00.pat (sha256 d0cf4655...), round_d00.pat (sha256 fdd16695...), round_tutorial00.pat (sha256 40dee872...): counts and atlas payloads cross-checked with the reader; all three validate with zero issues (docs/research/evidence-log.md)."
+    },
+    {
+      "source": "installed game full .pat census (591 files)",
+      "detail": "591/591 files, 1,689,309,167 bytes, 0 issues: 78,422 patterns, 675,695 sprites, 93,938 parts, 911 atlases (911 valid DDS headers: 480 direct + 431 RLE; RLE complete 431/431). 12 unnamed patterns without PANA in 3 files; PRAS 1,772 occurrences in 4 files; PPTE 93,938/93,938; PGTE 911/911; 64,891/88,082 non-zero PPTP refs missing embedded atlas; PPSS size relation 93,915/93,938 (99.976%) (docs/research/evidence-log.md E-011)."
     }
   ],
   "limits": [
-    "The reader mirrors PatReader's resynchronising byte scan, which can skip unknown tags; it is not a complete grammar of the format.",
-    "Many parts reference atlas IDs that have no PGST block in the same file; this is recorded but not explained.",
+    "The reader mirrors PatReader's resynchronising byte scan, which can skip unknown tags; it is not a complete grammar of the format. Unknown tags skipped by resynchronisation were not enumerated across all 591 files.",
+    "Many parts reference atlas IDs that have no PGST block in the same file: 64,891/88,082 non-zero PPTP references (73.67%) across 543 files; the resolution mechanism is UNKNOWN.",
+    "PPSS size relation PPSS == (PPUV * PPTE) // 256 holds for 93,915/93,938 parts; 23 outlier parts in 8 deduplicated groups are UNKNOWN.",
+    "PRAS payloads and PPTE/PGTE reference sizes are exposed structurally only; runtime meaning is UNKNOWN.",
+    "Three installed files contain 12 P_ST patterns without PANA; the parser records has_pana=false and continues structurally, whereas PatReader stops the walk there (intentional parser extension).",
     "Only structural fields read by PatReader (plus raw sprite/part fields it exposes) are decoded; animation timing, blending semantics and runtime behaviour are not verified.",
     "Read-only: no writer, patcher or RLE encoder is implemented."
   ]

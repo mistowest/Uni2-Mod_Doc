@@ -89,7 +89,7 @@ uni2.exe
 
 ## Fronteira de integração deste repositório
 
-O kit, o servidor MCP e as skills da 0.3.0 **não** carregam, aplicam patch, interceptam nem
+O kit, o servidor MCP e as skills da 0.4.0 **não** carregam, aplicam patch, interceptam nem
 configuram o UNI2-IM. Eles leem apenas arquivos do jogo, arquivos `.pat` e a documentação deste
 repositório. A documentação do UNI2-IM aqui existe para que futuras ferramentas e add-ons possam
 mirar o comportamento real (caminhos virtuais, manifestos, módulos, APIs) sem repetir a auditoria.

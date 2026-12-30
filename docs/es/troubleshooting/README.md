@@ -22,15 +22,25 @@ Requiere Python 3.11 o superior; no hay dependencias de terceros.
 
 ### `archive scan` encuentra 0 índices
 
-Pasa el directorio **`d/` del juego**, no la raíz del juego:
+Pasa el directorio **`d/` del juego**, no la raíz del juego, o configura `UNI2_GAME_DIR`:
 
 ```bash
 uni2-mod-doc archive scan "/path/to/UNDER NIGHT IN-BIRTH II Sys Celes/d"
+# or copy .env.example to .env, set UNI2_GAME_DIR, source it, then:
+uni2-mod-doc archive scan
 ```
 
-El escáner solo mira archivos regulares directamente en el directorio que pasas. Los archivos menores de
+El escáner solo mira archivos regulares directamente en el directorio que pasas o que proporciona la
+variable de entorno. Los archivos menores de
 64 bytes o mayores de 32 MiB, y los archivos que no cumplen las reglas de cabecera/tamaño de índice, se
 cuentan como archivos no índice omitidos (CONFIRMED: `src/uni2_mod_doc/archive.py`).
+
+### `archive scan` dice `d/ directory not given`
+
+No se proporcionó ni un argumento `d_dir` ni `UNI2_GAME_DIR`. Pasa el directorio `d/` del juego
+explícitamente o define `UNI2_GAME_DIR` (copia `.env.example` a `.env`, edítalo y cárgalo con
+`set -a; . ./.env; set +a`). `.env` nunca se carga automáticamente, y la CLI, el ejemplo y las
+herramientas de archivo MCP devuelven un error cuando no está presente ninguna de las dos fuentes.
 
 ### `archive extract` se niega a sobrescribir
 
@@ -179,8 +189,10 @@ UNI2_GAME_DIR="/path/to/UNDER NIGHT IN-BIRTH II Sys Celes/d" \
   PYTHONPATH=src python3 -m unittest tests.test_real_game -v
 ```
 
-Es de solo lectura, extrae como máximo un `.pat` a un directorio temporal y lo elimina. Sin la variable,
-se omite limpiamente para que la CI nunca necesite archivos del juego.
+La misma variable puede guardarse en `.env` (ignorado por git) y cargarse antes de ejecutar. Las tres
+pruebas opcionales son de solo lectura, extraen archivos `.pat` de muestra/casos extremos a directorios
+temporales y los eliminan. Sin la variable, se omiten limpiamente para que la CI nunca necesite archivos
+del juego.
 
 ## Comportamiento de UNI2-IM
 

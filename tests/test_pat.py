@@ -10,6 +10,8 @@ from uni2_mod_doc import pat
 from uni2_mod_doc.errors import PatError, PatExtractionError
 from tests.fixtures import (
     _atlas_block,
+    _part_block,
+    _pgt2_direct,
     _pgt2_rle,
     build_pat_bytes,
     make_dds_header,
@@ -139,6 +141,54 @@ class PatParserTests(unittest.TestCase):
         )
         self.assertFalse(bad_header.ok)
         self.assertIn("no_pat_blocks", {issue.code for issue in bad_header.issues})
+
+    def test_optional_pana_pras_ppte_and_pgte(self) -> None:
+        blob = bytearray(b"PAniDataFile".ljust(0x20, b"\0") + b"_STR")
+        # Unnamed P_ST pattern: no PANA header, goes straight to sprite tags.
+        blob += b"P_ST" + struct.pack("<I", 4)
+        blob += b"PRST" + struct.pack("<i", 9)
+        blob += b"PRFL" + bytes([1])
+        blob += b"PRAS" + struct.pack("<ii", 0, -200)
+        blob += b"PRZM" + struct.pack("<ff", 1.0, 1.0)
+        blob += b"PRED"
+        blob += b"P_ED"
+        blob += b"P_ST" + struct.pack("<I", 5)
+        blob += b"PANA" + bytes([5]) + b"named"
+        blob += b"PRST" + struct.pack("<i", 10) + b"PRED" + b"P_ED"
+
+        part = _part_block()
+        part = part[:-4] + b"PPTE" + struct.pack("<HH", 2048, 1024) + b"PPED"
+        blob += part
+
+        dds = make_dds_header(4, 4) + bytes(range(64))
+        pgt2 = _pgt2_direct(dds, 4, 4)
+        atlas = _atlas_block(0, "test.dds", pgt2).replace(
+            b"PGTE\x00\x01\x00\x01", b"PGTE" + struct.pack("<HH", 2048, 1024)
+        )
+        blob += atlas + b"_END"
+
+        doc = pat.parse_pat(bytes(blob))
+        self.assertTrue(doc.ok, [issue.to_dict() for issue in doc.issues])
+        self.assertEqual(len(doc.patterns), 2)
+        unnamed, named = doc.patterns
+        self.assertFalse(unnamed.has_pana)
+        self.assertEqual(unnamed.name, "")
+        self.assertEqual(unnamed.name_bytes, 0)
+        self.assertEqual(unnamed.sprites[0].id, 9)
+        self.assertEqual(unnamed.sprites[0].pras, (0, -200))
+        self.assertTrue(named.has_pana)
+        self.assertEqual(named.name, "named")
+        self.assertEqual(doc.parts[1].ref_width, 2048)
+        self.assertEqual(doc.parts[1].ref_height, 1024)
+        self.assertEqual(doc.atlases[0].ref_width, 2048)
+        self.assertEqual(doc.atlases[0].ref_height, 1024)
+
+        summary = doc.summary_dict()
+        self.assertEqual(summary["counts"]["patterns"], 2)
+        self.assertEqual(summary["counts"]["patterns_without_pana"], 1)
+        self.assertEqual(summary["parts"][0]["reference_size"], [2048, 1024])
+        self.assertEqual(summary["atlases"][0]["reference_size"], [2048, 1024])
+        json.dumps(summary)
 
     def test_invalid_dds_header_and_size_mismatch(self) -> None:
         blob = bytearray(b"PAniDataFile".ljust(0x20, b"\0") + b"_STR")

@@ -7,13 +7,16 @@ real do [UNI2-Improvement-Mod](https://github.com/Zanaylo/UNI2-Improvement-Mod) 
 **Idiomas:** [English](README.md) · Português (Brasil) (este arquivo) · [Español](README.es.md) ·
 **Documentação completa:** [Português (Brasil)](docs/pt-BR/README.md) · [Español](docs/es/README.md)
 
-> **Status: versão 0.3.0.** A documentação completa agora está disponível em inglês, português do
-> Brasil e espanhol, incluindo as páginas técnicas, documentos de política e traduções de referência
-> das skills. A versão 0.2.0 entregou um **servidor MCP** local via stdio e quatro **Agent Skills**
-> que expõem apenas as capacidades verificadas e somente leitura abaixo; a versão 0.3.0 também
-> registra a verificação do kit e dos testes de jogo real em Python 3.13.5 do Windows via Wine 10
-> (E-008). Ainda **não há** escritor, patcher, repacker, conversor de modelos, compilador de animação
-> nem distribuição de assets do jogo. Veja [ROADMAP.pt-BR.md](ROADMAP.pt-BR.md) e
+> **Status: versão 0.4.0.** Uma passagem completa de verificação/documentação somente leitura: todas
+> as 591 entradas `.pat` instaladas analisadas com zero problemas; levantamentos agregados de DDS
+> soltos, `.cg`, `.img`, `.ha6`, `.pal`/`BasePals`, áudio, entradas de texto/lista, modelos de palco
+> fbxex, agregados de replay e tokens de `uni2.exe`; verificações cruzadas de fontes; extensões do
+> analisador de PAT para tamanhos de referência opcionais `PANA`, `PRAS` e `PPTE`/`PGTE`; e
+> configuração opcional de `UNI2_GAME_DIR` via `.env.example`. A documentação completa continua
+> disponível em inglês, português do Brasil e espanhol, e o **servidor MCP** local via stdio e as
+> quatro **Agent Skills** expõem apenas as capacidades verificadas e somente leitura abaixo. Ainda
+> **não há** escritor, patcher, repacker, conversor de modelos, compilador de animação nem
+> distribuição de assets do jogo. Veja [ROADMAP.pt-BR.md](ROADMAP.pt-BR.md) e
 > [docs/pt-BR/research/research-status.md](docs/pt-BR/research/research-status.md).
 
 ## O que é este projeto
@@ -34,6 +37,11 @@ real do [UNI2-Improvement-Mod](https://github.com/Zanaylo/UNI2-Improvement-Mod) 
   em [`docs/pt-BR/`](docs/pt-BR/README.md) e em espanhol em [`docs/es/`](docs/es/README.md);
   `CONTRIBUTING`, `SECURITY`, `ROADMAP`, `CHANGELOG` e os textos de referência das skills também são
   traduzidos.
+- **Configuração de ambiente opcional:** [`.env.example`](.env.example) documenta `UNI2_GAME_DIR`
+  para o diretório `d/` do jogo; `.env` é ignorado pelo git e nunca carregado automaticamente. CLI
+  `archive scan`/`archive extract-path`, o script de exemplo e MCP
+  `archive_scan`/`archive_extract_path` omitem `d_dir` quando ele está definido (caminhos explícitos
+  ainda prevalecem).
 
 ## O que este projeto ainda não é
 
@@ -44,7 +52,8 @@ real do [UNI2-Improvement-Mod](https://github.com/Zanaylo/UNI2-Improvement-Mod) 
 - **Não** distribui assets do jogo, conteúdo descriptografado, texturas extraídas, áudio ou modelos
   convertidos. Toda saída de verificação fica fora do controle de versão.
 - **Não** documenta formatos não verificados. `.ha6`, `.pal` e o contêiner de modelos de palco
-  `fbxex` estão registrados como `unknown`; veja [docs/pt-BR/formats/README.md](docs/pt-BR/formats/README.md).
+  `fbxex` estão registrados como `unknown` com apenas observações estruturais e sem ferramentas; veja
+  [docs/pt-BR/formats/README.md](docs/pt-BR/formats/README.md).
 
 ## Verificado em resumo
 
@@ -54,21 +63,25 @@ UNI2-IM no commit `0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b` (UNI2-IM versão 1.
 
 | Área | Constatação | Confiança |
 |---|---|---|
-| Índices de arquivo de `d/` | Cabeçalho de 64 bytes + pastas de 128 bytes + entradas de 80 ou 64 bytes; equação exata de tamanho; jogo instalado: 27 índices, 1.126 pastas, 20.188 entradas, todos os registros de 80 bytes | CONFIRMED |
-| `PAniDataFile` (`.pat`) | Contêiner baseado em tags com padrões `P_ST`/`PANA`, partes `PPST` e atlas `PGST`/`PGT2`; analisado estruturalmente como o `PatReader.cpp` do UNI2-IM faz | CONFIRMED (subconjunto estrutural) |
-| RLE dos atlas PAT | Byte diferente de zero = literal; `0x00 value count` = repetição; quatro atlas RLE reais decodificaram exatamente o tamanho declarado | CONFIRMED |
-| Payloads DDS dos atlas | Cabeçalho `DDS ` de 128 bytes + superfície; ARGB (formato 21) e DXT5 observados; campos de cabeçalho iguais às dimensões do atlas | CONFIRMED |
+| Índices de arquivo de `d/` | Cabeçalho de 64 bytes + pastas de 128 bytes + entradas de 80 ou 64 bytes; equação exata de tamanho; jogo instalado: 27 índices, 1.126 pastas, 20.188 entradas, todos os registros de 80 bytes; correlações de campos cabeçalho/pasta 27/27 e 1.126/1.126 | CONFIRMED |
+| `PAniDataFile` (`.pat`) | Contêiner baseado em tags com padrões `P_ST`/`PANA`, partes `PPST` e atlas `PGST`/`PGT2`; **591/591** arquivos instalados analisam com 0 problemas; `PANA` opcional (12 padrões), `PRAS` e tamanhos de referência `PPTE`/`PGTE` expostos estruturalmente | CONFIRMED (subconjunto estrutural) |
+| RLE dos atlas PAT | Byte diferente de zero = literal; `0x00 value count` = repetição; **431/431** atlas RLE instalados decodificam exatamente para o tamanho declarado | CONFIRMED |
+| Payloads DDS dos atlas | Cabeçalho `DDS ` de 128 bytes + superfície; 911/911 atlas PAT válidos (480 diretos, 431 RLE); formatos: numérico 21 (583), DXT5 (318), DXT1 (10) | CONFIRMED |
+| Entradas `.dds` soltas | 2.809 arquivos levantados estruturalmente: ARGB32/DXT5/DXT1/DXT3; payload corresponde à base ou à cadeia de mips 2.809/2.809; 15 arquivos com mipmaps são apenas assets de UI/sistema/idioma; semântica de `NVT3`/dword 72 desconhecida | CONFIRMED (estrutura de cabeçalho/payload) |
+| Outros levantamentos 0.4.0 | 112 `.cg` (`BMP Cutter3`), 84 `.img` (cabeçalho de cinco i32), 143 `.ha6` (prefixo compartilhado de 49 bytes + tags brutas), 114 `.pal` (133.136 B; correlação PLTE de BasePals), 11.907 `.wav` (RIFF PCM 48 kHz/16 bits), 29 diretórios de palco com concordância estrutural fbxex/JSON, 918 agregados de wrapper de replay | CONFIRMED (observações estruturais) / UNKNOWN em runtime |
 | API nativa de add-ons do UNI2-IM | `UNI2_ADDON_API_VERSION 7u`, exports `UNI2_AddonInit` / `UNI2_AddonShutdown`; o `MODDING_GUIDE.md` ainda diz v2 | CONFIRMED (fonte) |
 | Módulos de recursos do UNI2-IM | 14 entradas em `FeatureCatalog.cpp` | CONFIRMED (fonte) |
 | API Lua do UNI2-IM | Tabela global `uni2` com funções raiz e subtabelas; o `MODDING_GUIDE.md` omite ou descreve errado algumas entradas | CONFIRMED (fonte) |
 | Manifestos do UNI2-IM | Chaves e regras de validação de `addon.ini` (`[Addon]`) e `mod.ini` (`[mod]`) | CONFIRMED (fonte) |
-| `.ha6`, `.pal`, `fbxex` | Existem no jogo; layout interno não verificado por este projeto | UNKNOWN |
+| `.ha6`, `.pal`, `fbxex` | Existem no jogo; apenas observações estruturais (prefixo/tags compartilhados, blocos fixos/correlação PLTE, correspondência binário-vs-JSON de fbxex); sem gramática/ferramentas e runtime/reconstrução não verificados | UNKNOWN |
 
-Verificação do kit: a suíte de 34 testes (32 testes sintéticos/de repositório incluindo verificações
-de tradução, mais dois testes de jogo real contra o `d/` instalado), as verificações da CLI, o script
-de exemplo e um teste de fumaça MCP stdio passam no Linux e em Python 3.13.5 do Windows sob Wine 10
-(E-008, E-009). A CI roda em Python 3.11, 3.12 e 3.13 no Linux. Windows nativo e comportamento do
-runtime do UNI2-IM no jogo não foram testados por este projeto.
+Verificação do kit: a suíte de 38 testes (35 testes sintéticos/de repositório incluindo verificações
+de tradução e de fallback de ambiente da CLI/MCP, mais três testes opcionais de jogo real contra o
+`d/` instalado), as verificações da CLI, o script de exemplo e um teste de fumaça MCP stdio passam
+no Linux (a suíte, a CLI, o exemplo e as verificações MCP da 0.3.0 também passaram no Python 3.13.5
+do Windows sob Wine 10; E-008, E-009, E-021). Sem `UNI2_GAME_DIR`, 35 passam e 3 são pulados. A CI
+roda em Python 3.11, 3.12 e 3.13 no Linux. Windows nativo e o comportamento em runtime do UNI2-IM no
+jogo não foram testados por este projeto.
 
 ## Início rápido
 
@@ -85,9 +98,17 @@ uni2-mod-doc --version
 
 ### Inspecionar uma instalação do jogo (somente leitura)
 
-Aponte a ferramenta para o diretório `d/` do jogo. Nada é escrito ao lado dos arquivos do jogo.
+Aponte a ferramenta para o diretório `d/` do jogo, ou configure-o uma vez com `.env.example`. Nada
+é escrito ao lado dos arquivos do jogo.
 
 ```bash
+# Option A: copy .env.example to .env, edit UNI2_GAME_DIR, then source it explicitly:
+#   set -a; . ./.env; set +a
+uni2-mod-doc archive scan
+uni2-mod-doc archive scan --json
+uni2-mod-doc archive scan --indexes
+
+# Option B: pass the d/ path explicitly (overrides UNI2_GAME_DIR)
 uni2-mod-doc archive scan "/path/to/UNDER NIGHT IN-BIRTH II Sys Celes/d"
 uni2-mod-doc archive scan "/path/to/UNDER NIGHT IN-BIRTH II Sys Celes/d" --json
 uni2-mod-doc archive scan "/path/to/UNDER NIGHT IN-BIRTH II Sys Celes/d" --indexes
@@ -106,6 +127,9 @@ uni2-mod-doc archive extract "/path/to/d/<index-file>" "grpdat\\System" sys_comb
 
 # Or resolve a virtual path across every valid index in d/
 uni2-mod-doc archive extract-path "/path/to/d" "grpdat/System/sys_combo00.pat" /tmp/uni2/sys_combo00.pat
+
+# With UNI2_GAME_DIR set (see .env.example), omit the d/ path:
+uni2-mod-doc archive extract-path "grpdat/System/sys_combo00.pat" /tmp/uni2/sys_combo00.pat
 ```
 
 A extração é em streaming, grava em um arquivo temporário `.part` e renomeia em caso de sucesso,
@@ -182,7 +206,7 @@ explícitos fornecidos pelo chamador; mantenha assets extraídos fora do reposit
 README.md, README.pt-BR.md, README.es.md   entry points (English, pt-BR, Spanish)
 CONTRIBUTING/SECURITY/ROADMAP/CHANGELOG    English policy docs + .pt-BR.md and .es.md mirrors
 LICENSE                                    MIT licence
-pyproject.toml                             package metadata (uni2-mod-doc 0.3.0)
+pyproject.toml                             package metadata (uni2-mod-doc 0.4.0)
 opencode.json                              registers ./skills for OpenCode
 src/uni2_mod_doc/                          read-only toolkit + MCP server (stdlib only)
   archive.py                               d/ index parser, scanner, safe extractor
@@ -196,6 +220,7 @@ skills/                                    four Agent Skills (SKILL.md + pt-BR/e
 schemas/resource-formats/                  registry.json + per-format metadata
 tests/                                     synthetic unit tests + opt-in game tests
 examples/                                  runnable read-only walkthrough
+.env.example                               optional UNI2_GAME_DIR template (.env is ignored)
 docs/                                      English knowledge base (start at docs/README.md)
   pt-BR/, es/                              complete Brazilian Portuguese and Spanish mirrors
 .github/workflows/ci.yml                   tests, checks and MCP smoke test
@@ -262,8 +287,10 @@ projeto**. Veja [docs/pt-BR/research/research-methodology.md](docs/pt-BR/researc
 - **Licença:** [MIT](LICENSE) para este repositório. O UNI2-IM é GPL-3.0 e é referenciado, não
   copiado. Ferramentas da comunidade são citadas apenas como pistas; seu código e licenças não foram
   importados.
-- **Segurança:** veja [SECURITY.pt-BR.md](SECURITY.pt-BR.md) ([es](SECURITY.es.md)). Relate
+- **Segurança:** veja [SECURITY.md](SECURITY.md) ([pt-BR](SECURITY.pt-BR.md) ·
+  [es](SECURITY.es.md)). Relate
   caminhos de extração inseguros ou bypasses de validação em particular.
-- **Contribuição:** veja [CONTRIBUTING.pt-BR.md](CONTRIBUTING.pt-BR.md) ([es](CONTRIBUTING.es.md)).
+- **Contribuição:** veja [CONTRIBUTING.md](CONTRIBUTING.md) ([pt-BR](CONTRIBUTING.pt-BR.md) ·
+  [es](CONTRIBUTING.es.md)).
   Evidência, rótulos de confiança e comandos reproduzíveis são obrigatórios para cada afirmação
   técnica.

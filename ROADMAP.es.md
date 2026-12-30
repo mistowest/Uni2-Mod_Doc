@@ -86,40 +86,73 @@ Leyenda de estado: **done** · **in progress** · **planned** · **not started /
 - [x] Registrar la verificación en Python 3.13.5 de Windows bajo Wine 10 (E-008) y la ejecución de
       traducción/comprobaciones (E-009).
 
+## Fase 9 — Pasada completa de verificación y documentación 0.4.0 (done en 0.4.0)
+
+- [x] Censo de solo lectura de las 591 entradas `.pat` instaladas: 591/591 analizadas con 0 problemas
+      (78.422 patrones, 675.695 sprites, 93.938 partes, 911 atlas; 480 directos/431 RLE; 0 fallos de
+      RLE).
+- [x] Extensiones del analizador PAT (sin escritor): `PANA` opcional ausente registrado con
+      `has_pana` y `patterns_without_pana` (continuación intencionada donde `PatReader` se detiene),
+      payloads `PRAS`, tamaños de referencia `PPTE`/`PGTE`; pruebas sintéticas y de juego real.
+- [x] Encuestas agregadas de solo lectura: DDS sueltos (2.809), `.cg` (112), `.img` (84), `.ha6`
+      (143), `.pal` (114) y PNG de BasePals (30), `.wav` (11.907), listas `.lst`/`.csv`/`.txt`/audio,
+      modelos de escenario fbxex (29 directorios) con comprobación estructural binario-vs-JSON,
+      agregados de envoltorio de replay (918) y escaneo de tokens ASCII/UTF-16LE de `uni2.exe`;
+      resultados registrados en E-010–E-020.
+- [x] Comprobaciones cruzadas con la fuente para campos de archivo, cabeceras DDS, escaneos
+      `.cg`/`.ha6`, paletas/BasePals, listas de audio/paquetes de sonido, replays, campos de material
+      de fbxex y magia `.img` de escenario.
+- [x] `.env.example` más fallback `UNI2_GAME_DIR` en la CLI `archive scan`/`archive extract-path`, el
+      script de ejemplo y las herramientas MCP `archive_scan`/`archive_extract_path` (la ruta
+      explícita sigue teniendo prioridad; `.env` nunca se carga automáticamente y está ignorado por
+      git).
+- [x] Documentación en inglés actualizada, metadatos por formato (los formatos desconocidos siguen
+      `unknown` con herramientas vacías), espejos pt-BR/es, README/ROADMAP/CHANGELOG de la raíz y
+      versión 0.4.0.
+- [x] Verificación en Linux de 38 pruebas con `UNI2_GAME_DIR` (35 pasan + 3 se omiten sin él),
+      `docs check`, `registry validate`, pruebas rápidas de CLI/ejemplo/MCP y listado de `d/` de solo
+      lectura sin cambios (E-021).
+
 ## Siguiente: profundizar la cobertura verificada (planned)
 
 Estos elementos están ordenados por cuán directamente desbloquean trabajo de reconstrucción, pero cada
 uno exige nueva evidencia primero.
 
-1. **Censo completo de etiquetas de PAT.** Recorrer cada `.pat` del juego instalado en solo lectura,
-   contar etiquetas desconocidas y eventos de resincronización y documentar qué omite `PatReader`.
-   Criterio de salida: un informe de censo (solo recuentos agregados, sin assets) y una lista de
-   etiquetas sin resolver.
-2. **Semántica de sprite/parte.** Verificar qué significan realmente `PPUV`, `PPCC`, `PPSS`, `PPTP`,
-   `PPPA`, `PPTE`, `PPPP`, `PPJP`, las flags de sprite (`PRFL`, `PRRV`, `PRSP`, `APRC`, `LPRA`) y
-   `PRA3` en runtime. Requiere experimentos dirigidos en runtime o una comprobación cruzada con el
-   comportamiento del juego.
-3. **Decodificación de píxeles DDS.** Decodificar payloads ARGB y DXT5 para validar superficies y
-   producir diagnósticos (por ejemplo comprobaciones de tile) sin publicar assets decodificados.
-   Necesita texturas de referencia sintéticas.
-4. **Investigación de escritor PAT.** Solo después de entender el censo de etiquetas y la semántica de
-   sprites: diseñar un codificador para el subconjunto verificado y probar idas y vueltas de forma
+1. **Censo de frecuencia de etiquetas PAT desconocidas.** El análisis estructural de las 591
+   entradas `.pat` está hecho (E-011); aún hay que recorrer cada etiqueta sin pérdida de
+   resincronización, contar etiquetas desconocidas y eventos de resincronización, y documentar qué
+   omite `PatReader`.
+2. **Semántica de sprite/parte.** Verificar qué significan realmente en runtime `PPUV`, `PPCC`,
+   `PPSS`, `PPTP`, `PPPA`, `PPTE`, `PPPP`, `PPJP`, `PRAS`, las flags de sprite (`PRFL`, `PRRV`,
+   `PRSP`, `APRC`, `LPRA`) y `PRA3`, además de la resolución compartida de atlas (64.891/88.082 refs)
+   y los 8 grupos atípicos `PPSS`. Requiere experimentos dirigidos en runtime o comprobaciones
+   cruzadas con el juego.
+3. **Decodificación de píxeles DDS.** Decodificar payloads ARGB y DXT5/DXT1 para validar superficies
+   y producir diagnósticos sin distribuir assets decodificados, y determinar la semántica de
+   `NVT3`/dword 72. Necesita texturas de referencia sintéticas y evidencia de runtime.
+4. **Investigación de escritor PAT.** Solo después de entender la semántica completa de etiquetas y
+   campos: diseñar un codificador para el subconjunto verificado y probar idas y vueltas de forma
    sintética. **No iniciado; bloqueado.**
-5. **Formato de paleta (`.pal`).** Inspeccionar archivos `.pal` reales, comparar con el código de
-   paletas de UNI2-IM y la pista comunitaria Hantei-kun (si la licencia lo permite), y verificar si
-   `.pal` puede analizarse con independencia de los assets `BasePals` basados en PNG.
-6. **Datos de personaje (`.ha6`, `data/`, `script/`).** Establecer si `.ha6` es un contenedor o datos
-   de script compilado, y documentar solo lo verificado. Ningún analizador hasta entonces.
-7. **Contenedor de modelos de escenario (`fbxex`).** Verificar de forma independiente el diseño
-   descrito en `wiki/Stage-models.md` de UNI2-IM contra entradas `bg.fbx.bin` reales y registrarlo como
-   CONFIRMED o corregir la wiki. Ningún conversor hasta verificarlo.
-8. **Ruta de sustitución de audio.** La wiki de UNI2-IM describe la sustitución y conversión a Ogg
-   Vorbis; verificar la nomenclatura exacta de archivos, las entradas aceptadas y el comportamiento de
-   caché a partir de la fuente y de experimentos.
-9. **Formato de replay.** Investigar las funciones compactas de `uni2.replay` y los archivos de replay;
-   documentar solo el diseño verificado.
+5. **Formato de paleta (`.pal`).** La encuesta estructural está hecha (E-014); siguen abiertos el
+   mapeo de slots/trajes en runtime, el protocolo de compartición y si los archivos modificados se
+   cargan. Comparar con el código de paletas de UNI2-IM y la pista de Hantei-kun (si la licencia lo
+   permite) sin equiparar el formato `.pal` propio de UNI2-IM.
+6. **Datos de personaje (`.ha6`, `data/`, `script/`).** La encuesta de prefijos/etiquetas está hecha
+   (E-019); la gramática y semántica completas siguen abiertas. Ningún analizador hasta entonces.
+7. **Contenedor de modelos de escenario (`fbxex`).** La comparación estructural de 29 archivos con
+   `bg.fbx.json` está hecha (E-017); siguen abiertos la gramática completa, el comportamiento de
+   conversión/runtime, la redacción "28 shipped stages" y la reconstrucción byte a byte. Ningún
+   conversor hasta verificarlo.
+8. **Ruta de sustitución de audio.** La encuesta de contenedores/listas está hecha (E-020); siguen
+   abiertos la nomenclatura exacta en runtime, las entradas aceptadas, la conversión y el
+   comportamiento de caché.
+9. **Formato de replay.** La encuesta de envoltorios/agregados está hecha (E-015); siguen abiertos la
+   semántica de los registros internos y el comportamiento en runtime.
 10. **Semántica de animación.** Investigar cómo se relacionan patrones, sprites y temporización del
     juego. No hay compilador de animación planificado hasta que se confirme la semántica de `.pat`.
+11. **Semántica de `.cg`, `.img`, listas/CSV/TXT.** Las encuestas estructurales E-012/E-013/E-018
+    registraron recuentos y campos pero ningún analizador/herramienta; los significados en runtime
+    siguen abiertos (Q-11–Q-15).
 
 ## Más adelante: herramientas y ecosistema (planned, gated)
 

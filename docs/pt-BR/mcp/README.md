@@ -1,6 +1,6 @@
 # Servidor MCP
 
-**Status (desde 0.2.0; Python do Windows sob Wine verificado na 0.3.0):**
+**Status (desde 0.2.0; Python do Windows sob Wine verificado na 0.3.0; fallback `UNI2_GAME_DIR` na 0.4.0):**
 `uni2-mod-doc mcp serve` executa um servidor local do Model Context Protocol, somente biblioteca
 padrão, sobre stdio. Ele expõe apenas capacidades que já existem no kit somente leitura: varredura,
 listagem e extração de arquivos, inspeção/validação de PAT e extração de DDS, inspeção/validação de
@@ -22,6 +22,11 @@ Após `pip install -e .`, use `uni2-mod-doc mcp serve --root /path/to/Uni2-Mod_D
 apontar as ferramentas de documentação e registro para um checkout deste repositório. As ferramentas
 de arquivo e PAT recebem caminhos explícitos de arquivo/diretório em seus argumentos, então funcionam
 mesmo quando `--root` aponta para outro lugar.
+
+`archive_scan` e `archive_extract_path` aceitam `d_dir` omitido e recorrem ao `UNI2_GAME_DIR` do
+processo do servidor (documentado em `.env.example`); um argumento `d_dir` explícito o sobrescreve.
+`.env` não é carregado automaticamente — carregue-o no ambiente que inicia o servidor. As demais
+ferramentas de arquivo ainda recebem um caminho explícito de arquivo de índice.
 
 O servidor fala JSON-RPC 2.0 delimitado por nova linha sobre stdin/stdout (o transporte stdio do MCP).
 Diagnósticos, se houver, vão para stderr; stdout carrega apenas mensagens de protocolo. Não tem
@@ -122,11 +127,11 @@ leitura com `readOnlyHint: true`; ferramentas de extração anunciam `readOnlyHi
 
 | Ferramenta | Acesso | O que faz | Limites / notas |
 |---|---|---|---|
-| `archive_scan` | somente leitura | Varre e valida cada índice em um diretório `d/` do jogo; resumos opcionais por índice. | O padrão omite detalhe por índice. Retorna `ok`, contagens, tamanhos de entrada, erros, avisos. |
+| `archive_scan` | somente leitura | Varre e valida cada índice em um diretório `d/` do jogo; resumos opcionais por índice. | `d_dir` usa `UNI2_GAME_DIR` por padrão; o padrão omite detalhe por índice. Retorna `ok`, contagens, tamanhos de entrada, erros, avisos. |
 | `archive_index_info` | somente leitura | Inspeciona um arquivo de índice, seu arquivo referenciado e limites de entrada. | Resumo mais `valid` e `issues`. |
 | `archive_list_folders` | somente leitura | Lista pastas em um índice com contagens declaradas e campos desconhecidos. | `limit` 1–1000 (padrão 200), `offset` ≥ 0. |
 | `archive_list_entries` | somente leitura | Lista entradas em um índice, opcionalmente filtradas por pasta exata (sem diferenciar maiúsculas/minúsculas). | `limit` 1–1000 (padrão 200), `offset` ≥ 0; retorna `total` e `truncated`. |
-| `archive_extract_path` | grava arquivo de saída | Extrai uma entrada por caminho virtual de `d/` para um arquivo de saída explícito. | Recusa saída existente a menos que `force=true`; recusa sobrescrever o arquivo de origem; retorna SHA-256. |
+| `archive_extract_path` | grava arquivo de saída | Extrai uma entrada por caminho virtual de `d/` para um arquivo de saída explícito. | `d_dir` usa `UNI2_GAME_DIR` por padrão; recusa saída existente a menos que `force=true`; recusa sobrescrever o arquivo de origem; retorna SHA-256. |
 | `pat_inspect` | somente leitura | Resumo estrutural de PAT: contagens, atlas, conclusão de RLE, metadados DDS, problemas. | `include_details=false` por padrão; detalhes limitados por `max_items` 1–500 (padrão 50) com totais/flags de truncamento. |
 | `pat_validate` | somente leitura | Valida estrutura de PAT, conclusão de RLE e cabeçalhos DDS. | Retorna `ok`, contagens, problemas; erros são dados do payload. |
 | `pat_extract_dds` | grava arquivos de saída | Valida um PAT e grava payloads DDS de atlas em `output_dir` com nomes saneados. | Recusa PATs com erros e arquivos `.dds` existentes a menos que `force=true`. |
@@ -176,10 +181,11 @@ não reivindica a extensão `io.modelcontextprotocol/skills`.
   por direitos autorais. `docs check` e a política do repositório rejeitam extensões de assets.
 - **Sem reconstrução.** Nenhuma ferramenta grava arquivos ou arquivos PAT, codifica RLE, decodifica
   pixels, modifica o jogo ou o UNI2-IM, executa add-ons ou acessa a rede.
-- **Testado no Wine, não no Windows nativo nem no jogo.** A suíte, a CLI e este servidor MCP stdio
-  passam com Python 3.13.5 do Windows via Wine 10 (E-008), incluindo um `archive_scan` com o jogo real;
-  Windows nativo, clientes MCP com GUI e comportamento do runtime/add-ons do UNI2-IM no jogo não foram
-  testados aqui.
+- **Testado no Wine (0.3.0), não no Windows nativo nem no jogo.** A suíte de 0.3.0, a CLI e este
+  servidor MCP stdio passaram com Python 3.13.5 do Windows via Wine 10 (E-008), incluindo um
+  `archive_scan` com o jogo real; as adições PAT/MCP/fallback de ambiente de 0.4.0 foram verificadas no
+  Linux (E-021). Windows nativo, clientes MCP com GUI e comportamento do runtime/add-ons do UNI2-IM no
+  jogo não foram testados aqui.
 - **Ferramentas de documentação/registro precisam de `--root`.** Se o pacote estiver instalado fora de
   um checkout do repositório, aponte `--root` para um checkout contendo `docs/` e
   `schemas/resource-formats/`.
@@ -188,11 +194,11 @@ não reivindica a extensão `io.modelcontextprotocol/skills`.
 
 `tests/test_mcp.py` inicia o servidor real sobre stdio como subprocesso e verifica o handshake
 `initialize`, `ping`, listagens de ferramentas/recursos, erros de protocolo e argumento, leitura de
-recursos e rejeição de travessia, e chamadas ponta a ponta de cada classe de ferramenta contra fixtures
-sintéticos de arquivo/PAT e este repositório. Nenhum SDK MCP de terceiros é exigido; a matriz de CI roda
-os testes em Python 3.11, 3.12 e 3.13 no Linux. Os mesmos testes, mais um teste de fumaça MCP que inicia
-`mcp serve` e varre o `d/` real, também foram executados com Python 3.13.5 do Windows sob Wine 10
-(E-008).
+recursos e rejeição de travessia, fallback de `UNI2_GAME_DIR` (e seu erro de variável ausente), e
+chamadas ponta a ponta de cada classe de ferramenta contra fixtures sintéticos de arquivo/PAT e este
+repositório. Nenhum SDK MCP de terceiros é exigido; a matriz de CI roda os testes em Python 3.11, 3.12
+e 3.13 no Linux. Os mesmos testes, mais um teste de fumaça MCP que inicia `mcp serve` e varre o `d/`
+real, também foram executados com Python 3.13.5 do Windows sob Wine 10 (E-008).
 
 ## Veja também
 

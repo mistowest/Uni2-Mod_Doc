@@ -3,9 +3,11 @@
   "name": "DDS texture container (PAT atlas output)",
   "category": "texture",
   "confidence": "confirmed",
-  "summary": "PAT atlases yield a 128-byte DDS header followed by a texture surface. Observed headers use uncompressed 32-bit ARGB (format code 21 in PGT2) or DXT5; DXT1 and numeric 2-bpp formats 23/25/26 are handled by the source reader but were not observed in the three verified files.",
+  "summary": "PAT atlases yield a 128-byte DDS header followed by a texture surface. All 911 PAT atlas payloads across 591 installed .pat files have valid DDS headers (480 direct, 431 RLE): numeric format 21 (583), DXT5 (318), DXT1 (10). Loose .dds entries (2,809) were structurally surveyed separately; the toolkit itself parses only DDS payloads extracted from PAT atlases.",
   "container": "extracted .dds payload from PAT atlases",
-  "extensions": [".dds"],
+  "extensions": [
+    ".dds"
+  ],
   "byte_order": "little",
   "specification": "docs/formats/dds.md",
   "tooling": {
@@ -28,11 +30,26 @@
       "source": "Zanaylo/UNI2-Improvement-Mod src/Screens/PatReader.cpp",
       "commit": "0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b",
       "detail": "Surface byte sizes for DXT1/DXT5 and numeric formats 21/22 (4 bpp), 23/25/26 (2 bpp); direct payload when packed == surface + 128."
+    },
+    {
+      "source": "installed game full .pat atlas census",
+      "detail": "911/911 PAT atlases have valid 'DDS ' headers (480 direct + 431 RLE); formats numeric 21 = 583, DXT5 = 318, DXT1 = 10 (docs/research/evidence-log.md E-011)."
+    },
+    {
+      "source": "installed game loose .dds structural survey",
+      "detail": "2,809 loose .dds entries, 7,119,518,448 bytes: all 'DDS ', header size 124, pixel-format size 32; formats ARGB32 1,856, DXT5 488, DXT1 443, DXT3 22; payload length matches base surface (2,794) or full mip chain (15), 0 mismatches. 15 files with mipmap_count > 1 are UI/system/language assets only, none under bg/. Bytes 68-71 are 'NVT3' in 2,070 files; dword 72 is 0/1; semantics UNKNOWN (E-016)."
+    },
+    {
+      "source": "Zanaylo/UNI2-Improvement-Mod src/Core/Formats/DdsImage.cpp",
+      "commit": "0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b",
+      "detail": "kHeaderBytes=128, kReservedBytes=44 (:29); ReadSize checks DDS magic/size/dimensions (:134-143); DecodePlain requires 32 bpp (:317-333); Decode supports plain/ARGB32 + DXT1/DXT5 only; never reads reserved bytes 68-71 or dword 72; writer Header() emits 44 zero reserved bytes (:152-180)."
     }
   ],
   "limits": [
     "No pixel decoding, mipmap handling, transcoding or DDS writing is implemented.",
     "A valid header is checked structurally; pixel data correctness is not independently validated.",
-    "DDS files shipped loose in stage folders are outside the verified evidence set."
+    "Loose .dds files were surveyed with external read-only scripts; the toolkit has no loose-DDS parser/validator beyond generic archive extraction, and registry tooling remains limited to PAT atlas DDS.",
+    "NVT3 at bytes 68-71, dword 72, mipmap runtime behaviour and engine texture semantics are UNKNOWN.",
+    "Numeric PAT formats 22/23/25/26 are handled by size calculation but were not observed; stage .dds files are DXT1/DXT5/DXT3 (735 files, none with mipmap_count > 1)."
   ]
 }

@@ -107,23 +107,39 @@ exhaustive.
 | Guide | `MODDING_GUIDE.md:317-320` says pasting a Google Drive link installs a multi-add-on bundle "de uma só vez". |
 | Source | Direct/Drive downloads are supported (`AddonStore.cpp:733-782,1205-1287`) and multi-add-on ZIPs are detected, but every direct/Drive archive triggers the warning "Direct archive download without a signed release manifest or SHA-256 checksum" and requires user confirmation; the archive must be a ZIP. |
 
-## D-12 — UNI2-IM wiki format claims not verified by this project
+## D-12 — UNI2-IM wiki format claims: verified parts and remaining unknowns
 
-These are not contradictions with source; they are documentation claims that this project has not
-independently verified and therefore does not label CONFIRMED:
+These are not contradictions with source; they are documentation claims checked against the
+installed game and source where possible. The 0.4.0 read-only surveys (E-010–E-020) changed the
+status of several items:
 
 - `wiki/Stage-models.md` describes the `fbxex` container, DDS formats (DXT1/3/5, no mipmaps),
-  `.img` headers, and states stages are loose folders under `bg\bgNNN`. In the inspected
-  installation, stage files are archive entries inside `d/`; the "loose folder" description
-  applies at most to mod overlay folders (`UNI2-IM\Mods\bg\...`). See
-  [fbxex-stage-model.md](../formats/fbxex-stage-model.md).
-- `wiki/Stage-models.md` claims the mod "rebuilds all 28 shipped stages byte for byte"; this was
-  not verified here and is not a property of our toolkit.
+  `.img` headers, and states stages are loose folders under `bg\bgNNN`.
+  - **Verified structurally (CONFIRMED for the observed bytes):** 29 stage directories
+    (`bg001`–`bg028`, `bg090`) contain `bg.fbx.bin`; all 29 begin with `fbxex\0\0\0` + 8 zero
+    header bytes, contain 4 blocks and parse cleanly; counts/order/names/types/anime frames match
+    `bg.fbx.json` in 29/29 (material values match up to JSON decimal rounding in 6 stages).
+    Stage directories contain 735 `.dds` (DXT1 443, DXT5 270, DXT3 22; no stage DDS has
+    `mipmap_count > 1`). All 84 `.img` entries have a five-i32 header
+    `(0, 7, 2, dword3, dword4)`, and `StageArchive.cpp:67-72` checks the first 8 bytes as magic.
+    See [fbxex-stage-model.md](../formats/fbxex-stage-model.md), E-017 and E-018.
+  - **Not verified / corrected:** in the inspected installation, stage files are archive entries
+    inside `d/`, not a loose `bg\` directory; the "loose folder" description applies at most to
+    mod overlay folders (`UNI2-IM\Mods\bg\...`). The claim that the mod "rebuilds all 28 shipped
+    stages byte for byte" was not verified here: 29 directories carry `bg.fbx.bin` (including
+    `bg090`), and this project has no model writer or independent byte-for-byte rebuild test.
+    Runtime conversion/rendering semantics remain **UNKNOWN**.
 - `wiki/Voices-and-sound.md` states the engine only reads WAV from its own archive, loose WAV
-  plays silent, and Ogg Vorbis is required (WAV/MP3 are converted and cached). This is a
-  documentation claim; our toolkit does not process audio.
-- `wiki/Palettes.md` states `.pal` is the game's own format "the one Hantei-kun writes". `.pal`
-  remains UNKNOWN here.
+  plays silent, and Ogg Vorbis is required (WAV/MP3 are converted and cached).
+  - **Observed (CONFIRMED container only):** all 11,907 `.wav` entries are RIFF/WAVE PCM, tag 1,
+    48 kHz, 16-bit, 0 parse errors (E-020). The runtime substitution/loose-file claims are not
+    verified here; our toolkit does not process audio.
+- `wiki/Palettes.md` states `.pal` is the game's own format "the one Hantei-kun writes".
+  - **Observed (CONFIRMED structure only):** 114 `.pal` files are 133,136 B each with header
+    `(65535, 1, 0, 130)` and 130 × 1,024 B blocks; block 0 RGB matches the 30 shipped `BasePals`
+    PNG `PLTE` RGB entries (observed correlation only). The `.pal` binary format and runtime
+    slot/costume semantics remain **UNKNOWN**; the registry stays `unknown` with no tooling. See
+    E-014.
 
 ## Reporting new discrepancies
 

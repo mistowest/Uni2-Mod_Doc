@@ -6,8 +6,9 @@ directory, validates it structurally, and deletes the temporary files before
 exiting. It never writes to the game installation and keeps no game assets.
 
 Usage:
+    UNI2_GAME_DIR="/path/to/game/d" python3 examples/inspect_installation.py
     python3 examples/inspect_installation.py "/path/to/game/d"
-    python3 examples/inspect_installation.py "/path/to/game/d" --virtual-path grpdat/System/sys_combo00.pat
+    python3 examples/inspect_installation.py --virtual-path grpdat/System/sys_combo00.pat
 """
 
 from __future__ import annotations
@@ -30,7 +31,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Scan a UNI2 d/ directory and inspect one .pat entry read-only."
     )
-    parser.add_argument("d_dir", help="path to the game's d/ directory")
+    parser.add_argument(
+        "d_dir",
+        nargs="?",
+        help="path to the game's d/ directory (default: UNI2_GAME_DIR)",
+    )
     parser.add_argument(
         "--virtual-path",
         default="grpdat/System/sys_combo00.pat",
@@ -39,7 +44,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
-        scan = archive.scan_game_dir(args.d_dir)
+        d_dir = archive.resolve_game_dir(args.d_dir)
+        scan = archive.scan_game_dir(d_dir)
     except Uni2ModDocError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
@@ -63,7 +69,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         with tempfile.TemporaryDirectory(prefix="uni2-inspect-") as tmp:
             temp_pat = Path(tmp) / "sample.pat"
-            result = archive.extract_virtual_path(args.d_dir, args.virtual_path, temp_pat)
+            result = archive.extract_virtual_path(d_dir, args.virtual_path, temp_pat)
             print(f"\nextracted {result.entry.virtual_path} ({result.bytes_written} bytes)")
             print(f"sha256: {result.sha256}")
 

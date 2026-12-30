@@ -107,9 +107,14 @@ the exact size equation. UNI2-IM's log line ("1126 folder(s) across 27 archive(s
 | | | `.ini` | 43 | | |
 | | | `.fnt` | 33 | | |
 
-Extensions describe names only; they do not establish a file's internal format. `.wav` files
-have not been inspected; `.dds` entries include PAT atlases and other textures; `.fbx` entries
-are not verified as standard FBX.
+Extensions describe names only; they do not establish a file's internal format. The 0.4.0
+read-only surveys recorded aggregate structure for `.wav` (11,907 RIFF/WAVE PCM files), `.dds`
+(2,809 loose files), `.pat` (all 591 parsed with 0 issues), `.cg` (112 `BMP Cutter3` files),
+`.img` (84 five-i32 headers), `.ha6` (143 files sharing a 49-byte prefix), `.pal` (114 files of
+133,136 B), `.lst`/`.csv`/`.txt` and fbxex stage directories (E-010–E-020). `.dds` entries
+include PAT atlases and loose textures; seven `.fbx` entries are ASCII FBX, not binary Kaydara.
+These observations are not parsers or runtime claims; see
+[research-status.md](../research/research-status.md).
 
 ### Stage entries
 
@@ -119,17 +124,23 @@ under `bg\bg020`, `bg\bg021`, `bg\bg022`, `bg\bg023`, `bg\bg027`, `bg\bg028` and
 See [stages/README.md](../stages/README.md) and
 [formats/fbxex-stage-model.md](../formats/fbxex-stage-model.md).
 
-### Uninterpreted index fields
+### Index field correlations
 
-Recorded without interpretation (E-003):
+Recorded from all 27 indexes (E-003, E-010):
 
-- Header dword at +8.
-- Folder dwords at +4 and +8.
-- Entry `field0` (always 0 in the installed game's 20,188 entries) and `field4` (often equal to a
-  DDS surface size, for example 4,194,432 appears 706 times and 262,272 appears 180 times).
+- Header dword at +8 equals the referenced archive size and the sum of entry sizes in 27/27
+  indexes.
+- Folder dword at +4 equals the cumulative entry count before the folder in 1,126/1,126 folders.
+- Folder dword at +8 follows the cumulative-offset recurrence in 1,126/1,126 folders.
+- Folder entry regions are contiguous from archive offset 0 with no gaps/overlaps; there are 0
+  exact duplicate folder groups, 210 suffix-collision groups and 1,239 repeated file names across
+  folders (most frequent `winmes.csv`, 224 occurrences). Eight language-prefixed trees each have
+  73 folders.
+- Entry `field0` is always 0 in the installed game's 20,188 entries; `field4` is often a DDS
+  surface size (for example 4,194,432 appears 706 times and 262,272 appears 180 times).
 
-Their meaning is **UNKNOWN** (Q-12). The archive tool preserves them in JSON output for future
-correlation.
+The intended semantics of these fields and why suffix collisions exist are **UNKNOWN** (Q-12,
+Q-13). The archive tool preserves them in JSON output for future correlation.
 
 ## Reading the game safely
 
@@ -138,6 +149,9 @@ Use the read-only toolkit to inspect the installation:
 ```bash
 uni2-mod-doc archive scan "/path/to/UNDER NIGHT IN-BIRTH II Sys Celes/d"
 uni2-mod-doc archive list "/path/to/game/d/<index-file>" --folder 'grpdat\System'
+
+# Optional: copy .env.example to .env, set UNI2_GAME_DIR, source it, then omit d_dir
+uni2-mod-doc archive scan --json
 ```
 
 Never write into the game folder during research. Extracted files are game assets and must stay

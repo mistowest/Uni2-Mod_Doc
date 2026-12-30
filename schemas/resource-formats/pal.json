@@ -3,9 +3,11 @@
   "name": "Palette files (.pal)",
   "category": "palette",
   "confidence": "unknown",
-  "summary": "Files with the .pal extension exist in the installed game's archives (114 entries). UNI2-IM implements a palette feature and a BasePals PNG asset flow, but the .pal binary layout has not been verified by this project.",
+  "summary": "Files with the .pal extension exist in the installed game's archives (114 files, all 133,136 bytes with a fixed header and 130 x 1,024-byte blocks). Block 0 RGB matches the 30 shipped BasePals PNG PLTE RGB entries as an observed correlation only. The format remains UNKNOWN with no parser or tooling.",
   "container": "d/ archive entries",
-  "extensions": [".pal"],
+  "extensions": [
+    ".pal"
+  ],
   "byte_order": null,
   "specification": "docs/formats/pal.md",
   "tooling": {
@@ -20,16 +22,21 @@
   "evidence": [
     {
       "source": "installed game d/ inventory",
-      "detail": "114 archive entries end in .pal (docs/research/evidence-log.md, 2026-12-30)."
+      "detail": "114 archive entries end in .pal (docs/research/evidence-log.md E-003)."
+    },
+    {
+      "source": "installed game .pal and BasePals PNG read-only survey",
+      "detail": "All 114 .pal are 133,136 bytes, header (65535,1,0,130), 130 x 1,024-byte blocks, 14,820/14,820 blocks non-zero, 29 unique SHA-256 groups; common tail layout holds 106/114, mismatches are chr008/chr010 (E-014). 30 BasePals PNGs are 1,500x1,300 8-bit indexed with PLTE 768 B and 0 CRC errors; .pal block 0 RGB matches PLTE RGB in all 30, observed correlation only."
     },
     {
       "source": "Zanaylo/UNI2-Improvement-Mod source",
       "commit": "0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b",
-      "detail": "UNI2-IM exposes palette features and GetModPalettePath, BasePals asset scanning and PaletteMemory code; these are runtime/mod integration facts, not a verified .pal file specification."
+      "detail": "BasePals.cpp:16-19,22-38,58-118,120-176 and PngPalette.cpp:11-18,201-249,286-606,691-719,722-777 cover PNG-based BasePals assets. src/Palette/PaletteFile.cpp:1-60,115-180,193-270 defines UNI2-IM's own .pal format and must not be equated with game .pal entries."
     }
   ],
   "limits": [
-    "No .pal parser or writer is implemented.",
-    "Do not infer palette format from PNG-based BasePals assets."
+    "Only fixed size, header values, block structure and the BasePals PLTE correlation are observed; the binary format and runtime slot/costume semantics are UNKNOWN.",
+    "Do not infer the game .pal format from PNG-based BasePals assets or from UNI2-IM's own .pal format.",
+    "No .pal parser, validator, extractor-specific reader or writer is implemented."
   ]
 }

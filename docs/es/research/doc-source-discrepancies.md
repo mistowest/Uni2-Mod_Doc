@@ -110,23 +110,41 @@ exhaustivo.
 | Guía | `MODDING_GUIDE.md:317-320` dice que pegar un enlace de Google Drive instala un paquete de varios add-ons "de uma só vez". |
 | Fuente | Los descargas directas/de Drive están soportadas (`AddonStore.cpp:733-782,1205-1287`) y los ZIP de varios add-ons se detectan, pero todo archivo directo/de Drive dispara la advertencia "Direct archive download without a signed release manifest or SHA-256 checksum" y exige confirmación del usuario; el archivo debe ser un ZIP. |
 
-## D-12 — Afirmaciones de formato de la wiki de UNI2-IM no verificadas por este proyecto
+## D-12 — Afirmaciones de formato de la wiki de UNI2-IM: partes verificadas e incógnitas restantes
 
-No son contradicciones con la fuente; son afirmaciones documentales que este proyecto no ha verificado
-de forma independiente y por tanto no etiqueta CONFIRMED:
+No son contradicciones con la fuente; son afirmaciones documentales comprobadas contra el juego
+instalado y la fuente cuando fue posible. Los relevamientos de solo lectura de 0.4.0 (E-010–E-020)
+cambiaron el estado de varios elementos:
 
 - `wiki/Stage-models.md` describe el contenedor `fbxex`, formatos DDS (DXT1/3/5, sin mipmaps),
-  cabeceras `.img`, y afirma que los escenarios son carpetas sueltas en `bg\bgNNN`. En la instalación
-  inspeccionada, los archivos de escenario son entradas de archivo dentro de `d/`; la descripción de
-  "carpeta suelta" se aplica como máximo a carpetas de overlay de mods (`UNI2-IM\Mods\bg\...`). Véase
-  [fbxex-stage-model.md](../formats/fbxex-stage-model.md).
-- `wiki/Stage-models.md` afirma que el mod "rebuilds all 28 shipped stages byte for byte"; esto no se
-  verificó aquí y no es una propiedad de nuestro kit.
+  cabeceras `.img`, y afirma que los escenarios son carpetas sueltas bajo `bg\bgNNN`.
+  - **Verificado estructuralmente (CONFIRMED para los bytes observados):** 29 directorios de
+    escenario (`bg001`–`bg028`, `bg090`) contienen `bg.fbx.bin`; los 29 empiezan por `fbxex\0\0\0` +
+    8 bytes de cabecera a cero, contienen 4 bloques y se analizan sin problemas; los
+    recuentos/orden/nombres/tipos/fotogramas de anime coinciden con `bg.fbx.json` en 29/29 (los
+    valores de material coinciden salvo el redondeo decimal del JSON en 6 escenarios). Los
+    directorios de escenario contienen 735 `.dds` (DXT1 443, DXT5 270, DXT3 22; ningún DDS de
+    escenario tiene `mipmap_count > 1`). Las 84 entradas `.img` tienen una cabecera de cinco i32
+    `(0, 7, 2, dword3, dword4)`, y `StageArchive.cpp:67-72` comprueba los primeros 8 bytes como magic.
+    Véase [fbxex-stage-model.md](../formats/fbxex-stage-model.md), E-017 y E-018.
+  - **No verificado / corregido:** en la instalación inspeccionada, los archivos de escenario son
+    entradas de archivo dentro de `d/`, no un directorio `bg\` suelto; la descripción de "carpeta
+    suelta" se aplica como máximo a carpetas de overlay de mods (`UNI2-IM\Mods\bg\...`). La
+    afirmación de que el mod "rebuilds all 28 shipped stages byte for byte" no se verificó aquí: 29
+    directorios llevan `bg.fbx.bin` (incluido `bg090`), y este proyecto no tiene escritor de modelos
+    ni prueba independiente de reconstrucción byte a byte. La semántica de conversión/renderizado en
+    runtime sigue siendo **UNKNOWN**.
 - `wiki/Voices-and-sound.md` afirma que el motor solo lee WAV de su propio archivo, que un WAV suelto
-  suena en silencio y que se requiere Ogg Vorbis (WAV/MP3 se convierten y almacenan en caché). Es una
-  afirmación documental; nuestro kit no procesa audio.
+  suena en silencio y que se requiere Ogg Vorbis (WAV/MP3 se convierten y almacenan en caché).
+  - **Observado (CONFIRMED solo el contenedor):** las 11,907 entradas `.wav` son RIFF/WAVE PCM, tag 1,
+    48 kHz, 16 bits, 0 errores de análisis (E-020). Las afirmaciones de sustitución en
+    runtime/archivos sueltos no se verifican aquí; nuestro kit no procesa audio.
 - `wiki/Palettes.md` afirma que `.pal` es el formato propio del juego "the one Hantei-kun writes".
-  `.pal` permanece UNKNOWN aquí.
+  - **Observado (CONFIRMED solo la estructura):** los 114 archivos `.pal` miden 133,136 B cada uno con
+    cabecera `(65535, 1, 0, 130)` y 130 bloques de 1,024 B; el RGB del bloque 0 coincide con las
+    entradas RGB `PLTE` de los 30 PNG `BasePals` instalados (solo correlación observada). El formato
+    binario `.pal` y la semántica de slot/disfraz en runtime siguen siendo **UNKNOWN**; el registro
+    sigue en `unknown` sin herramientas. Véase E-014.
 
 ## Informar nuevas discrepancias
 

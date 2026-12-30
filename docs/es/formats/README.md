@@ -16,9 +16,9 @@ Las etiquetas de confianza describen **evidencia**, no permiso para redistribuir
 | `panidatafile-pat` | `PAniDataFile` (`.pat`) | **CONFIRMED** (subconjunto estructural) | sí | sí | extraer atlas DDS | no | [panidatafile-pat.md](panidatafile-pat.md) |
 | `pat-rle-atlas` | flujo RLE con escape cero de atlas PAT | **CONFIRMED** | sí | sí | decodificar | no | [panidatafile-pat.md](panidatafile-pat.md#atlas-payloads) |
 | `dds` | contenedor de textura DDS (salida de atlas PAT) | **CONFIRMED** | cabecera | cabecera | extraer DDS | no | [dds.md](dds.md) |
-| `ha6` | archivos de datos HA6 (`.ha6`) | **UNKNOWN** | no | no | no | no | [ha6.md](ha6.md) |
-| `pal` | archivos de paleta (`.pal`) | **UNKNOWN** | no | no | no | no | [pal.md](pal.md) |
-| `fbxex-stage-model` | contenedor de modelo de escenario (`bg.fbx.bin` / `fbxex`) | **UNKNOWN** | no | no | no | no | [fbxex-stage-model.md](fbxex-stage-model.md) |
+| `ha6` | archivos de datos HA6 (`.ha6`) | **UNKNOWN** (solo observaciones estructurales) | no | no | no | no | [ha6.md](ha6.md) |
+| `pal` | archivos de paleta (`.pal`) | **UNKNOWN** (solo observaciones estructurales) | no | no | no | no | [pal.md](pal.md) |
+| `fbxex-stage-model` | contenedor de modelo de escenario (`bg.fbx.bin` / `fbxex`) | **UNKNOWN** (solo observaciones estructurales) | no | no | no | no | [fbxex-stage-model.md](fbxex-stage-model.md) |
 
 Todos los archivos de metadatos definen `"reconstruction_implied": false`. Ningún formato tiene
 herramientas de `write` o `reconstruct`.
@@ -41,11 +41,15 @@ herramientas de `write` o `reconstruct`.
   y recuentos en [evidence-log.md](../research/evidence-log.md)) y se verificaron de forma cruzada
   con el código fuente de UNI2-IM cuando corresponde.
 - **CONFIRMED (structural subset)** para `.pat` significa que el subconjunto de etiquetas y campos
-  leídos por `PatReader.cpp` de UNI2-IM está verificado en tres archivos reales. **No** es una
+  leídos por `PatReader.cpp` de UNI2-IM está verificado en tres archivos en profundidad (E-004) y
+  estructuralmente en las 591 entradas instaladas con cero problemas (E-011). **No** es una
   gramática completa: las etiquetas desconocidas se omiten mediante resincronización, y la
   semántica de animación/render no está verificada.
-- Los formatos **UNKNOWN** se conocen solo por extensión y recuento. No se afirma ningún parser,
-  diseño o semántica.
+- Los formatos **UNKNOWN** (`ha6`, `pal`, `fbxex-stage-model`) tienen observaciones estructurales
+  registradas en sus páginas y en el registro de evidencia, pero no una gramática verificada ni
+  parser/herramientas. No se afirma ningún diseño ni semántica. Otras extensiones encuestadas
+  (`.wav`, `.cg`, `.img`, `.lst`, `.csv`, `.txt`, repeticiones) están documentadas en páginas de
+  dominio/evidencia, pero no son formatos registrados y no tienen parsers en el kit.
 
 La extracción nunca implica reconstrucción. Véase
 [reconstruction/readiness-matrix.md](../reconstruction/readiness-matrix.md).

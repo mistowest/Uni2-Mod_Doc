@@ -66,7 +66,7 @@ Debe convertirse en el lugar donde un modder pueda responder, con citas:
 - **Mantenedores de UNI2-IM** que quieren discrepancias entre su documentación y su código fuente
   documentadas con números de línea.
 
-## Alcance entregado (0.1.0–0.3.0)
+## Alcance entregado (0.1.0–0.4.0)
 
 Dentro del alcance y entregado:
 
@@ -84,14 +84,21 @@ Dentro del alcance y entregado:
 - en 0.3.0, espejos completos de la documentación en portugués de Brasil y español, documentos de
   política raíz localizados y traducciones de referencia de las skills, exigidos por `docs check`;
   verificación del kit, CLI, pruebas con el juego real y comprobaciones stdio del MCP con Python
-  3.13.5 de Windows bajo Wine 10 (E-008).
+  3.13.5 de Windows bajo Wine 10 (E-008);
+- en 0.4.0, una pasada completa de verificación/documentación de solo lectura: las 591 entradas
+  `.pat` analizadas con 0 problemas y extensiones del parser PAT para `PANA`, `PRAS` y tamaños de
+  referencia `PPTE`/`PGTE` opcionales; encuestas agregadas de DDS sueltos, `.cg`, `.img`, `.ha6`,
+  `.pal`/`BasePals`, audio, listas, modelos de escenario fbxex, agregados de replays y presencia
+  de tokens en `uni2.exe`; comprobaciones cruzadas de código fuente; y configuración opcional de
+  `UNI2_GAME_DIR` mediante `.env.example` compartida por CLI, ejemplo y MCP.
 
 Fuera del alcance de estas versiones (y condicionado a más investigación):
 
 - escribir, parchear, reempaquetar, codificar RLE, decodificar píxeles, convertir modelos o
   animaciones;
-- especificaciones verificadas para `.ha6`, `.pal`, `fbxex`, archivos de replay, contenedores de
-  audio o scripts;
+- semántica de runtime verificada o escritores para `.ha6`, `.pal`, `fbxex`, `.img`, archivos de
+  replay, contenedores de audio o scripts (las encuestas estructurales de 0.4.0 no son parsers ni
+  especificaciones);
 - prompts MCP, sampling, elicitation, suscripciones de recursos, la extensión
   `io.modelcontextprotocol/skills` o cualquier servicio de red;
 - runtime nativo de Windows, pruebas de ejecución de add-ons de UNI2-IM dentro del juego o

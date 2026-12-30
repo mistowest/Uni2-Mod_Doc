@@ -42,7 +42,8 @@ CLI/biblioteca, ferramentas do servidor MCP, skills, testes ou CI.
    implementadas.
 4. **Adicione testes junto com a implementação**:
    - testes de biblioteca/CLI: `tests/test_*.py`, apenas `unittest` da biblioteca padrão;
-   - verificações de jogo real devem ser opcionais via `UNI2_GAME_DIR` e pular de forma limpa;
+   - verificações de jogo real devem ser opcionais via `UNI2_GAME_DIR` (veja `.env.example`) e pular
+     de forma limpa;
    - mudanças no MCP precisam de testes de protocolo stdio em `tests/test_mcp.py`;
    - skills precisam de frontmatter/descrição válidos em `skills/<id>/SKILL.md` (verificado por
      `docs check`) e links relativos úteis.
@@ -52,8 +53,9 @@ CLI/biblioteca, ferramentas do servidor MCP, skills, testes ou CI.
    PYTHONPATH=src python3 -m uni2_mod_doc registry validate --root .
    PYTHONPATH=src python3 -m uni2_mod_doc docs check --root .
    ```
-   Opcionalmente execute os testes opcionais de jogo real com `UNI2_GAME_DIR="<game>/d"` e o exemplo
-   `python3 examples/inspect_installation.py "<game>/d"`.
+   Opcionalmente faça source de `.env` com `UNI2_GAME_DIR` definido e execute os testes de jogo real
+   ou `python3 examples/inspect_installation.py` sem repetir o caminho do jogo (um argumento de
+   caminho explícito ainda funciona e sobrescreve a variável de ambiente).
 6. **Documente as mudanças**: atualize as páginas afetadas em `docs/`, a skill relevante se o fluxo
    mudar, [CHANGELOG.pt-BR.md](../../CHANGELOG.pt-BR.md), [ROADMAP.pt-BR.md](../../ROADMAP.pt-BR.md)
    e o registro de evidências para novas execuções verificadas. Atualize as páginas de MCP/skills ao

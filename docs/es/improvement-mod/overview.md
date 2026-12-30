@@ -90,7 +90,7 @@ Anclajes principales en el código fuente:
 
 ## Frontera de integración de este repositorio
 
-El kit, el servidor MCP y las skills de 0.3.0 **no** cargan, parchean, interceptan ni configuran
+El kit, el servidor MCP y las skills de 0.4.0 **no** cargan, parchean, interceptan ni configuran
 UNI2-IM. Solo leen archivos del juego, archivos `.pat` y la documentación de este repositorio. La
 documentación de UNI2-IM aquí existe para que futuras herramientas y add-ons puedan apuntar al
 comportamiento real (rutas virtuales, manifiestos, módulos, APIs) sin repetir la auditoría.

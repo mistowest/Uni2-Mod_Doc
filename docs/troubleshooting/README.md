@@ -21,15 +21,25 @@ Requires Python 3.11 or newer; there are no third-party dependencies.
 
 ### `archive scan` finds 0 indexes
 
-Pass the game's **`d/` directory**, not the game root:
+Pass the game's **`d/` directory**, not the game root, or configure `UNI2_GAME_DIR`:
 
 ```bash
 uni2-mod-doc archive scan "/path/to/UNDER NIGHT IN-BIRTH II Sys Celes/d"
+# or copy .env.example to .env, set UNI2_GAME_DIR, source it, then:
+uni2-mod-doc archive scan
 ```
 
-The scanner only looks at regular files directly in the directory you pass. Files smaller than
+The scanner only looks at regular files directly in the directory you pass or the
+environment variable supplies. Files smaller than
 64 bytes or larger than 32 MiB, and files that do not satisfy the index header/size rules, are
 counted as skipped non-index files (CONFIRMED: `src/uni2_mod_doc/archive.py`).
+
+### `archive scan` says `d/ directory not given`
+
+Neither a `d_dir` argument nor `UNI2_GAME_DIR` was provided. Pass the game's `d/`
+directory explicitly or set `UNI2_GAME_DIR` (copy `.env.example` to `.env`, edit it, and
+source it with `set -a; . ./.env; set +a`). `.env` is never loaded automatically, and the
+CLI, example and MCP archive tools all return an error when neither source is present.
 
 ### `archive extract` refuses to overwrite
 
@@ -173,8 +183,10 @@ UNI2_GAME_DIR="/path/to/UNDER NIGHT IN-BIRTH II Sys Celes/d" \
   PYTHONPATH=src python3 -m unittest tests.test_real_game -v
 ```
 
-It is read-only, extracts at most one `.pat` to a temporary directory and deletes it. Without the
-variable it skips cleanly so CI never needs game files.
+The same variable can be stored in `.env` (ignored by git) and sourced before running.
+The three opt-in tests are read-only, extract sample/edge-case `.pat` files to temporary
+directories and delete them. Without the variable they skip cleanly so CI never needs game
+files.
 
 ## UNI2-IM behaviour
 

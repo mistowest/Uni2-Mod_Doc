@@ -2,16 +2,19 @@
 
 Os payloads dos atlas dentro de arquivos `.pat` são armazenados diretamente ou decodificados por
 RLE para um payload **DDS**: um cabeçalho `DDS ` de 128 bytes seguido da superfície da textura.
-Esta página documenta o que foi observado nos sete atlas dos três arquivos `.pat` verificados e o
-que o kit valida.
+Também existem entradas `.dds` soltas nos arquivos. Esta página documenta o que foi observado nos
+sete atlas dos três arquivos `.pat` analisados em profundidade (E-004), o censo completo de atlas
+PAT (E-011), o levantamento de DDS soltos (E-016) e o que o kit valida.
 
-**Confiança:** CONFIRMED para o cabeçalho de 128 bytes, os campos de cabeçalho ARGB (formato 21)
-e DXT5 observados, e a relação entre dimensões do atlas e tamanho do payload. **UNKNOWN** para
-decodificação de pixels, mipmaps, arquivos `.dds` soltos de palco e arquivos DDS não produzidos
-pelos atlas PAT verificados.
+**Confiança:** CONFIRMED para o cabeçalho de 128 bytes, os campos de cabeçalho observados, as
+relações de tamanho de payload e o levantamento estrutural completo dos DDS de atlas PAT (911/911
+cabeçalhos válidos) e de DDS soltos (2,809/2,809 payloads correspondem à superfície base ou à
+cadeia de mipmaps). **UNKNOWN** para a decodificação de pixels, o significado de `NVT3`/dword 72
+dos DDS soltos, o uso de mipmaps em runtime e o comportamento de texturas da engine. O kit ainda
+faz parsing apenas de payloads DDS extraídos de atlas PAT.
 
 - Metadados do registro: [`dds.json`](../../../schemas/resource-formats/dds.json)
-- Evidência: [evidence-log.md](../research/evidence-log.md) E-004, E-005
+- Evidência: [evidence-log.md](../research/evidence-log.md) E-004, E-005, E-011, E-016
 - Relacionado: [panidatafile-pat.md](panidatafile-pat.md)
 
 ## De onde vêm os payloads DDS
@@ -80,6 +83,43 @@ Para todo atlas direto, `packed == 128 + surface` (por exemplo, 4,194,432 = 128 
 Para todo atlas RLE, o comprimento decodificado do buffer é igual a `plainLen` (262,272 ou
 65,664).
 
+## Levantamentos completos de atlas PAT e DDS soltos (E-011, E-016)
+
+**Censo de atlas PAT (E-011):** todos os 911 atlas nos 591 arquivos `.pat` instalados carregam um
+cabeçalho `DDS ` válido; 480 são diretos e 431 são RLE (todos os 431 streams RLE completos).
+Formatos: numérico `21` = 583, `DXT5` = 318, `DXT1` = 10. Todos os 431 atlas RLE decodificaram
+exatamente para `plainLen` e consumiram seu stream.
+
+**Entradas `.dds` soltas (E-016):** 2,809 entradas de arquivo (7,119,518,448 bytes; mín. 160,
+máx. 21,233,792). Todas as 2,809 começam com `DDS `, têm tamanho de cabeçalho 124 e tamanho de
+formato de pixel 32.
+
+| Propriedade | Distribuição observada |
+|---|---|
+| Formatos | ARGB32 não comprimido 1,856; `DXT5` 488; `DXT1` 443; `DXT3` 22 |
+| Flags | `0x100f` 1,833; `0x81007` 936; `0x1007` 25; `0xa1007` 15 |
+| Profundidade | 1 em 2,070 arquivos; 0 em 739 |
+| Contagem de mipmaps | 1 em 2,056; 0 em 738; 10 em 11; 9 em 3; 7 em 1 |
+| Caps | `0x1000` 2,790; `0x401008` 15; `0x1002` 4; caps2/3/4 todos 0 |
+| Comprimento do payload | superfície base em 2,794; cadeia de mipmaps completa em 15; divergências 0 |
+| Bytes 68–71 | ASCII `NVT3` em 2,070 arquivos; outro/zero em 739 |
+| Dword em 72 | 0 em 1,540 arquivos; 1 em 530 |
+
+Os **15** arquivos com `mipmap_count > 1` são todos assets de UI/sistema/pastas de idioma, nenhum
+em `bg/`: nove cópias de `grpdat\MainMenuCS\option_list00.dds` (256×512, mip 10; base mais 8
+árvores de idioma), cinco sob `grpdat\System` (`system_button00_steam_keycap.dds` 512×512 mip 10,
+`system_button00_steam_type1.dds` 256×256 mip 9, `system_button00_steam_type2.dds` 256×256 mip 9,
+`sys_controller_steam.dds` 512×512 mip 10, `sys_win_title0s_steam.dds` 256×256 mip 9), e
+`grpdat\Network\new\network_icon_fpslevel_steam.dds` (64×64 mip 7). Nenhum `.dds` de palco tem
+cadeia de mipmaps maior que 1. Isso não estabelece se a engine usa mipmaps.
+
+O `src/Core/Formats/DdsImage.cpp` do UNI2-IM usa `kHeaderBytes = 128`, `kReservedBytes = 44`
+(`:29`); `ReadSize :134-143` verifica `DDS `, tamanho ≥ 128, altura em +12 e largura em +16;
+`DecodePlain :317-333` exige 32 bpp em +88; `Decode :335+` lê flags em +80 e FourCC em +84 e
+suporta apenas ARGB32 não comprimido e DXT1/DXT5. Ele nunca lê os bytes reservados 68–71 nem o
+dword 72; seu escritor `Header()` emite 44 bytes reservados zero em 32–75 (`:152-180`). O
+significado e a origem no escritor de `NVT3`/dword 72 são **UNKNOWN** (Q-14).
+
 ## O que nosso kit valida
 
 `_check_dds` de `pat.py` é executado após a extração do buffer DDS para a memória:
@@ -109,15 +149,21 @@ de cada arquivo. Arquivos `.dds` extraídos são assets do jogo: mantenha-os for
 
 - Não há implementação de decodificação de pixels, conversão de cor, tratamento de mipmap,
   transcodificação ou escrita de DDS.
-- Apenas os formatos 21 e DXT5 foram observados nos três arquivos PAT verificados. `DXT1` e os
-  formatos numéricos 22/23/25/26 são tratados no cálculo de tamanho, mas não foram observados.
-- Arquivos `.dds` soltos em pastas de palco estão fora do conjunto de evidências verificadas; veja
+- Nos três arquivos PAT analisados em profundidade, apenas os formatos 21 e DXT5 foram observados.
+  O censo completo de PAT acrescenta `DXT1` (10 atlas); os formatos numéricos 22/23/25/26
+  continuam tratados apenas pelo cálculo de tamanho e não foram observados.
+- Entradas `.dds` soltas foram levantadas estruturalmente (E-016) com scripts externos somente
+  leitura; o kit não tem parser, validador nem extrator de DDS soltos além da extração genérica de
+  arquivo, e o `tooling` do registro continua limitado a DDS de atlas PAT.
+- `NVT3`, dword 72 e a semântica de mipmaps em runtime são **UNKNOWN**; arquivos `.dds` de palco
+  são DXT1/5/3 (735 arquivos, nenhuma cadeia de mipmaps maior que 1). Veja
   [fbxex-stage-model.md](fbxex-stage-model.md).
 - Um cabeçalho válido é apenas uma verificação estrutural; não prova que os pixels estão corretos.
 
 ## Fontes
 
 - `src/Screens/PatReader.cpp:73-102,139-211`
-- `docs/research/evidence-log.md` E-004, E-005
+- `src/Core/Formats/DdsImage.cpp:29,134-180,317-360`
+- `docs/research/evidence-log.md` E-004, E-005, E-011, E-016
 - `src/uni2_mod_doc/pat.py`
 - `schemas/resource-formats/dds.json`

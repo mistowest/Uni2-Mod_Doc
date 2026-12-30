@@ -109,23 +109,41 @@ listar em `catalog.json` afeta apenas futuros pacotes oficiais.
 | Guia | `MODDING_GUIDE.md:317-320` diz que colar um link do Google Drive instala um pacote de vários add-ons "de uma só vez". |
 | Fonte | Downloads diretos/do Drive são suportados (`AddonStore.cpp:733-782,1205-1287`) e ZIPs de múltiplos add-ons são detectados, mas todo arquivo direto/do Drive dispara o aviso "Direct archive download without a signed release manifest or SHA-256 checksum" e exige confirmação do usuário; o arquivo deve ser um ZIP. |
 
-## D-12 — Afirmações de formato da wiki do UNI2-IM não verificadas por este projeto
+## D-12 — Afirmações de formato da wiki do UNI2-IM: partes verificadas e incógnitas restantes
 
-Estas não são contradições com a fonte; são afirmações documentais que este projeto não verificou de
-forma independente e, portanto, não rotula CONFIRMED:
+Estas não são contradições com a fonte; são afirmações documentais verificadas contra o jogo
+instalado e a fonte onde possível. Os levantamentos somente leitura da 0.4.0 (E-010–E-020) mudaram
+o status de vários itens:
 
 - `wiki/Stage-models.md` descreve o contêiner `fbxex`, formatos DDS (DXT1/3/5, sem mipmaps),
-  cabeçalhos `.img`, e afirma que palcos são pastas soltas em `bg\bgNNN`. Na instalação inspecionada,
-  os arquivos de palco são entradas de arquivo dentro de `d/`; a descrição de "pasta solta" se aplica,
-  no máximo, a pastas de overlay de mods (`UNI2-IM\Mods\bg\...`). Veja
-  [fbxex-stage-model.md](../formats/fbxex-stage-model.md).
-- `wiki/Stage-models.md` afirma que o mod "rebuilds all 28 shipped stages byte for byte"; isso não foi
-  verificado aqui e não é uma propriedade do nosso kit.
+  cabeçalhos `.img`, e afirma que palcos são pastas soltas em `bg\bgNNN`.
+  - **Verificado estruturalmente (CONFIRMED para os bytes observados):** 29 diretórios de palco
+    (`bg001`–`bg028`, `bg090`) contêm `bg.fbx.bin`; todos os 29 começam com `fbxex\0\0\0` + 8 bytes
+    zero de cabeçalho, contêm 4 blocos e são analisados sem problemas; contagens/ordem/nomes/tipos/
+    quadros de animação coincidem com `bg.fbx.json` em 29/29 (valores de material coincidem até o
+    arredondamento decimal do JSON em 6 palcos). Os diretórios de palco contêm 735 `.dds` (DXT1
+    443, DXT5 270, DXT3 22; nenhum DDS de palco tem `mipmap_count > 1`). Todas as 84 entradas
+    `.img` têm cabeçalho de cinco i32 `(0, 7, 2, dword3, dword4)`, e `StageArchive.cpp:67-72`
+    verifica os primeiros 8 bytes como magic. Veja
+    [fbxex-stage-model.md](../formats/fbxex-stage-model.md), E-017 e E-018.
+  - **Não verificado / corrigido:** na instalação inspecionada, os arquivos de palco são entradas
+    de arquivo dentro de `d/`, não um diretório `bg\` solto; a descrição de "pasta solta" se
+    aplica, no máximo, a pastas de overlay de mods (`UNI2-IM\Mods\bg\...`). A afirmação de que o
+    mod "rebuilds all 28 shipped stages byte for byte" não foi verificada aqui: 29 diretórios
+    contêm `bg.fbx.bin` (incluindo `bg090`), e este projeto não tem escritor de modelos nem teste
+    independente de reconstrução byte a byte. A semântica de conversão/renderização em runtime
+    permanece **UNKNOWN**.
 - `wiki/Voices-and-sound.md` afirma que a engine só lê WAV de seu próprio arquivo, WAV solto toca em
-  silêncio e Ogg Vorbis é necessário (WAV/MP3 são convertidos e armazenados em cache). É uma
-  afirmação documental; nosso kit não processa áudio.
-- `wiki/Palettes.md` afirma que `.pal` é o formato próprio do jogo "the one Hantei-kun writes". `.pal`
-  permanece UNKNOWN aqui.
+  silêncio e Ogg Vorbis é necessário (WAV/MP3 são convertidos e armazenados em cache).
+  - **Observado (CONFIRMED apenas para o contêiner):** todas as 11.907 entradas `.wav` são
+    RIFF/WAVE PCM, tag 1, 48 kHz, 16 bits, 0 erros de parsing (E-020). As afirmações de
+    substituição/arquivo solto em runtime não são verificadas aqui; nosso kit não processa áudio.
+- `wiki/Palettes.md` afirma que `.pal` é o formato próprio do jogo "the one Hantei-kun writes".
+  - **Observado (CONFIRMED apenas para a estrutura):** 114 arquivos `.pal` têm 133.136 B cada, com
+    cabeçalho `(65535, 1, 0, 130)` e 130 blocos de 1.024 B; o RGB do bloco 0 coincide com as
+    entradas RGB de `PLTE` dos 30 PNGs `BasePals` distribuídos (apenas correlação observada). O
+    formato binário de `.pal` e a semântica de slot/fantasia em runtime permanecem **UNKNOWN**; o
+    registro permanece `unknown` sem ferramentas. Veja E-014.
 
 ## Relatando novas discrepâncias
 

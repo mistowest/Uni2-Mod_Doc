@@ -92,7 +92,7 @@ falsas. Isso torna explícita a ausência de suporte, em vez de implícita.
 |---|---|
 | `errors.py` | Hierarquia de exceções: `NotAnIndexError`, `ArchiveIntegrityError`, `ArchiveExtractionError`, `PatError`, `PatExtractionError`, `RegistryError`, `DocsCheckError`, `DocsToolError`. |
 | `issues.py` | `Issue(severity, code, message)` com severidades `error`/`warning` e códigos estáveis legíveis por máquina. |
-| `archive.py` | Parser `ArchiveIndex`, `find`/`find_virtual`, `validate_entries`, `inspect_index_file`, `scan_game_dir`, `extract_entry`, `extract_virtual_path`. |
+| `archive.py` | Parser `ArchiveIndex`, `find`/`find_virtual`, `validate_entries`, `inspect_index_file`, `scan_game_dir`, `extract_entry`, `extract_virtual_path`, `resolve_game_dir` compartilhado (fallback `UNI2_GAME_DIR`). |
 | `pat.py` | `parse_pat`/`load_pat`, estruturas de pattern/sprite/part/atlas, `rle_decode`, verificações de cabeçalho DDS, `extract_dds`. |
 | `registry.py` | `load_registry`, `validate_registry`, `list_formats`, `get_format`. |
 | `checks.py` | `check_repository`: arquivos/seções obrigatórios, skills, completude de traduções, links, registro, extensões proibidas de assets. |
@@ -160,14 +160,23 @@ sandbox. `skills/<id>/SKILL.md` contém quatro guias de fluxo de trabalho e `ope
   skills.
 - `tests/test_translations.py` verifica as checagens de completude de traduções e os links de
   documentação/testes localizados.
-- `tests/test_real_game.py` é opcional via `UNI2_GAME_DIR` (caminho para a pasta `d/` do jogo) e é
-  ignorado caso contrário. Ele varre a instalação e, se presente, extrai e valida
-  `grpdat/System/sys_combo00.pat` em um diretório temporário. A suíte completa, a CLI e as verificações
-  stdio do MCP também foram executadas com Python 3.13.5 do Windows sob Wine 10 (E-008).
+- `tests/test_real_game.py` é opcional via `UNI2_GAME_DIR` (caminho para a pasta `d/` do jogo,
+  documentado em `.env.example`) e é ignorado caso contrário. Ele varre a instalação e extrai para
+  um diretório temporário o PAT de amostra mais PATs de casos extremos (`PANA` opcional, `PRAS`,
+  tamanhos de referência `PPTE`/`PGTE`). A suíte, a CLI e as verificações stdio do MCP da 0.3.0
+  também foram executadas com Python 3.13.5 do Windows sob Wine 10 (E-008, E-009); os acréscimos
+  da 0.4.0, incluindo o novo fallback de ambiente do MCP, são verificados no Linux (E-021).
 - `examples/inspect_installation.py` demonstra uma varredura somente leitura, extração de um `.pat`
-  para um diretório temporário e resumo de PAT.
-- `.github/workflows/ci.yml` executa a suíte de testes, `registry validate`, `docs check`, smoke tests
-  da CLI e um smoke test stdio do MCP em Python 3.11, 3.12 e 3.13.
+  para um diretório temporário e resumo de PAT; compartilha o fallback `UNI2_GAME_DIR` com a CLI e
+  as ferramentas MCP.
+- `.env.example` documenta `UNI2_GAME_DIR`; `.env` é ignorado por `.gitignore` e nunca carregado
+  automaticamente. Os comandos CLI `archive scan`/`archive extract-path`, o script de exemplo e as
+  ferramentas MCP `archive_scan`/`archive_extract_path` aceitam `d_dir` omitido e usam
+  `UNI2_GAME_DIR` como fallback; um argumento explícito o substitui.
+- `.github/workflows/ci.yml` executa a suíte de testes (38 testes no total: 35 sintéticos/repositório
+  mais 3 opcionais com o jogo real; sem `UNI2_GAME_DIR`, 35 passam e 3 são ignorados),
+  `registry validate`, `docs check`, smoke tests da CLI e um smoke test stdio do MCP em Python 3.11,
+  3.12 e 3.13.
 
 ### 5. Verificações de repositório (`checks.py`)
 

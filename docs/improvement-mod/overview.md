@@ -90,7 +90,7 @@ Key source anchors:
 
 ## Integration boundary for this repository
 
-The 0.3.0 toolkit, MCP server and skills do **not** load, patch, hook or configure UNI2-IM. They
+The 0.4.0 toolkit, MCP server and skills do **not** load, patch, hook or configure UNI2-IM. They
 read game archives, `.pat` files and this repository's documentation only. UNI2-IM documentation
 here exists so that future tools and add-ons can target the real behaviour (virtual paths,
 manifests, modules, APIs) without repeating the audit.

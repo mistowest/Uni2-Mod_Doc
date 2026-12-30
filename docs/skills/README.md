@@ -1,6 +1,6 @@
 # Skills
 
-**Status (since 0.2.0; reference translations in 0.3.0):** the repository ships four
+**Status (since 0.2.0; reference translations in 0.3.0; `UNI2_GAME_DIR` guidance in 0.4.0):** the repository ships four
 local Agent Skills under [`skills/`](../../skills). They encode workflows that are
 backed by the verified read-only implementation: archive research, PAT inspection,
 UNI2-IM add-on reference and contributing to this repository. No skill promises
@@ -14,7 +14,7 @@ corresponding MCP tools and CLI commands.
 
 | Skill ID | Use it for | Source-backed capabilities |
 |---|---|---|
-| [`uni2-archive-research`](../../skills/uni2-archive-research/SKILL.md) | Locating, validating and extracting entries from a `d/` directory; planning UNI2-IM File Mod placement. | `archive scan/info/list/extract/extract-path`, MCP `archive_*`, index format docs. |
+| [`uni2-archive-research`](../../skills/uni2-archive-research/SKILL.md) | Locating, validating and extracting entries from a `d/` directory; planning UNI2-IM File Mod placement. | `archive scan/info/list/extract/extract-path` (env fallback via `UNI2_GAME_DIR`), MCP `archive_*`, index format docs. |
 | [`uni2-pat-inspection`](../../skills/uni2-pat-inspection/SKILL.md) | Structural `.pat` inspection, validation, RLE/DDS summary and temporary DDS extraction. | `pat inspect/validate/extract-dds`, MCP `pat_*`, PAT/DDS docs. |
 | [`uni2-improvement-mod-addons`](../../skills/uni2-improvement-mod-addons/SKILL.md) | Answering UNI2-IM manifest/module/Lua/native/asset-pack/distribution questions and guiding add-on authoring. | Source-verified UNI2-IM docs pinned to commit `0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b`, discrepancy log. |
 | [`uni2-mod-doc-contributor`](../../skills/uni2-mod-doc-contributor/SKILL.md) | Changing this repository: evidence, registry, docs, tests, MCP tools, skills. | Research methodology, registry contract, checks/tests, evidence log. |

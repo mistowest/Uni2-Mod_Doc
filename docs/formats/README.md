@@ -16,9 +16,9 @@ Confidence labels describe **evidence**, not permission to redistribute assets. 
 | `panidatafile-pat` | `PAniDataFile` (`.pat`) | **CONFIRMED** (structural subset) | yes | yes | extract DDS atlases | no | [panidatafile-pat.md](panidatafile-pat.md) |
 | `pat-rle-atlas` | PAT atlas zero-escape RLE stream | **CONFIRMED** | yes | yes | decode | no | [panidatafile-pat.md](panidatafile-pat.md#atlas-payloads) |
 | `dds` | DDS texture container (PAT atlas output) | **CONFIRMED** | header | header | extract DDS | no | [dds.md](dds.md) |
-| `ha6` | HA6 data files (`.ha6`) | **UNKNOWN** | no | no | no | no | [ha6.md](ha6.md) |
-| `pal` | Palette files (`.pal`) | **UNKNOWN** | no | no | no | no | [pal.md](pal.md) |
-| `fbxex-stage-model` | Stage model container (`bg.fbx.bin` / `fbxex`) | **UNKNOWN** | no | no | no | no | [fbxex-stage-model.md](fbxex-stage-model.md) |
+| `ha6` | HA6 data files (`.ha6`) | **UNKNOWN** (structural observations only) | no | no | no | no | [ha6.md](ha6.md) |
+| `pal` | Palette files (`.pal`) | **UNKNOWN** (structural observations only) | no | no | no | no | [pal.md](pal.md) |
+| `fbxex-stage-model` | Stage model container (`bg.fbx.bin` / `fbxex`) | **UNKNOWN** (structural observations only) | no | no | no | no | [fbxex-stage-model.md](fbxex-stage-model.md) |
 
 Every metadata file sets `"reconstruction_implied": false`. No format has `write` or
 `reconstruct` tooling.
@@ -41,10 +41,14 @@ Every metadata file sets `"reconstruction_implied": false`. No format has `write
   [evidence-log.md](../research/evidence-log.md)) and cross-checked against UNI2-IM's source where
   applicable.
 - **CONFIRMED (structural subset)** for `.pat` means the tag subset and fields read by
-  UNI2-IM's `PatReader.cpp` are verified on three real files. It is **not** a complete grammar:
-  unknown tags are skipped by resynchronisation, and animation/render semantics are not verified.
-- **UNKNOWN** formats are known to exist by extension and count only. No parser, layout or
-  semantics are claimed.
+  UNI2-IM's `PatReader.cpp` are verified on three files in depth (E-004) and structurally across
+  all 591 installed entries with zero issues (E-011). It is **not** a complete grammar: unknown
+  tags are skipped by resynchronisation, and animation/render semantics are not verified.
+- **UNKNOWN** formats (`ha6`, `pal`, `fbxex-stage-model`) have structural observations recorded
+  in their pages and the evidence log, but no verified grammar and no parser/tooling. No layout
+  or semantics are claimed. Other surveyed extensions (`.wav`, `.cg`, `.img`, `.lst`, `.csv`,
+  `.txt`, replays) are documented on domain/evidence pages but are not registered formats and
+  have no toolkit parsers.
 
 Extraction never implies reconstruction. See
 [reconstruction/readiness-matrix.md](../reconstruction/readiness-matrix.md).

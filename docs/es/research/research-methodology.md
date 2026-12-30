@@ -15,7 +15,7 @@ de forma consistente en la documentación y los metadatos.
 | **CONFIRMED** | Verificado directamente contra archivos del juego instalado y/o código fuente primario, con evidencia reproducible registrada en [evidence-log.md](evidence-log.md). | Diseños exactos de bytes comprobados contra archivos reales; ruta + línea de código fuente; recuentos y hashes reproducidos por una herramienta de este repositorio. |
 | **STRONGLY SUPPORTED** | Respaldado por múltiples observaciones independientes o fuentes primarias, pero no verificado exhaustivamente en todas las variantes. | Dos archivos reales más código fuente, sin un censo completo; o una observación bien corroborada de la comunidad más una comprobación local. |
 | **EXPERIMENTAL** | Observado en casos limitados o inferido de evidencia parcial; las herramientas deben etiquetar los resultados como experimentales. | Una muestra; una hipótesis que encaja con las observaciones actuales; comportamiento que depende de condiciones de runtime aún no aisladas. |
-| **UNKNOWN** | Se sabe que existe (por ejemplo por la extensión de archivo), pero el diseño o la semántica no están verificados por este proyecto. | El inventario muestra 143 entradas `.ha6`; sin análisis de diseño. |
+| **UNKNOWN** | Se sabe que existe (por ejemplo por la extensión de archivo), pero el diseño o la semántica no están verificados por este proyecto. | El inventario muestra 143 entradas `.ha6`; las observaciones de cabecera/bytes sin procesar no establecen una gramática. |
 | **UNSUPPORTED** | Afirmado en otro lugar, pero sin respaldo en la evidencia disponible para este proyecto; no implementado. | Una afirmación de guía o de la comunidad contradicha por la fuente o no verificable con la evidencia actual. |
 
 Reglas:
@@ -59,7 +59,7 @@ entrada del registro de evidencia enumera cada clase usada.
   `2076010`, `appmanifest_2076010.acf` buildid `26038165`, y SHA-256 de `uni2.exe`
   `0c3e86429ff1239f98eed1570fb90139a79bac3484de684e228927b30ce4d2ba`. Una actualización del juego puede
   cambiar recuentos y contenidos; se espera reverificar el diseño contra la nueva build.
-- La evidencia del **kit** indica la versión (0.3.0 en esta versión) y el comando usado.
+- La evidencia del **kit** indica la versión (0.4.0 en esta versión) y el comando usado.
 
 ## 4. Protocolo de evidencia
 
@@ -130,25 +130,48 @@ Nuestra regla:
 
 ## 8. Limitaciones de esta metodología
 
-- **Sesgo de muestra.** Las comprobaciones con archivos reales hasta 0.3.0 cubren 3 archivos `.pat` y
-  todo el conjunto de índices `d/` instalado de una build en una máquina. Otros escenarios, personajes,
-  idiomas o versiones del juego pueden usar variantes no vistas aquí.
+- **Sesgo de muestra.** El conjunto de índices `d/` instalado y los relevamientos de 0.4.0 cubren una
+  build en una máquina; los 29 directorios de escenario, 591 entradas `.pat`, 2,809 `.dds` sueltos, 143
+  `.ha6`, 114 `.pal`, 112 `.cg`, 84 `.img` y 11,907 entradas `.wav` se escanearon en solo lectura de
+  forma agregada. Los recuentos y relaciones de cabecera dependen de la build; otras plataformas,
+  idiomas o versiones del juego pueden usar variantes no vistas aquí. El censo completo de `.pat` es
+  estructural (0 problemas de análisis); la semántica de campos y el comportamiento en runtime siguen
+  siendo UNKNOWN.
 - **Fuente ≠ runtime.** Leer el código fuente de UNI2-IM confirma lo que el código pretende e
   implementa en C++; no prueba cómo se comporta el juego en runtime en Windows, ni que un mod concreto
   funcione. El comportamiento en runtime que no se ejecutó se etiqueta como confirmado en la fuente o
-  UNKNOWN, según corresponda.
-- **Aún sin censo automatizado de archivos `.pat`.** Existen 591 entradas `.pat` en el juego instalado;
-  solo 3 se examinaron en profundidad. Un censo completo de solo lectura es un elemento del roadmap.
-- **Plataforma.** El kit se prueba en Linux y con Python 3.13.5 de Windows bajo Wine 10 (E-008), leyendo
-  la instalación Steam de Linux del juego para Windows. Windows nativo, macOS, runtime de UNI2-IM dentro
-  del juego y ejecución de add-ons no se probaron. El manejo de rutas en UNI2-IM es específico de
-  Windows; las reglas de ruta de nuestra herramienta se documentan por separado y no se afirma que
-  coincidan exactamente con la semántica de Windows.
+  UNKNOWN, según corresponda. Los escaneos de tokens de cadena binarios de `uni2.exe` (E-020) solo
+  establecen que los bytes aparecen en el archivo, no que el motor los use; la ausencia en un escaneo
+  ASCII no es prueba de ausencia en el binario.
+- **Scripts externos de relevamiento.** Los relevamientos de todas las entradas de 0.4.0 se ejecutaron
+  con scripts de solo lectura mantenidos fuera de este repositorio (resultados JSON agregados en la
+  máquina de investigación). Sus recuentos se registran en [evidence-log.md](evidence-log.md), pero los
+  scripts no forman parte de la CLI, las pruebas ni el registro. No se activa ningún flag de
+  herramientas del registro para formatos solo relevados.
+- **Etiquetas y semántica desconocidas.** `.pat`, `.ha6`, `.pal`, `fbxex`, `.cg`, `.img`, `.lst` y
+  otras estructuras relevadas aún contienen campos sin interpretar. Un análisis correcto o una
+  coincidencia de cabecera no constituyen una gramática completa, y no implican escritor/reconstructor
+  alguno.
+- **Manejo de PII y assets.** Los archivos de replay y adyacentes a guardados pueden contener
+  identificadores de jugadores; solo se registran recuentos agregados. Se pueden registrar rutas y
+  hashes del relevamiento, nunca payloads del juego, contenidos de texto ni nombres de jugadores.
+- **Plataforma.** El kit se prueba en Linux (adiciones de 0.4.0 solo en Linux) y la suite de 0.3.0 con
+  Python 3.13.5 de Windows bajo Wine 10 (E-008, E-009), leyendo la instalación Steam de Linux del juego
+  para Windows. Windows nativo, macOS, runtime de UNI2-IM dentro del juego y ejecución de add-ons no se
+  probaron. El manejo de rutas en UNI2-IM es específico de Windows; las reglas de ruta de nuestra
+  herramienta se documentan por separado y no se afirma que coincidan exactamente con la semántica de
+  Windows.
+- **Configuración de conveniencia.** `.env.example` documenta la variable opcional `UNI2_GAME_DIR`;
+  copiarlo a `.env` es solo una comodidad local. El repositorio nunca carga `.env` automáticamente y
+  `.env` está ignorado por git; los comandos de shell deben cargarlo explícitamente.
 
 ## 9. Reproducir una verificación
 
 ```bash
-# 1. Scan the installation (read-only)
+# 0. Optional: avoid repeating the game path by configuring UNI2_GAME_DIR
+#    cp .env.example .env && edit it, then: set -a; . ./.env; set +a
+
+# 1. Scan the installation (read-only; d_dir defaults to UNI2_GAME_DIR)
 PYTHONPATH=src python3 -m uni2_mod_doc archive scan "/path/to/game/d"
 
 # 2. Extract one PAT file to a temporary directory

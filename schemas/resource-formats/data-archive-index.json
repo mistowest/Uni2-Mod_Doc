@@ -3,7 +3,7 @@
   "name": "Data archive index (d/)",
   "category": "archive",
   "confidence": "confirmed",
-  "summary": "Index files stored directly in d/ describe an archive file next to them. The layout is 64-byte header + folders*128 + files*entry_size (80-byte records verified in the installed game; UNI2-IM also accepts 64-byte records).",
+  "summary": "Index files stored directly in d/ describe an archive file next to them. The layout is 64-byte header + folders*128 + files*entry_size (80-byte records verified in the installed game; UNI2-IM also accepts 64-byte records). Field correlations are recorded; some dword semantics remain unknown.",
   "container": "d/",
   "extensions": [],
   "byte_order": "little",
@@ -31,11 +31,15 @@
       "source": "Zanaylo/UNI2-Improvement-Mod src/Game/Files/GameArchive.cpp",
       "commit": "0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b",
       "detail": "Header/folder/entry sizes, count limits, exact size match, archive existence check, 80/64-byte entry support, exact-folder-then-suffix lookup."
+    },
+    {
+      "source": "installed game d/ full index correlation survey",
+      "detail": "27/27 indexes: header dword +8 equals archive size and sum of entry sizes; folder dword +4 equals cumulative entry count (1,126/1,126); folder dword +8 follows a cumulative-offset recurrence (1,126/1,126); contiguous folder regions, first origin 0, 0 exact duplicate folder groups, 210 suffix-collision groups, 1,239 duplicate file names (docs/research/evidence-log.md E-010)."
     }
   ],
   "limits": [
-    "Header field at +8 and entry fields at +0/+4 are recorded but not semantically interpreted.",
-    "Folder name suffix lookup replicates UNI2-IM's EndsWithNoCase behaviour; it is not a path boundary check.",
+    "Header dword at +8 and folder dwords at +4/+8 have confirmed arithmetic correlations in all 27 installed indexes, but their intended semantics remain UNKNOWN; entry fields at +0/+4 remain uninterpreted.",
+    "Folder name suffix lookup replicates UNI2-IM's EndsWithNoCase behaviour; it is not a path boundary check. 210 suffix-collision groups were observed and their practical impact is UNKNOWN.",
     "The 64-byte entry variant is supported by source code but was not present in the installed game's 27 indexes."
   ]
 }

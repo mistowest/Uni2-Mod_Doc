@@ -1,8 +1,9 @@
 """Opt-in tests against a real game installation.
 
-Set ``UNI2_GAME_DIR`` to the game's ``d/`` directory to enable these tests.
-They are read-only, extract only to temporary directories, and skip cleanly
-when the environment variable is not set (for example in CI).
+Set ``UNI2_GAME_DIR`` (or copy ``.env.example`` to ``.env`` and source it) to
+the game's ``d/`` directory to enable these tests. They are read-only, extract
+only to temporary directories, and skip cleanly when the environment variable
+is not set (for example in CI).
 """
 
 from __future__ import annotations
@@ -95,6 +96,58 @@ class RealGameTests(unittest.TestCase):
                 self.assertEqual(hashlib.sha256(data).hexdigest(), item["sha256"])
                 self.assertTrue(data.startswith(b"DDS "))
                 self.assertGreaterEqual(len(data), 128)
+
+
+    def test_edge_file_unnamed_patterns_and_reference_sizes(self) -> None:
+        scan = archive.scan_game_dir(self.d_dir)
+        targets = (
+            ("data\\_coloredit", "edit_chr024.pat", 6),
+            ("data\\_csel", "csel_chr007.pat", 3),
+            ("grpdat\\Network\\new\\avater", "ava_chr007.pat", 3),
+            ("data\\_coloredit", "edit_chr027.pat", 0),
+        )
+        found: dict[str, tuple[object, object]] = {}
+        for folder, name, _expected_unnamed in targets:
+            for report in scan.valid_indexes:
+                for entry in report.index.entries:
+                    if entry.folder.lower() == folder.lower() and entry.name.lower() == name.lower():
+                        found[name] = (report.index, entry)
+                        break
+                if name in found:
+                    break
+
+        if len(found) != len(targets):
+            missing = [name for _folder, name, _count in targets if name not in found]
+            self.skipTest(f"edge PAT files not present in this installation: {missing}")
+
+        with tempfile.TemporaryDirectory(prefix="uni2-real-edge-") as tmp:
+            root = Path(tmp)
+            hashes: dict[str, str] = {}
+            for folder, name, expected_unnamed in targets:
+                index, entry = found[name]
+                output = root / name
+                result = archive.extract_entry(index, entry.folder, entry.name, output)
+                self.assertEqual(result.bytes_written, entry.size)
+                hashes[name] = result.sha256
+                doc = pat.load_pat(output)
+                self.assertTrue(doc.ok, [issue.to_dict() for issue in doc.issues])
+                unnamed = [pattern for pattern in doc.patterns if not pattern.has_pana]
+                self.assertEqual(len(unnamed), expected_unnamed)
+                self.assertTrue(all(pattern.name == "" for pattern in unnamed))
+                self.assertEqual(doc.summary_dict()["counts"]["patterns_without_pana"], expected_unnamed)
+                self.assertTrue(any(part.ref_width or part.ref_height for part in doc.parts.values()))
+                for atlas in doc.atlases:
+                    self.assertTrue(atlas.ref_width or atlas.ref_height)
+                if name == "edit_chr027.pat":
+                    pras = [
+                        sprite.pras
+                        for pattern in doc.patterns
+                        for sprite in pattern.sprites
+                        if sprite.pras is not None
+                    ]
+                    self.assertEqual(len(pras), 882)
+                    self.assertTrue(all(first == 0 for first, _second in pras))
+            self.assertEqual(hashes["csel_chr007.pat"], hashes["ava_chr007.pat"])
 
 
 if __name__ == "__main__":
