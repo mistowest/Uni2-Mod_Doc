@@ -51,7 +51,7 @@ Status legend: **done** · **in progress** · **planned** · **not started / gat
 ## Phase 6 — Publication and review (in progress)
 
 - [x] Initialize repository, commit, push to `mistowest/Uni2-Mod_Doc`.
-- [ ] Confirm CI is green on GitHub for all supported Python versions.
+- [x] Confirm CI is green on GitHub for all supported Python versions (3.11, 3.12, 3.13).
 - [ ] Triage issues and research questions from the first public review.
 
 ## Next: deepen verified coverage (planned)

@@ -253,6 +253,10 @@ Source reading of `src/Screens/PatReader.cpp` at the pinned commit, compared wit
   extraction and PAT summary, and deletes the temporary directory.
 - `PYTHONPATH=src python3 -m uni2_mod_doc registry validate --root .` and
   `PYTHONPATH=src python3 -m uni2_mod_doc docs check --root .` pass on the published tree.
+- GitHub Actions CI (`https://github.com/mistowest/Uni2-Mod_Doc/actions/runs/52789483616`)
+  completed successfully on Python 3.11, 3.12 and 3.13 (test suite, registry validation, docs
+  check and CLI smoke test). `tests/test_real_game.py` skips in CI because `UNI2_GAME_DIR` is not
+  set; it was run successfully on the research installation as noted above.
 
 **Confidence:** CONFIRMED (this project).
 
