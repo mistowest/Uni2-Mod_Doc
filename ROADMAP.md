@@ -66,6 +66,7 @@ Status legend: **done** · **in progress** · **planned** · **not started / gat
 - [x] Stdio subprocess protocol, argument-validation, bounds, traversal and end-to-end tests for
       every MCP tool; skill validation in `docs check` and `tests/test_skills.py`.
 - [x] CI MCP stdio smoke test and documentation (`docs/mcp/`, `docs/skills/`, README quickstarts).
+- [x] CI green on Python 3.11, 3.12 and 3.13 (run 52792298162 for commit `19d1bc4`).
 
 ## Next: deepen verified coverage (planned)
 

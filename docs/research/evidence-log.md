@@ -323,7 +323,10 @@ Limits: no GUI MCP client or OpenCode session was run; skill text was not evalua
 model in CI; Windows-specific paths and runtime behaviour remain untested; the server adds no
 format knowledge, writers or pixel decoding.
 
-CI: pending push of the 0.2.0 commit; the result is recorded in the follow-up commit.
+GitHub Actions CI (`https://github.com/mistowest/Uni2-Mod_Doc/actions/runs/52792298162`, commit
+`19d1bc4`) completed successfully on Python 3.11, 3.12 and 3.13 (30-test suite with real-game
+tests skipped because `UNI2_GAME_DIR` is unset, `registry validate`, `docs check`, CLI smoke and
+the MCP stdio smoke test checking `serverInfo.name == "uni2-mod-doc"` and 15 tools).
 
 **Confidence:** CONFIRMED (this project) for local runs; agent-client GUI interoperability is
 **EXPERIMENTAL/UNKNOWN** beyond the protocol tests above.
