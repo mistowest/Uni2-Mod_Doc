@@ -1,0 +1,63 @@
+# Research status
+
+Snapshot for release 0.1.0 (2026-12-30). UNI2-IM facts are pinned to commit
+`0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b` (v1.1.4); game facts to Steam build `26038165`
+(`uni2.exe` SHA-256 `0c3e8642…ce4d2ba`). Full experiments are in
+[evidence-log.md](evidence-log.md).
+
+## Summary by area
+
+| Area | Confidence | What is verified | What is not |
+|---|---|---|---|
+| `d/` archive index layout | **CONFIRMED** | Header (64 B), folders (128 B), entries (80 B in all 27 installed indexes; 64 B variant in source), exact size equation, archive existence check, name/entry lookup rules, field offsets. | Meaning of header dword at +8, folder dwords at +4/+8, entry dwords at +0/+4. |
+| `d/` scanner and extraction | **CONFIRMED** | Full installed `d/` scan: 27 indexes, 1,126 folders, 20,188 entries, zero errors/warnings; extraction of three entries reproduces declared sizes and hashes. | Windows-specific case-insensitive filesystem edge cases; archives other than the installed build. |
+| `PAniDataFile` structure (PatReader subset) | **CONFIRMED** (structural subset) | Signature, body offset `0x20`, `_STR`, `P_ST`/`PANA` patterns and sprite tags, `PPST` parts, `PGST`/`PGNM`/`PGT2` atlases, `_END`. Three real files parse with zero issues. | Unknown tags skipped by resynchronisation; meaning of many sprite/part tags; full grammar; animation timing; 588 other `.pat` entries not examined in depth. |
+| PAT atlas RLE | **CONFIRMED** | Literal and `0x00 value count` run decoding; zero-filled output; all four RLE atlases in the sample decode to exactly `plainLen` bytes and consume their full stream. | Encoder/round-trip; streams with trailing bytes; behaviour for count 0 across all files. |
+| DDS payloads from PAT atlases | **CONFIRMED** | 128-byte DDS header + surface; ARGB (format 21) and DXT5 observed; headers match atlas dimensions and expected surface size. | Pixel decoding, mipmaps, loose DDS files in stage folders, writing DDS. |
+| `.ha6` | **UNKNOWN** | 143 archive entries end in `.ha6`. | Everything else: layout, relation to scripts/character data, whether it is a container. |
+| `.pal` | **UNKNOWN** | 114 archive entries end in `.pal`; UNI2-IM has palette features and PNG-based `BasePals` assets. | Binary layout, relationship to `BasePals`, effect colours, palette sharing protocol. |
+| Stage model `fbxex` (`bg.fbx.bin`) | **UNKNOWN** (UNI2-IM wiki claims exist) | Stage entries exist under `bg\bgNNN` in archives, including `bg.fbx.bin`, `bg.fbx`, `bg.fbx.json`, `object.txt`, `.pat` and `.dds`; 7 `.fbx` entries. | Whether the wiki's container description is accurate; conversion; runtime behaviour. |
+| Audio entries and sound packs | **UNKNOWN** for binary formats | 11,907 `.wav` entries in `d/`; UNI2-IM's wiki describes Ogg Vorbis substitution and sound packs. | Container/codec details, exact substitution rules from source, conversion pipeline. |
+| UNI2-IM native add-on API | **CONFIRMED** (source) | `UNI2_ADDON_API_VERSION 7u`, exports, `Uni2AddonHost` fields, loading sequence, containment checks. | Runtime behaviour of individual callbacks; Windows ABI testing. |
+| UNI2-IM Lua API | **CONFIRMED** (source registrations) | Global `uni2` table, root functions and subtables registered across `LuaBindings*.cpp` files. | Semantics of every function; arguments/returns beyond names; discrepancies with guide noted. |
+| UNI2-IM feature modules | **CONFIRMED** (source) | 14 module keys, summaries, repair defaults, fresh-install defaults, activation by add-ons, freeze semantics. | Runtime effect of each module beyond its catalogue summary. |
+| UNI2-IM manifests | **CONFIRMED** (source) | `addon.ini` keys and ID rules; `mod.ini` keys and list fields; manifest/catalog file names and roles. | How all fields are used in every UI path. |
+| UNI2-IM file-mod layering | **CONFIRMED** (source) | Order of layers in `ModFiles::Rebuild`; roots for Mods, Packs, zip cache, generated files. | Runtime verification of each layer; Windows path normalisation edge cases. |
+| UNI2-IM asset packs | **CONFIRMED** (source) | Directory conventions and lookup order for `BasePals`, `Patches`, `StageIcons`; `Shaders` seeding/runtime scan. | Actual rendered results; binary formats of `.pack` files. |
+| UNI2-IM distribution/updates | **CONFIRMED** (source) | Manifest formats, catalog flow, trusted-host and checksum rules, updater allowlist/rollback, packaging scripts. | Network behaviour (WinINet redirects/TLS), GitHub API limits, Windows file locking, release attestation reality. |
+| Community claims | **UNSUPPORTED / UNKNOWN** | Leads identified: Hantei-kun (`.pal`), inbirth.wiki.gg (portrait gallery), UNI2-IM wiki format notes. | Not independently verified; no code or assets used. |
+
+## Toolkit coverage (verified by tests and real files)
+
+| Capability | Command | Status |
+|---|---|---|
+| Scan `d/` indexes | `uni2-mod-doc archive scan <d_dir>` | Implemented; verified on installed game (0 errors, 0 warnings). |
+| Inspect one index | `archive info`, `archive list` | Implemented; synthetic + real. |
+| Extract one archive entry | `archive extract`, `archive extract-path` | Implemented; verified on 3 real entries; safe overwrite/bounds/path rules tested. |
+| Inspect / validate `.pat` | `pat inspect`, `pat validate` | Implemented; verified on 3 real files. |
+| Extract PAT atlas DDS | `pat extract-dds` | Implemented; verified on 3 real files (7 DDS payloads, 4 from RLE). |
+| Decode RLE | `pat.rle_decode` | Implemented; tested with synthetic and real streams. |
+| Registry validation | `registry list`, `registry validate` | Implemented; tested. |
+| Repository docs/hygiene check | `docs check` | Implemented; tested. |
+| Write / repack / encode / convert | — | Not implemented; gated (see [ROADMAP.md](../../ROADMAP.md)). |
+
+## Recent changes in status
+
+- **2026-12-30:** Foundation established. Archive and PAT readers verified against the installed
+  game; UNI2-IM source audit completed for API v7, modules, manifests, Lua bindings, asset packs
+  and distribution; guide/source discrepancies documented.
+- Earlier working assumptions that turned out wrong (now corrected in docs):
+  - `MODDING_GUIDE.md`'s native API v2 is stale; the source defines v7.
+  - The module list in `MODDING_GUIDE.md` is incomplete (7 of 14 keys).
+  - `Assets = ...` in `addon.ini` is display-only; asset discovery is by directory convention.
+
+## Confidence in the foundation itself
+
+The toolkit's behaviour on the verified subset is covered by 21 synthetic/repository tests plus
+2 opt-in real-game tests (skipped when `UNI2_GAME_DIR` is unset) and recorded real-file runs. The main residual risk is **coverage**: only 3 of 591 `.pat` entries and none of the
+unverified formats were examined in depth. The next research step is a read-only PAT tag census
+across all `.pat` entries to find tags and edge cases outside the `PatReader` subset.
+
+See [open-questions.md](open-questions.md) for the backlog and
+[reconstruction/readiness-matrix.md](../reconstruction/readiness-matrix.md) for what each gap
+means for rebuilding resources.

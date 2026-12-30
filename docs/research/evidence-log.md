@@ -1,0 +1,265 @@
+# Evidence log
+
+Dated record of the experiments behind the CONFIRMED and STRONGLY SUPPORTED claims in this
+repository. Inputs are hashed; extracted outputs are never committed. Paths such as
+`/tmp/opencode/verify` are temporary working directories on the research machine.
+
+Environment: Linux host, Python 3.13.5, `uni2-mod-doc` 0.1.0, UNI2-IM source at commit
+`0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b` (v1.1.4), Steam installation of app `2076010`.
+
+---
+
+## E-001 — UNI2-IM source snapshot (2026-12-30)
+
+- Source: `Zanaylo/UNI2-Improvement-Mod`, commit `0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b`
+  (2026-12-27). Version macros: `UNI2_IM_VERSION_MAJOR 1`, `MINOR 1`, `PATCH 4`
+  (`src/Core/info.h:4-8`).
+- Licence: GPL-3.0. Read-only reference; no code copied into this MIT repository.
+- Supported game constants: `UNI2_IM_SUPPORTED_GAME_VERSION "Ver.0.10.0"`, stamp `0x6ad1f4af`,
+  image size `0x44e5000` (`src/Core/info.h:17-19`).
+- Key code facts recorded with citations in
+  [improvement-mod/overview.md](../improvement-mod/overview.md) and related pages:
+  - Archive index reader: `src/Game/Files/GameArchive.cpp:13-23` (sizes and limits), `:62-74`
+    (exact size equation), `:130-200` (index acceptance and entry reading), `:227-249`
+    (exact-then-suffix lookup), `:284-322` (read path).
+  - PAT reader: `src/Screens/PatReader.cpp:7` (body `0x20`), `:14-17` (tag sets), `:25-46`
+    (resync), `:81-102` (surface sizes), `:104-137` (RLE), `:139-211` (atlas), `:213-299` (parts),
+    `:301-350` (sprite tags), `:352-409` (patterns), `:411-422` (pattern loop), `:436-461`
+    (top-level walk).
+  - Native API: `src/Addons/AddonApi.h:6-8` (version 7, export names), `:86-...` (host struct);
+    `src/Addons/AddonManager.cpp:784` (`host.apiVersion`), `:976-1013` (native load), `:1017-1020`
+    (Addons root), `:1022-1044` (module activation before freeze).
+  - Modules: `src/Core/Config/FeatureCatalog.cpp:5-20` (14 entries); `src/Core/Config/settings.def:285-298`
+    (repair defaults); `src/Core/Config/default_ini.h:208-223` (fresh defaults, all 1);
+    `src/Core/Config/Features.cpp:60-82` (freeze and transient enable).
+  - Manifests: `src/Addons/AddonManifest.cpp:34-71,75-138`; `src/Game/Files/ModManifest.cpp:27-44`
+    and following.
+  - Lua bindings: `src/Addons/LuaBindingsCore.cpp:1355-1493`; `LuaBindingsMedia.cpp:730-813`;
+    `LuaBindingsUi.cpp:569-623`; `LuaBindingsRml.cpp:257-282`; `LuaBindingsSocket.cpp:50-60`;
+    `LuaBindingsMissions.cpp:169-181`; `LuaBindingsTraining.cpp:357-373`.
+  - Asset consumers: `src/Game/Customize/BasePals.cpp:16-19,87-106`; `src/Game/Patches/BundledPack.cpp:38-50,107-123`;
+    `src/Game/Stages/StageIcons.cpp:21-30,91-100`; `src/D3D9/Post/BundledShaders.cpp:39-50,110-124`;
+    `src/Core/utils.cpp:133-156`.
+  - Distribution: `src/Addons/AddonUpdateCheck.cpp:42-45,791-804,819-821`; `tools/package_addons.ps1:41-91`;
+    `tools/package.ps1:65-118`; `addons/catalog.json`.
+- **Confidence:** CONFIRMED (source reading).
+
+---
+
+## E-002 — Installed game metadata (2026-12-30)
+
+| Item | Value |
+|---|---|
+| Steam app / manifest | `2076010` / `appmanifest_2076010.acf` |
+| `buildid` | `26038165` |
+| `StateFlags` | `4` |
+| `SizeOnDisk` | `16,468,879,529` bytes |
+| `uni2.exe` size | `6,921,216` bytes |
+| `uni2.exe` SHA-256 | `0c3e86429ff1239f98eed1570fb90139a79bac3484de684e228927b30ce4d2ba` |
+| PE machine | `0x14c` (x86) |
+| PE TimeDateStamp | `0x6ad1f4af` |
+| PE SizeOfImage | `0x44e5000` |
+
+The TimeDateStamp and SizeOfImage match UNI2-IM's supported constants for "Ver.0.10.0"
+(`src/Core/info.h:17-19`). The on-disk executable is small because the game's resources live in
+`d/`; this is not a discrepancy.
+
+Game root listing at the time of research: `Movie`, `Save`, `UNI2-IM` (installed mod state),
+`UNI2IMUpdater.exe`, `UNI2IMUpdater.exe.old`, `UNI2ModLoader.exe`, `d`, `dinput8.dll`,
+`opencode.json`, `steam_api.dll`, `uni2.exe`. There is no loose `bg` directory at the root; stage
+files are archive entries (see E-003).
+
+**Confidence:** CONFIRMED (game).
+
+---
+
+## E-003 — `d/` inventory and index validation (2026-12-30)
+
+Command:
+
+```bash
+PYTHONPATH=src python3 -m uni2_mod_doc archive scan "/path/to/game/d" --json
+```
+
+Result on the research installation:
+
+| Metric | Value |
+|---|---|
+| Files in `d/` | 111 |
+| Total bytes in `d/` | 16,262,962,472 |
+| Indexes found | 27 |
+| Indexes valid | 27 |
+| Non-index files skipped | 84 |
+| Folders | 1,126 |
+| Entries | 20,188 |
+| Declared entry bytes | 16,092,311,770 |
+| Entry record sizes observed | `[80]` |
+| Index file size range | 272 – 574,128 bytes |
+| Errors | none |
+| Warnings | none |
+
+Every referenced archive exists, every entry is within its archive's bounds, and every index
+satisfies the exact size equation `64 + folders*128 + files*entry_size`. UNI2-IM's log line format
+("GameArchive: 1126 folder(s) across 27 archive(s)") agrees with these counts.
+
+Top-level folder entry counts (first path segment):
+
+| Folder | Entries | Folder | Entries |
+|---|---:|---|---:|
+| `se` | 11,908 | `___S_Chinese` | 318 |
+| `grpdat` | 3,196 | `___T_Chinese` | 297 |
+| `BattleRes` | 1,037 | `___Korean` | 289 |
+| `bg` | 899 | `___German` | 264 |
+| `data` | 773 | `___Spanish` | 264 |
+| `___Italian` | 264 | `___French` | 264 |
+
+Other top-level folders seen: language trees (`___*`), `System` (98), `Shader` (25), `script` (17),
+`DLC` (14), `Bgm` (1), `Movie` (1).
+
+Entries by extension (case-insensitive, lower-case):
+
+| Extension | Count | Extension | Count | Extension | Count |
+|---|---:|---|---:|---|---:|
+| `.wav` | 11,907 | `.pat` | 591 | `.bin` | 29 |
+| `.dds` | 2,809 | `.lst` | 170 | `.json` | 29 |
+| `.csv` | 1,785 | `.ha6` | 143 | `.png` | 12 |
+| `.dat` | 1,340 | `.pal` | 114 | `.fbx` | 7 |
+| `.txt` | 924 | `.cg` | 112 | | |
+| | | `.img` | 84 | | |
+| | | `.bmp` | 56 | | |
+| | | `.ini` | 43 | | |
+| | | `.fnt` | 33 | | |
+
+Observations recorded without interpretation:
+
+- Every entry record in the installed indexes has its first 32-bit field (`field0`) equal to 0.
+- The second field (`field4`) often equals a DDS surface size (for example `4,194,432` appears 706
+  times, `262,272` appears 180 times). Its meaning is not verified.
+- The header's third dword and the two unknown dwords in each folder record vary; not interpreted.
+- Stage-related entry names found in the archives include `bg.fbx.bin`, `bg.fbx`, `bg.fbx.json`,
+  `object.txt`, `stage_color.img`, `BgList.txt` and `BgList_str.txt`. The seven `.fbx` entries are
+  in `bg\bg020`, `bg\bg021`, `bg\bg022`, `bg\bg023`, `bg\bg027`, `bg\bg028` and `bg\bg090`.
+
+**Confidence:** CONFIRMED (game) for layout and counts; UNKNOWN for the uninterpreted fields.
+
+---
+
+## E-004 — Three real `PAniDataFile` (`.pat`) files (2026-12-30)
+
+Entries were located through the `d/` scan and extracted read-only to `/tmp/opencode/verify`:
+
+| File | Index file | Archive | Folder | Offset | Size |
+|---|---|---|---|---|---:|---:|
+| `sys_combo00.pat` | `lzwp1onbeaejbkCh` | `Qzkdb1n` | `grpdat\System` | `0x376d1143` | 550,550 |
+| `round_d00.pat` | `lzwp1onbeaejbkCh` | `Qzkdb1n` | `grpdat\Announce` | `0x0` | 8,883,349 |
+| `round_tutorial00.pat` | `lzwp1onbeaejbkCh` | `Qzkdb1n` | `grpdat\Announce` | `0x8f8d15` | 1,107,989 |
+
+Extraction (`archive extract-path ... --force`) reproduced each declared size; SHA-256 of the
+extracted files:
+
+| File | SHA-256 |
+|---|---|
+| `sys_combo00.pat` | `d0cf4655b22b7170f81ef1114c8ca903e80f25f3b7ca4b940dfdef3026ee99a2` |
+| `round_d00.pat` | `fdd166956752c036f3a66ac13310dc422df8be19a971af55bea1259646228cc0` |
+| `round_tutorial00.pat` | `40dee8723cea1e6fa4ca966f9f216657b955e9c5eb8d958f3087794bb964ceed` |
+
+Structural validation (`pat validate` and `pat inspect --json`): all three files have the
+`PAniDataFile` signature at 0, `_STR` at `0x20`, `_END` as the last 4 bytes, zero trailing bytes
+and zero issues.
+
+| File | Patterns | Sprites | Parts | Atlases | Parts referencing an atlas ID absent as `PGST` in the file | Empty part names |
+|---|---:|---:|---:|---:|---:|---:|
+| `sys_combo00.pat` | 795 | 2,082 | 198 | 3 | 9 | 0 |
+| `round_d00.pat` | 322 | 5,391 | 219 | 3 | 12 | 3 |
+| `round_tutorial00.pat` | 23 | 639 | 37 | 1 | 8 | 1 |
+
+No duplicate pattern names were found; all sprites reference existing part IDs. The missing-atlas
+observation is recorded, not treated as a warning: parts can reference atlas IDs that are not
+defined as `PGST` blocks in the same file (likely shared/global atlas IDs, unverified).
+
+Atlas details:
+
+| File | Atlas ID | `PGNM` name | Dimensions | Format | Storage | Packed | Plain / stream | DDS bytes | DDS SHA-256 |
+|---:|---|---|---|---|---|---:|---:|---:|---|
+| `sys_combo00.pat` | 0 | `sys_combo00.dds` | 256×256 | 21 | RLE | 111,339 | 262,272 / 111,323 | 262,272 | `7998b3349353720aee13f9a862cc802924dec3533409d23e826fa52ef4b5cdfd` |
+| `sys_combo00.pat` | 2 | `sys_combo03.dds` | 256×256 | 21 | RLE | 70,974 | 262,272 / 70,958 | 262,272 | `6a4ee6a2dc5a409462b75f870962af2bdef01c0c2c1a2cff27f7ad2fa8cd6a0b` |
+| `sys_combo00.pat` | 4 | `sys_combo02.dds` | 256×256 | 21 | RLE | 200,902 | 262,272 / 200,886 | 262,272 | `c837030b1082a496c5518fbd92aafce9fc93616d494a27580ab1ceaab26bebab` |
+| `round_d00.pat` | 11 | `round_c00.dds` | 1024×1024 | 21 | direct | 4,194,432 | 4,194,432 / — | 4,194,432 | `ae6e2c336b2ec0aee64b1b83404094dbad74fcae7fdc7d804d86af4262aa7be1` |
+| `round_d00.pat` | 12 | `round_c01.dds` | 1024×1024 | 21 | direct | 4,194,432 | 4,194,432 / — | 4,194,432 | `cc0d6344d4dcf9f7f09d7f2ac95f4926372c7eb10d2d2f983ce437fd4c179dae` |
+| `round_d00.pat` | 15 | `rc_tsubu00.dds` | 256×256 | DXT5 | RLE | 57,627 | 65,664 / 57,611 | 65,664 | `26b242e4d4e1f159623974f0555397e2d7bab81d4d8865f0eb54809c22e60b4c` |
+| `round_tutorial00.pat` | 1 | `round_t00.dds` | 512×512 | 21 | direct | 1,048,704 | 1,048,704 / — | 1,048,704 | `4e2ae007258cf1f11e5dc33ed72915a0019157cf8a2634d3956629f4ad6553df` |
+
+Notes:
+
+- "Packed" is the `PGT2+4` dword. For direct atlases it equals `surface + 128` (for example
+  4,194,432 = 128 + 4,194,304). For RLE atlases the declared stream length at `PGT2+36` is 16 bytes
+  smaller than the packed value in all four observed cases (for example 111,323 vs 111,339);
+  `PatReader` reads `PGT2+36` as the stream length. This is recorded as observed.
+- RLE decode results: all four streams produced exactly `plainLen` bytes (262,272 or 65,664),
+  consumed the full declared stream (consumed == declared length), and began with a valid DDS
+  header. No incomplete RLE stream was found.
+- DDS header fields observed:
+  - Format 21 (ARGB): bytes 0–3 `DDS `, `dwSize` 124, `dwFlags` `0x1007`, `dwHeight`/`dwWidth`
+    matching the atlas, pitch equal to width, `ddspf.dwSize` 32, `ddspf.dwFlags` `0x41`,
+    `dwRGBBitCount` 32, masks R `0x00ff0000`, G `0x0000ff00`, B `0x000000ff`, A `0xff000000`,
+    `dwCaps` `0x1002`.
+  - DXT5: `ddspf.dwFlags` `0x4`, fourCC `DXT5`, `dwCaps` `0x1000`.
+- `pat extract-dds` was also exercised into `/tmp/opencode/...` directories; extracted files are
+  game assets and are not committed.
+
+**Confidence:** CONFIRMED (game + source) for the structural subset and RLE/DDS payloads.
+
+---
+
+## E-005 — `PatReader.cpp` behaviour cross-check (2026-12-30)
+
+Source reading of `src/Screens/PatReader.cpp` at the pinned commit, compared with E-004:
+
+- Body starts at `0x20` (`kBody`, line 7). Top-level tags `P_ST`, `PPST`, `PGST`, `VEST`, `_END`
+  (line 14); cut-out tags lines 15–16; atlas tags line 17.
+- Surface sizes (lines 81–102): `DXT5` and `DXT1` block sizes; numeric formats 21/22 → 4 bytes per
+  pixel; 23/25/26 → 2 bytes per pixel; anything else → 0 (no DDS).
+- RLE (lines 104–137): output zero-filled to `size`; non-zero byte is a literal; `0x00` requires
+  two more bytes within both stream and file (`value`, `count`), otherwise the loop breaks; count
+  is clamped to remaining space.
+- Atlas (lines 139–211): `PGNM` skipped as `4 + 0x20`; unknown tags skipped by `+= 8`; `PGT2`
+  reads packed at +4, width +8, height +12, format at +16; direct when
+  `packed == surface + 128`, data at `PGT2 + 28`; otherwise stream length at +36, plain length at
+  +40, data at +44; RLE decoded only when `128 < plainLen <= 64 MiB`; atlas is added to the
+  document only if the decoded DDS buffer is non-empty; resync begins at `streamAt + streamLen`
+  (or current position) using the atlas tag set.
+- Our parser adds checks not present in `PatReader`: RLE completion/consumption tracking, DDS
+  header validation, dimension and size consistency, missing `_END`, trailing bytes, and the
+  structural issue list. These additions do not change which bytes are decoded or extracted.
+
+**Confidence:** CONFIRMED (source).
+
+---
+
+## E-006 — Toolkit test suite (2026-12-30)
+
+- `PYTHONPATH=src python3 -m unittest discover -s tests -t . -v` runs 23 tests: 21 synthetic
+  archive/PAT/RLE/CLI/registry/docs tests pass and 2 opt-in real-game tests skip when
+  `UNI2_GAME_DIR` is unset.
+- Synthetic fixtures in `tests/fixtures.py` build indexes with 80- and 64-byte records and minimal
+  PAT files with direct and RLE atlases; no game data is used in the committed test suite.
+- Opt-in real-game tests (`tests/test_real_game.py`) run only when `UNI2_GAME_DIR` points at a
+  `d/` directory. Run against the research installation with
+  `UNI2_GAME_DIR=".../d" PYTHONPATH=src python3 -m unittest tests.test_real_game -v`, both pass:
+  the scan reports 27 indexes / 1,126 folders / 20,188 entries with no errors, and
+  `grpdat\System\sys_combo00.pat` is extracted to a temporary directory, validated, and its three
+  atlas DDS payloads are extracted and removed with the temporary directory.
+- `examples/inspect_installation.py <d_dir>` performs the same read-only scan, temporary `.pat`
+  extraction and PAT summary, and deletes the temporary directory.
+- `PYTHONPATH=src python3 -m uni2_mod_doc registry validate --root .` and
+  `PYTHONPATH=src python3 -m uni2_mod_doc docs check --root .` pass on the published tree.
+
+**Confidence:** CONFIRMED (this project).
+
+---
+
+## Pending experiments
+
+Recorded in [open-questions.md](open-questions.md). The next planned experiment is a read-only
+tag census across all 591 `.pat` entries (aggregate counts only), followed by independent
+verification of the `fbxex` container description in UNI2-IM's wiki.

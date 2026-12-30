@@ -1,0 +1,38 @@
+{
+  "id": "pat-rle-atlas",
+  "name": "PAT atlas zero-escape RLE stream",
+  "category": "compression",
+  "confidence": "confirmed",
+  "summary": "Atlas payloads inside PGST/PGT2 that are not stored as a direct DDS are RLE streams with a 44-byte PGT2 header. Non-zero bytes are literals; 0x00 is followed by a value byte and an 8-bit repeat count.",
+  "container": "PAniDataFile PGST/PGT2 block",
+  "extensions": [],
+  "byte_order": "little",
+  "specification": "docs/formats/panidatafile-pat.md#atlas-payloads",
+  "tooling": {
+    "read": true,
+    "validate": true,
+    "decode": true,
+    "encode": false,
+    "reconstruct": false,
+    "cli": [
+      "uni2-mod-doc pat validate <file.pat>",
+      "uni2-mod-doc pat extract-dds <file.pat> <output_dir>"
+    ]
+  },
+  "reconstruction_implied": false,
+  "evidence": [
+    {
+      "source": "Zanaylo/UNI2-Improvement-Mod src/Screens/PatReader.cpp RleDecode",
+      "commit": "0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b",
+      "detail": "Literal bytes, [0x00, value, count] runs, zero-filled output of plainLen bytes."
+    },
+    {
+      "source": "installed game .pat atlas payloads",
+      "detail": "Four RLE atlases across three PAT files decoded to exactly plainLen bytes and consumed their full declared stream (docs/research/evidence-log.md)."
+    }
+  ],
+  "limits": [
+    "No RLE encoder is implemented, so round-trip compatibility is not claimed.",
+    "A zero run with count 0 makes no output progress; the reader mirrors PatReader's behaviour."
+  ]
+}

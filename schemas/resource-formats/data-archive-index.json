@@ -1,0 +1,41 @@
+{
+  "id": "data-archive-index",
+  "name": "Data archive index (d/)",
+  "category": "archive",
+  "confidence": "confirmed",
+  "summary": "Index files stored directly in d/ describe an archive file next to them. The layout is 64-byte header + folders*128 + files*entry_size (80-byte records verified in the installed game; UNI2-IM also accepts 64-byte records).",
+  "container": "d/",
+  "extensions": [],
+  "byte_order": "little",
+  "specification": "docs/formats/data-archive-index.md",
+  "tooling": {
+    "read": true,
+    "validate": true,
+    "extract": true,
+    "write": false,
+    "reconstruct": false,
+    "cli": [
+      "uni2-mod-doc archive scan <d_dir>",
+      "uni2-mod-doc archive info <index_file>",
+      "uni2-mod-doc archive extract <index_file> <folder> <file> <output>",
+      "uni2-mod-doc archive extract-path <d_dir> <virtual_path> <output>"
+    ]
+  },
+  "reconstruction_implied": false,
+  "evidence": [
+    {
+      "source": "installed game d/ inventory",
+      "detail": "27 valid indexes, 1126 folders, 20188 entries, all 80-byte records, exact size equation, all archives present and all entries in bounds (docs/research/evidence-log.md, 2026-12-30)."
+    },
+    {
+      "source": "Zanaylo/UNI2-Improvement-Mod src/Game/Files/GameArchive.cpp",
+      "commit": "0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b",
+      "detail": "Header/folder/entry sizes, count limits, exact size match, archive existence check, 80/64-byte entry support, exact-folder-then-suffix lookup."
+    }
+  ],
+  "limits": [
+    "Header field at +8 and entry fields at +0/+4 are recorded but not semantically interpreted.",
+    "Folder name suffix lookup replicates UNI2-IM's EndsWithNoCase behaviour; it is not a path boundary check.",
+    "The 64-byte entry variant is supported by source code but was not present in the installed game's 27 indexes."
+  ]
+}

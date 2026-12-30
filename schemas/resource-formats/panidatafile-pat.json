@@ -1,0 +1,42 @@
+{
+  "id": "panidatafile-pat",
+  "name": "PAniDataFile (.pat)",
+  "category": "sprite-animation-container",
+  "confidence": "confirmed",
+  "summary": "Tag-based container starting with the PAniDataFile signature. Contains patterns (P_ST/PANA with sprites), parts (PPST), and texture atlases (PGST/PGT2). The structural subset parsed by UNI2-IM's PatReader is verified; full animation and rendering semantics are not.",
+  "container": "d/ archive entries; file-mod overlay paths",
+  "extensions": [".pat"],
+  "byte_order": "little",
+  "specification": "docs/formats/panidatafile-pat.md",
+  "tooling": {
+    "read": true,
+    "validate": true,
+    "extract": true,
+    "extract_dds": true,
+    "write": false,
+    "reconstruct": false,
+    "cli": [
+      "uni2-mod-doc pat inspect <file.pat>",
+      "uni2-mod-doc pat validate <file.pat>",
+      "uni2-mod-doc pat extract-dds <file.pat> <output_dir>"
+    ]
+  },
+  "reconstruction_implied": false,
+  "evidence": [
+    {
+      "source": "Zanaylo/UNI2-Improvement-Mod src/Screens/PatReader.cpp",
+      "commit": "0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b",
+      "detail": "Tag-walking reader for patterns, sprites, parts and atlases; 64 MiB surface limit; DDS extraction for direct and RLE payloads."
+    },
+    {
+      "source": "installed game .pat files",
+      "detail": "sys_combo00.pat (sha256 d0cf4655...), round_d00.pat (sha256 fdd16695...), round_tutorial00.pat (sha256 40dee872...): counts and atlas payloads cross-checked with the reader; all three validate with zero issues (docs/research/evidence-log.md)."
+    }
+  ],
+  "limits": [
+    "The reader mirrors PatReader's resynchronising byte scan, which can skip unknown tags; it is not a complete grammar of the format.",
+    "Many parts reference atlas IDs that have no PGST block in the same file; this is recorded but not explained.",
+    "Only structural fields read by PatReader (plus raw sprite/part fields it exposes) are decoded; animation timing, blending semantics and runtime behaviour are not verified.",
+    "Read-only: no writer, patcher or RLE encoder is implemented."
+  ]
+}

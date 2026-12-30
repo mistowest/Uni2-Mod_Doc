@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "updated": "2026-12-30",
+  "description": "Resource-format registry for UNDER NIGHT IN-BIRTH II Sys:Celes modding research. Confidence labels describe evidence, not permission to redistribute game assets.",
+  "confidence_levels": {
+    "confirmed": "Verified directly against installed game files and/or primary source code, with reproducible evidence recorded in docs/research/evidence-log.md.",
+    "strongly_supported": "Supported by multiple independent observations or primary sources, but not exhaustively verified across all variants.",
+    "experimental": "Observed in limited cases or inferred from partial evidence; tooling must label results experimental.",
+    "unknown": "Known to exist (for example by file extension) but layout or semantics are not verified by this project.",
+    "unsupported": "Claimed elsewhere but not supported by evidence available to this project; not implemented."
+  },
+  "formats": [
+    {
+      "id": "data-archive-index",
+      "name": "Data archive index (d/)",
+      "metadata": "data-archive-index.json",
+      "confidence": "confirmed",
+      "tooling": ["inspect", "validate", "extract"],
+      "spec": "docs/formats/data-archive-index.md"
+    },
+    {
+      "id": "panidatafile-pat",
+      "name": "PAniDataFile (.pat)",
+      "metadata": "panidatafile-pat.json",
+      "confidence": "confirmed",
+      "tooling": ["inspect", "validate", "extract-dds"],
+      "spec": "docs/formats/panidatafile-pat.md"
+    },
+    {
+      "id": "pat-rle-atlas",
+      "name": "PAT atlas zero-escape RLE stream",
+      "metadata": "pat-rle-atlas.json",
+      "confidence": "confirmed",
+      "tooling": ["inspect", "validate", "decode"],
+      "spec": "docs/formats/panidatafile-pat.md#atlas-payloads"
+    },
+    {
+      "id": "dds",
+      "name": "DDS texture container (PAT atlas output)",
+      "metadata": "dds.json",
+      "confidence": "confirmed",
+      "tooling": ["inspect-header", "extract-dds", "validate-header"],
+      "spec": "docs/formats/dds.md"
+    },
+    {
+      "id": "ha6",
+      "name": "HA6 data files (.ha6)",
+      "metadata": "ha6.json",
+      "confidence": "unknown",
+      "tooling": [],
+      "spec": "docs/formats/ha6.md"
+    },
+    {
+      "id": "pal",
+      "name": "Palette files (.pal)",
+      "metadata": "pal.json",
+      "confidence": "unknown",
+      "tooling": [],
+      "spec": "docs/formats/pal.md"
+    },
+    {
+      "id": "fbxex-stage-model",
+      "name": "Stage model container (bg.fbx.bin / fbxex)",
+      "metadata": "fbxex-stage-model.json",
+      "confidence": "unknown",
+      "tooling": [],
+      "spec": "docs/formats/fbxex-stage-model.md"
+    }
+  ]
+}

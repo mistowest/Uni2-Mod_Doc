@@ -1,0 +1,35 @@
+{
+  "id": "pal",
+  "name": "Palette files (.pal)",
+  "category": "palette",
+  "confidence": "unknown",
+  "summary": "Files with the .pal extension exist in the installed game's archives (114 entries). UNI2-IM implements a palette feature and a BasePals PNG asset flow, but the .pal binary layout has not been verified by this project.",
+  "container": "d/ archive entries",
+  "extensions": [".pal"],
+  "byte_order": null,
+  "specification": "docs/formats/pal.md",
+  "tooling": {
+    "read": false,
+    "validate": false,
+    "extract": false,
+    "write": false,
+    "reconstruct": false,
+    "cli": []
+  },
+  "reconstruction_implied": false,
+  "evidence": [
+    {
+      "source": "installed game d/ inventory",
+      "detail": "114 archive entries end in .pal (docs/research/evidence-log.md, 2026-12-30)."
+    },
+    {
+      "source": "Zanaylo/UNI2-Improvement-Mod source",
+      "commit": "0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b",
+      "detail": "UNI2-IM exposes palette features and GetModPalettePath, BasePals asset scanning and PaletteMemory code; these are runtime/mod integration facts, not a verified .pal file specification."
+    }
+  ],
+  "limits": [
+    "No .pal parser or writer is implemented.",
+    "Do not infer palette format from PNG-based BasePals assets."
+  ]
+}

@@ -1,0 +1,205 @@
+# Uni2-Mod_Doc
+
+Evidence-based technical knowledge base and read-only research tooling for modding
+**UNDER NIGHT IN-BIRTH II Sys:Celes** (UNI2), built around the real behaviour of
+[UNI2-Improvement-Mod](https://github.com/Zanaylo/UNI2-Improvement-Mod) (UNI2-IM).
+
+**Languages:** English (this file) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md)
+
+> **Status: foundation release 0.1.0 (Phases 1–6).** This repository currently documents and
+> validates what has been verified directly against the installed game and UNI2-IM source, and
+> ships read-only inspection/extraction tools for the formats that were actually verified.
+> There is **no writer, patcher, repacker, model converter, animation compiler, MCP server or
+> game-asset distribution** here yet. See [ROADMAP.md](ROADMAP.md) and
+> [docs/research/research-status.md](docs/research/research-status.md).
+
+## What this project is
+
+- A **documentation-first knowledge base** where every technical claim carries an explicit
+  confidence label and a traceable source (source-code path and line, or a recorded experiment).
+- A **read-only Python toolkit** (`uni2-mod-doc`, standard library only) that validates `d/`
+  archive indexes, lists/extracts individual archive entries, structurally inspects
+  `PAniDataFile` (`.pat`) files, decodes their atlas RLE streams, extracts atlas DDS payloads,
+  and checks this repository's registry and documentation.
+- A **registry of resource formats** (`schemas/resource-formats/`) that separates what is
+  confirmed from what is only known to exist.
+
+## What this project is not (yet)
+
+- It is **not** a mod loader or a replacement for UNI2-IM. UNI2-IM is the runtime integration
+  target and is licensed GPL-3.0; this repository is an independent MIT project and contains no
+  UNI2-IM source code.
+- It does **not** claim that extraction implies reconstruction. Extracting a DDS from a `.pat`
+  or a file from a `d/` archive says nothing about whether the game accepts a modified or rebuilt
+  version at runtime.
+- It does **not** distribute game assets, decrypted content, extracted textures, audio, or
+  converted models. All verification outputs stay outside version control.
+- It does **not** document formats that were not verified. `.ha6`, `.pal` and the `fbxex`
+  stage-model container are registered as `unknown`; see [docs/formats/README.md](docs/formats/README.md).
+
+## Verified at a glance
+
+Everything in this table is backed by evidence recorded in
+[docs/research/evidence-log.md](docs/research/evidence-log.md) or by UNI2-IM source at commit
+`0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b` (UNI2-IM version 1.1.4).
+
+| Area | Finding | Confidence |
+|---|---|---|
+| `d/` archive indexes | 64-byte header + 128-byte folders + 80- or 64-byte entries; exact size equation; installed game: 27 indexes, 1,126 folders, 20,188 entries, all 80-byte records | CONFIRMED |
+| `PAniDataFile` (`.pat`) | Tag-based container with `P_ST`/`PANA` patterns, `PPST` parts and `PGST`/`PGT2` atlases; parsed structurally as UNI2-IM's `PatReader.cpp` does | CONFIRMED (structural subset) |
+| PAT atlas RLE | Non-zero byte = literal; `0x00 value count` = run; four real RLE atlases decoded to exactly their declared size | CONFIRMED |
+| Atlas DDS payloads | 128-byte `DDS ` header + surface; ARGB (format 21) and DXT5 observed; header fields match atlas dimensions | CONFIRMED |
+| UNI2-IM native add-on API | `UNI2_ADDON_API_VERSION 7u`, exports `UNI2_AddonInit` / `UNI2_AddonShutdown`; `MODDING_GUIDE.md` still says v2 | CONFIRMED (source) |
+| UNI2-IM feature modules | 14 entries in `FeatureCatalog.cpp` | CONFIRMED (source) |
+| UNI2-IM Lua API | Global `uni2` table with root functions and subtables; `MODDING_GUIDE.md` omits or misstates some entries | CONFIRMED (source) |
+| UNI2-IM manifests | `addon.ini` (`[Addon]`) and `mod.ini` (`[mod]`) keys and validation rules | CONFIRMED (source) |
+| `.ha6`, `.pal`, `fbxex` | Exist in the game; internal layout not verified by this project | UNKNOWN |
+
+## Quick start
+
+Requirements: Python 3.11 or newer. No third-party packages are required.
+
+```bash
+# Run without installing
+PYTHONPATH=src python3 -m uni2_mod_doc --version
+
+# Or install in editable mode (provides the uni2-mod-doc command)
+python3 -m pip install -e .
+uni2-mod-doc --version
+```
+
+### Inspect a game installation (read-only)
+
+Point the tool at the game's `d/` directory. Nothing is written next to the game files.
+
+```bash
+uni2-mod-doc archive scan "/path/to/UNDER NIGHT IN-BIRTH II Sys Celes/d"
+uni2-mod-doc archive scan "/path/to/UNDER NIGHT IN-BIRTH II Sys Celes/d" --json
+uni2-mod-doc archive scan "/path/to/UNDER NIGHT IN-BIRTH II Sys Celes/d" --indexes
+```
+
+On the research installation this reports 27 valid indexes, 1,126 folders, 20,188 entries,
+16,092,311,770 declared bytes, no errors and no warnings (84 non-index files in `d/` are skipped,
+exactly as UNI2-IM's scanner skips them).
+
+### Extract one entry to a location you choose
+
+```bash
+# Using an explicit index file (folder, file and output path)
+uni2-mod-doc archive info  "/path/to/d/<index-file>" --entries
+uni2-mod-doc archive extract "/path/to/d/<index-file>" "grpdat\\System" sys_combo00.pat /tmp/uni2/sys_combo00.pat
+
+# Or resolve a virtual path across every valid index in d/
+uni2-mod-doc archive extract-path "/path/to/d" "grpdat/System/sys_combo00.pat" /tmp/uni2/sys_combo00.pat
+```
+
+Extraction is streamed, writes to a temporary `.part` file and renames on success, refuses to
+overwrite without `--force`, refuses to write over the source archive, and checks entry bounds
+before reading. Output paths are always chosen by you; the tool never writes into `d/`.
+
+### Inspect a `.pat` file and extract its atlas DDS payloads
+
+```bash
+uni2-mod-doc pat inspect /tmp/uni2/sys_combo00.pat
+uni2-mod-doc pat validate /tmp/uni2/sys_combo00.pat
+uni2-mod-doc pat extract-dds /tmp/uni2/sys_combo00.pat /tmp/uni2/sys_combo00-dds
+```
+
+`pat inspect` prints patterns, sprites, parts, atlas storage (direct or RLE), RLE completion and
+structural issues. `pat validate` exits non-zero if any error-level issue is found.
+`pat extract-dds` refuses to run on a document with errors and writes each atlas as
+`atlas_<id>.dds` (or its sanitised `PGNM` name) with hashes reported.
+
+> Extracted `.dds` files are game assets. Keep them outside this repository.
+
+### Validate this repository
+
+```bash
+uni2-mod-doc registry list --root .
+uni2-mod-doc registry validate --root .
+uni2-mod-doc docs check --root .
+```
+
+`docs check` verifies required files and documentation sections, internal Markdown links, the
+format registry and its per-format metadata, and rejects committed files with game-asset or
+binary extensions.
+
+## Repository map
+
+```text
+README.md, README.pt-BR.md, README.es.md   entry points
+CONTRIBUTING.md, SECURITY.md               collaboration and vulnerability reporting
+ROADMAP.md, CHANGELOG.md, LICENSE          plan, history, MIT licence
+pyproject.toml                             package metadata (uni2-mod-doc 0.1.0)
+src/uni2_mod_doc/                          read-only toolkit (stdlib only)
+  archive.py                               d/ index parser, scanner, safe extractor
+  pat.py                                   PAniDataFile structural reader, RLE decoder, DDS extractor
+  registry.py                              format registry loader and validator
+  checks.py                                repository documentation and hygiene checks
+  cli.py, errors.py, issues.py             command line, exceptions, Issue model
+schemas/resource-formats/                  registry.json + per-format metadata
+tests/                                     synthetic unit tests + opt-in game tests
+examples/                                  runnable read-only walkthrough
+docs/                                      knowledge base (start at docs/README.md)
+.github/workflows/ci.yml                   test and documentation checks
+```
+
+## Documentation
+
+Start at [docs/README.md](docs/README.md). Highlights:
+
+- **Introduction:** [project vision](docs/introduction/project-vision.md) ·
+  [architecture](docs/introduction/project-architecture.md)
+- **Research:** [methodology](docs/research/research-methodology.md) ·
+  [status](docs/research/research-status.md) · [sources](docs/research/sources.md) ·
+  [evidence log](docs/research/evidence-log.md) ·
+  [documentation vs. source discrepancies](docs/research/doc-source-discrepancies.md) ·
+  [open questions](docs/research/open-questions.md)
+- **UNI2-IM integration:** [overview](docs/improvement-mod/overview.md) ·
+  [file mods](docs/improvement-mod/file-mods.md) · [add-ons](docs/improvement-mod/addons.md) ·
+  [Lua API](docs/improvement-mod/lua-api.md) · [native API](docs/improvement-mod/native-api.md) ·
+  [modules](docs/improvement-mod/modules.md) · [asset packs](docs/improvement-mod/asset-packs.md) ·
+  [distribution and updates](docs/improvement-mod/distribution-and-updates.md)
+- **Formats:** [index](docs/formats/README.md) · [archive index](docs/formats/data-archive-index.md) ·
+  [PAniDataFile](docs/formats/panidatafile-pat.md) · [DDS](docs/formats/dds.md) ·
+  [`.ha6`](docs/formats/ha6.md) · [`.pal`](docs/formats/pal.md) ·
+  [stage model container](docs/formats/fbxex-stage-model.md)
+- **Game structure and extraction:** [game structure](docs/game-structure/README.md) ·
+  [extraction](docs/extraction/README.md)
+- **Domains:** [sprites](docs/sprites/README.md) · [palettes](docs/palettes/README.md) ·
+  [animation](docs/animation/README.md) · [audio](docs/audio/README.md) ·
+  [characters](docs/characters/README.md) · [stages](docs/stages/README.md)
+- **Reconstruction:** [overview](docs/reconstruction/README.md) ·
+  [readiness matrix](docs/reconstruction/readiness-matrix.md)
+- **Ecosystem:** [add-on development](docs/addon-development/README.md) ·
+  [troubleshooting](docs/troubleshooting/README.md) · [glossary](docs/glossary/README.md)
+
+## Evidence model
+
+Every claim in this repository uses one of five labels:
+
+| Label | Meaning |
+|---|---|
+| **CONFIRMED** | Verified directly against installed game files and/or primary source code, with reproducible evidence recorded in the repository. |
+| **STRONGLY SUPPORTED** | Supported by multiple independent observations or primary sources, but not exhaustively verified across all variants. |
+| **EXPERIMENTAL** | Observed in limited cases or inferred from partial evidence; tooling must label results experimental. |
+| **UNKNOWN** | Known to exist (for example by file extension) but layout or semantics are not verified by this project. |
+| **UNSUPPORTED** | Claimed elsewhere but not supported by evidence available to this project; not implemented. |
+
+Sources are always separated: **game** (installed files), **UNI2-IM** (source code or its own
+documentation), **community** (third-party tools and wikis), and **this project's experiments**.
+See [docs/research/research-methodology.md](docs/research/research-methodology.md).
+
+## Safety, assets and licensing
+
+- **Read-only by default.** Tools read game files and write only to output paths you pass
+  explicitly. Game resources are never modified.
+- **No game assets in this repository.** Tests use synthetic fixtures built from the documented
+  layouts. `docs check` fails if files with asset or binary extensions are committed.
+- **Licence:** [MIT](LICENSE) for this repository. UNI2-IM is GPL-3.0 and is referenced, not
+  copied. Third-party community tools are cited as leads only; their code and licences were not
+  imported.
+- **Security:** see [SECURITY.md](SECURITY.md). Please report unsafe extraction paths or
+  validation bypasses privately.
+- **Contributing:** see [CONTRIBUTING.md](CONTRIBUTING.md). Evidence, confidence labels and
+  reproducible commands are required for every technical claim.

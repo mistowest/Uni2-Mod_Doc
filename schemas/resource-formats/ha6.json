@@ -1,0 +1,34 @@
+{
+  "id": "ha6",
+  "name": "HA6 data files (.ha6)",
+  "category": "unknown",
+  "confidence": "unknown",
+  "summary": "Files with the .ha6 extension exist in the installed game's archives (143 entries) and are referenced by community tooling as character/script data. No layout or semantics have been verified by this project.",
+  "container": "d/ archive entries (data/ tree observed)",
+  "extensions": [".ha6"],
+  "byte_order": null,
+  "specification": "docs/formats/ha6.md",
+  "tooling": {
+    "read": false,
+    "validate": false,
+    "extract": false,
+    "write": false,
+    "reconstruct": false,
+    "cli": []
+  },
+  "reconstruction_implied": false,
+  "evidence": [
+    {
+      "source": "installed game d/ inventory",
+      "detail": "143 archive entries end in .ha6; example virtual path data\\chr002\\chr002.ha6 appears in UNI2-IM wiki documentation (docs/research/evidence-log.md)."
+    },
+    {
+      "source": "community leads (not independently verified)",
+      "detail": "Fatih120/undernightinbirth and Zanaylo/Hantei-kun are referenced as community research leads; no assets or code were copied and no license was confirmed."
+    }
+  ],
+  "limits": [
+    "Existence of .ha6 files is confirmed; their internal format is not.",
+    "No parser, extractor or documentation of fields is provided."
+  ]
+}

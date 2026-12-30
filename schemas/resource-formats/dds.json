@@ -1,0 +1,38 @@
+{
+  "id": "dds",
+  "name": "DDS texture container (PAT atlas output)",
+  "category": "texture",
+  "confidence": "confirmed",
+  "summary": "PAT atlases yield a 128-byte DDS header followed by a texture surface. Observed headers use uncompressed 32-bit ARGB (format code 21 in PGT2) or DXT5; DXT1 and numeric 2-bpp formats 23/25/26 are handled by the source reader but were not observed in the three verified files.",
+  "container": "extracted .dds payload from PAT atlases",
+  "extensions": [".dds"],
+  "byte_order": "little",
+  "specification": "docs/formats/dds.md",
+  "tooling": {
+    "read_header": true,
+    "extract_dds": true,
+    "decode_pixels": false,
+    "write": false,
+    "reconstruct": false,
+    "cli": [
+      "uni2-mod-doc pat extract-dds <file.pat> <output_dir>"
+    ]
+  },
+  "reconstruction_implied": false,
+  "evidence": [
+    {
+      "source": "installed game .pat atlases",
+      "detail": "Extracted DDS payloads start with 'DDS ', dwSize=124, dwFlags=0x1007, and match atlas dimensions; 256x256/1024x1024/512x512 ARGB and 256x256 DXT5 observed (docs/research/evidence-log.md)."
+    },
+    {
+      "source": "Zanaylo/UNI2-Improvement-Mod src/Screens/PatReader.cpp",
+      "commit": "0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b",
+      "detail": "Surface byte sizes for DXT1/DXT5 and numeric formats 21/22 (4 bpp), 23/25/26 (2 bpp); direct payload when packed == surface + 128."
+    }
+  ],
+  "limits": [
+    "No pixel decoding, mipmap handling, transcoding or DDS writing is implemented.",
+    "A valid header is checked structurally; pixel data correctness is not independently validated.",
+    "DDS files shipped loose in stage folders are outside the verified evidence set."
+  ]
+}

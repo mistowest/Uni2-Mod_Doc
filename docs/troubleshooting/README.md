@@ -1,0 +1,214 @@
+# Troubleshooting
+
+Common problems with the `uni2-mod-doc` toolkit, repository checks and UNI2-IM integration. Each
+entry separates what is **CONFIRMED** from source or this project's code from runtime issues that
+were **not** reproduced on Windows here.
+
+## Toolkit and repository
+
+### `python3 -m uni2_mod_doc` says "No module named uni2_mod_doc"
+
+The package lives under `src/`. Either set `PYTHONPATH=src` or install it:
+
+```bash
+PYTHONPATH=src python3 -m uni2_mod_doc --version
+# or
+python3 -m pip install -e .
+uni2-mod-doc --version
+```
+
+Requires Python 3.11 or newer; there are no third-party dependencies.
+
+### `archive scan` finds 0 indexes
+
+Pass the game's **`d/` directory**, not the game root:
+
+```bash
+uni2-mod-doc archive scan "/path/to/UNDER NIGHT IN-BIRTH II Sys Celes/d"
+```
+
+The scanner only looks at regular files directly in the directory you pass. Files smaller than
+64 bytes or larger than 32 MiB, and files that do not satisfy the index header/size rules, are
+counted as skipped non-index files (CONFIRMED: `src/uni2_mod_doc/archive.py`).
+
+### `archive extract` refuses to overwrite
+
+Existing outputs are refused unless `--force` is passed. The tool also refuses to write over the
+source archive or index even with `--force`. Choose a new output path or pass `--force` only when
+replacing your own temporary copy.
+
+### `archive extract-path` says the path is invalid or not found
+
+- The virtual path must be relative and contain a folder and a file name, for example
+  `grpdat/System/sys_combo00.pat`. `/` is normalised to `\`.
+- Absolute paths, drive colons, control characters, empty segments and `.`/`..` segments are
+  rejected by design.
+- Lookup tries exact folder name first, then folder-name suffix, case-insensitively (mirroring
+  UNI2-IM). Our `extract-path` searches valid indexes in sorted index-file-name order and picks
+  the first match; it does not claim to reproduce UNI2-IM's global folder order across archives.
+- Run `archive scan <d_dir> --indexes --json` to see which indexes and folders exist.
+
+### `pat validate` reports errors
+
+`pat validate` exits with code 1 when error-level issues exist. Common codes:
+
+- `missing_signature` / `file_too_short` (errors): the file does not start with `PAniDataFile` or
+  is shorter than the `0x20` body offset. Our parser checks the signature at offset 0 and expects
+  `_END`; `PatReader.cpp` itself does not check the signature.
+- `missing_end_marker` / `trailing_bytes_after_end` (warnings): the top-level scan stopped without
+  seeing `_END`, or bytes follow `_END`. These are reported by `pat inspect` and `pat validate` JSON
+  but do not by themselves make `pat validate` exit non-zero. Truncated pattern/part/atlas headers
+  are errors (`pattern_header_truncated`, `pattern_name_truncated`, `part_name_truncated`,
+  `atlas_data_outside_file`).
+- `rle_incomplete` (error) / `rle_stream_truncated` (warning): the RLE stream ended before
+  `plainLen` bytes were written, or the declared stream length runs past end of file;
+  `atlas_data_outside_file` (error) means the stream starts beyond the file. `pat inspect` shows
+  `rle_complete`, `rle_written`, `rle_consumed`, `stream_bytes` and `plain_bytes`.
+- `atlas_dds_header_invalid` (error): an atlas payload does not begin with a 128-byte `DDS `
+  header with `dwSize == 124`.
+- `atlas_dds_dimension_mismatch` / `atlas_dds_size_mismatch` (warnings): the DDS header
+  dimensions or payload length disagree with the atlas header.
+
+`pat inspect` always exits 0 and prints issues; use `pat validate` for a non-zero exit on errors.
+Check the issue severity in the output or JSON, not just the presence of an issue.
+
+### `pat extract-dds` refuses to run or extracts nothing
+
+- It refuses documents with any error-level issue. Run `pat validate` first.
+- Atlases with an unsupported format (anything other than DXT1, DXT5 or numeric 21/22/23/25/26)
+  or an empty payload produce no DDS and are reported in `skipped`.
+- Existing `.dds` outputs are refused unless `--force`. Use a fresh output directory under
+  `/tmp` or `%TEMP%`.
+- Extracted `.dds` files are game assets. Do not place them in this repository; `docs check`
+  rejects `.dds` files.
+
+### `docs check` fails with `forbidden_asset_extension`
+
+A file with an asset/binary extension (for example `.pat`, `.dds`, `.wav`, `.png`, `.dll`, `.zip`,
+`.dat`, `.d`) exists in the tree outside ignored output directories. Delete or move it outside the
+repository. The check is intentional; see [SECURITY.md](../../SECURITY.md).
+
+### `docs check` fails with `broken_link`
+
+A relative Markdown link points to a path that does not exist. Anchors (`#...`) and external
+`http(s)://` URLs are ignored. Note that code spans and fenced blocks are stripped before link
+checking.
+
+### `registry validate` fails
+
+Check that `schemas/resource-formats/registry.json` and each metadata JSON agree on `id`, `name`,
+`confidence` and `spec`/`specification`, that `reconstruction_implied` is `false`, that no
+`write`/`reconstruct` flag is true, and that registry `tooling` is non-empty exactly when a
+metadata tooling flag is true. See [formats/README.md](../formats/README.md).
+
+### The real-game test is skipped
+
+`tests/test_real_game.py` runs only when `UNI2_GAME_DIR` is set to the game's `d/` directory:
+
+```bash
+UNI2_GAME_DIR="/path/to/UNDER NIGHT IN-BIRTH II Sys Celes/d" \
+  PYTHONPATH=src python3 -m unittest tests.test_real_game -v
+```
+
+It is read-only, extracts at most one `.pat` to a temporary directory and deletes it. Without the
+variable it skips cleanly so CI never needs game files.
+
+## UNI2-IM behaviour
+
+These items come from reading UNI2-IM source at commit
+`0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b`; see
+[doc-source-discrepancies.md](../research/doc-source-discrepancies.md). Runtime symptoms on
+Windows were not reproduced here.
+
+### A module enabled by an add-on is not active
+
+- Module activation happens before the startup freeze. Enabling an add-on after launch requires a
+  restart for module activation.
+- Add-on activation is in-memory: it does not write `Modules.ini`. Check the module's own
+  `[Modules]` value in `UNI2-IM\Config\Modules.ini`.
+- Unknown module tokens are ignored. Use one of the 14 catalogue keys; internal enum names such as
+  `Id_Training` are not accepted.
+- Streamer mode suppresses `Music`, `Subtitles`, `Palettes`, `Stages`, `VoicesAndSound`,
+  `GamePatches`, `CharacterArt` and `ModPacks` at freeze, even if requested by an add-on.
+- Fresh installs and repaired configs can have different defaults (all 14 on vs. 7 on/7 off);
+  do not assume a repaired `Modules.ini` matches a fresh one (D-10).
+
+### Disabling an add-on did not switch its module off
+
+`AddonManager::SetEnabled` updates configuration and reloads Lua where applicable, but it does
+not rewrite `Modules.ini` or clear frozen flags; disabling an add-on with modules sets a restart
+requirement (D-05). After restart, the module follows `Modules.ini` unless another enabled add-on
+requests it.
+
+### An asset in an add-on's `Assets = ...` list is not loaded
+
+`Assets` in `addon.ini` is stored and displayed only; no consumer reads it (D-04). Place files in
+the conventional folder (`BasePals/`, `Patches/`, `StageIcons/`, `Shaders/`) inside an enabled
+add-on. Asset consumers cache or scan once per process, so restart after changing assets.
+
+### Shader changes in an add-on do not take effect
+
+An add-on's `Shaders/` folder is only a seed. `ShaderPack::InstallBundled` copies files into
+`UNI2-IM\Shaders` once per version stamp and never overwrites existing files. Edit files in
+`UNI2-IM\Shaders` or remove/rename the installed copy, then restart.
+
+### A native add-on does not load
+
+Source-confirmed failure paths (`src/Addons/AddonManager.cpp:976-1013`):
+
+- DLL path escapes the add-on folder or is absolute (`AddonPaths::ResolveContained` rejects it).
+- `LoadLibraryA` fails (wrong architecture, missing dependency, corrupt file). The game is x86;
+  the DLL must be 32-bit x86.
+- `UNI2_AddonInit` export is missing, or the function returns `false`.
+- `addon.ini` lacks a readable `[Addon]` section or has no `Native`/`Dll` key.
+- The add-on is disabled in `Config\Addons.ini`.
+- If both `Entry` and `Native` are declared, native loading happens only if the Lua entry loaded
+  successfully.
+
+Note that the loader does not pre-check the API version; the add-on must inspect
+`host->apiVersion` itself. Source says version 7; the guide's v2 example is stale (D-01).
+
+### Installing from a GitHub repository fails
+
+GitHub installs require the latest release to expose a parseable `addon-manifest.json` (or
+fallback `manifest.json`) and a release ZIP asset. There is no branch/`main` zipball fallback
+(D-06). Publish a release with the manifest and ZIP. Direct URLs and Google Drive links require a
+ZIP and always show the unsigned-download warning and confirmation (D-11).
+
+### `repo.txt` / add-on updates behave unexpectedly
+
+- The in-game check starts when the game directory has a non-empty `repo.txt` or when
+  `[Mod] CheckAddonUpdates` (default `1`) is enabled and at least one add-on is installed.
+- `repo.txt` accepts `owner/repo`, GitHub URLs and direct links; comments start with `#` or `;`.
+  The parser accepts `http://` direct URLs, but install paths require HTTPS, so plain-HTTP entries
+  are effectively unusable.
+- The loader merges `repo.txt` from the game directory and loader directory; the in-game check
+  reads only the game directory.
+- Version comparison is numeric up to four integers or case-insensitive tag comparison, not full
+  semver with prerelease ordering. A remote non-empty version/tag can be treated as an update.
+- Update extraction copies over the target without deleting stale files; pure Lua add-ons can
+  reload, others need a restart.
+- Missing/malformed checksums on normal add-on installs warn and ask for confirmation; mismatches
+  fail. Official asset bootstrap aborts on any inspection warning.
+
+### Update check or privacy expectations
+
+UNI2-IM's README's network list is incomplete (D-09). Source shows network activity for core
+updates, add-on update checks (`CheckAddonUpdates` default `1`), `repo.txt` sync, loader
+catalog/manifest/icon/ZIP downloads and optional `UpdateOnStart`. No telemetry was found in the
+audited code, but this is a source audit, not a network capture. There is no code signing; SHA-256
+is checked against manifests fetched over HTTPS/GitHub.
+
+### General safety
+
+- UNI2-IM is a game modification with hooks and native/Lua execution; there is no sandbox. Keep
+  backups and test in a copy if possible.
+- Never edit `d/` archives directly for research. Use extraction to a temporary directory and
+  leave the installation read-only.
+- See [SECURITY.md](../../SECURITY.md) for reporting tool vulnerabilities.
+
+## Still stuck?
+
+Check [research/open-questions.md](../research/open-questions.md) for known unknowns, then open
+an issue with the exact command, tool version, Python version and output. Do not attach game
+assets or extracted files; hashes and counts are enough.

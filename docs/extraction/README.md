@@ -1,0 +1,129 @@
+# Extraction workflow
+
+The `uni2-mod-doc` toolkit can extract individual entries from `d/` archives and atlas DDS
+payloads from `.pat` files. Extraction is **read-only with respect to the game** and always
+writes to a path you choose.
+
+**Confidence:** CONFIRMED (this project) — the behaviours below are implemented in
+`src/uni2_mod_doc/archive.py`, `src/uni2_mod_doc/pat.py` and `src/uni2_mod_doc/cli.py`, and
+covered by synthetic tests plus real-file runs (evidence-log E-004, E-006).
+
+> **Extraction is not reconstruction.** Getting a file or texture out of the game says nothing
+> about whether the game will accept a modified or rebuilt version. See
+> [reconstruction/README.md](../reconstruction/README.md).
+
+## Rules
+
+1. **Never extract into the repository.** Extracted `.pat`, `.dds`, `.wav`, `.ha6`, `.pal`,
+   `.fbx` and other game files are copyrighted assets. Use a temporary directory such as
+   `/tmp/uni2-work` or `%TEMP%\uni2-work` and delete it when done.
+2. **Never write into the game installation.** The toolkit only reads `d/` and writes to the
+   output path argument. Do not pass a path inside `d/` as output.
+3. **Hash what you extract** when recording evidence. `archive extract` prints the byte count and
+   SHA-256; `pat extract-dds` reports the same per atlas.
+4. **Record only metadata** (counts, hashes, sizes, field values) in this repository, never
+   payloads or screenshots containing game art.
+5. **Respect licences.** UNI2-IM is GPL-3.0; community tools are leads only until their licences
+   are confirmed.
+
+## Step-by-step
+
+```bash
+export GAME_D="/path/to/UNDER NIGHT IN-BIRTH II Sys Celes/d"
+export WORK="/tmp/uni2-work"
+mkdir -p "$WORK"
+
+# 1. Validate the installation's indexes (read-only)
+uni2-mod-doc archive scan "$GAME_D"
+
+# 2. Find an index and folder. Example: sys_combo00.pat lives in grpdat\System
+#    (use `archive scan --indexes --json` or `archive list` to locate files)
+uni2-mod-doc archive scan "$GAME_D" --indexes --json > "$WORK/scan.json"
+
+# 3. Extract one entry by explicit index, or resolve a virtual path across indexes
+uni2-mod-doc archive extract-path "$GAME_D" 'grpdat/System/sys_combo00.pat' "$WORK/sys_combo00.pat"
+
+# 4. Inspect and validate the .pat structure
+uni2-mod-doc pat inspect "$WORK/sys_combo00.pat"
+uni2-mod-doc pat validate "$WORK/sys_combo00.pat"
+
+# 5. Extract atlas DDS payloads to the temporary directory
+uni2-mod-doc pat extract-dds "$WORK/sys_combo00.pat" "$WORK/sys_combo00-dds"
+
+# 6. When done, remove extracted assets
+rm -rf "$WORK"
+```
+
+For an explicit index file (name visible in `scan --indexes`):
+
+```bash
+uni2-mod-doc archive info "$GAME_D/<index-file>" --entries
+uni2-mod-doc archive extract "$GAME_D/<index-file>" 'grpdat\System' sys_combo00.pat "$WORK/sys_combo00.pat"
+```
+
+## Command reference
+
+| Command | Reads | Writes | Notes |
+|---|---|---|---|
+| `archive scan <d_dir> [--json] [--indexes]` | all files in `d/` up to 32 MiB | nothing | Validates indexes, archive existence and entry bounds. |
+| `archive info <index_file> [--entries] [--json]` | one index and its archive metadata | nothing | Shows header/folders/entries and issues. |
+| `archive list <index_file> [--folder F] [--json]` | one index | nothing | Lists folders or entries in a folder. |
+| `archive extract <index_file> <folder> <file> <output> [--force] [--json]` | index + archive entry | `<output>` | Refuses overwrite without `--force`; refuses source overwrite. |
+| `archive extract-path <d_dir> <virtual_path> <output> [--force] [--json]` | valid indexes in sorted name order | `<output>` | Virtual path must be relative with a folder and file. |
+| `pat inspect <file.pat> [--json] [--no-details]` | `.pat` | nothing | Prints counts, atlases, RLE status and issues. |
+| `pat validate <file.pat> [--json]` | `.pat` | nothing | Exits non-zero if error-level issues exist. |
+| `pat extract-dds <file.pat> <output_dir> [--force] [--json]` | `.pat` | `.dds` files | Refuses error-level documents; refuses overwrite without `--force`. |
+
+`--json` output is stable machine-readable data intended for scripts and evidence logs.
+
+## Safety properties implemented
+
+Archive extraction (`src/uni2_mod_doc/archive.py`):
+
+- Entry must exist, have a non-empty name and non-zero size (UNI2-IM ignores others).
+- Entry `offset + size` must fit within the archive file; the archive name must be a plain safe
+  file name.
+- Output is written to `<output>.part` in 1 MiB chunks and atomically renamed with `os.replace`
+  on success; a failed read leaves no partial final file.
+- Existing output is refused unless `--force`; the source archive is never overwritten even with
+  `--force`.
+- Virtual paths are normalised (`/` → `\`) and reject absolute paths, drive colons, control
+  characters, empty segments and `.`/`..` segments.
+- Index parsing caps index size at 32 MiB, folders at 20,000 and entries at 200,000; folder
+  counts must sum to the header count and trailing bytes are rejected.
+
+PAT extraction (`src/uni2_mod_doc/pat.py`):
+
+- Input file is capped at 512 MiB; atlas surfaces at 64 MiB.
+- `extract-dds` refuses documents with error-level issues.
+- Atlas names are sanitized to safe file names (or `atlas_<id>.dds`); collisions get the atlas ID
+  appended; existing files are refused unless `--force`.
+- Extracted buffers are validated for DDS magic/size/dimensions as described in
+  [formats/dds.md](../formats/dds.md).
+
+## What the evidence log should contain
+
+When publishing a finding, record:
+
+- the source entry's virtual path, index file name, archive name, offset and size;
+- the SHA-256 of the extracted input;
+- tool version and command line;
+- counts/field values or hashes of derived payloads;
+- limits and what was **not** checked.
+
+Never commit the extracted files themselves. `uni2-mod-doc docs check` rejects common asset and
+binary extensions (`.pat`, `.dds`, `.wav`, `.ha6`, `.pal`, `.fbx`, `.png`, `.d`, `.dat`, `.exe`,
+`.dll`, `.zip`, and others) anywhere in the repository.
+
+## Limits
+
+- Extraction of a `.pat` or DDS does not imply the game can load a modified version.
+- Only the formats documented in [formats/README.md](../formats/README.md) have readers.
+- No archive repacking, no PAT writing, no RLE encoding, no DDS encoding, no audio/model
+  conversion.
+
+## Sources
+
+- `src/uni2_mod_doc/archive.py`, `pat.py`, `cli.py`
+- `docs/research/evidence-log.md` E-003, E-004, E-006
+- [CONTRIBUTING.md](../../CONTRIBUTING.md), [SECURITY.md](../../SECURITY.md)
