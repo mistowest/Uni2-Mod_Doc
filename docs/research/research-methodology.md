@@ -55,7 +55,7 @@ entry lists each class used.
   `appmanifest_2076010.acf` buildid `26038165`, and `uni2.exe` SHA-256
   `0c3e86429ff1239f98eed1570fb90139a79bac3484de684e228927b30ce4d2ba`. A game update may change
   counts and contents; the layout is expected to be re-verified against the new build.
-- **Toolkit** evidence states the version (0.1.0) and the command used.
+- **Toolkit** evidence states the version (0.2.0 at this release) and the command used.
 
 ## 4. Evidence protocol
 
@@ -108,10 +108,13 @@ UNI2-IM's `MODDING_GUIDE.md` and `wiki/` are useful but lag behind the code. Our
 - Community tools are not executed or vendored. A lead is only a pointer for future verification.
 - Extraction features validate bounds, sanitise names, refuse overwrites without an explicit flag
   and write only to caller-chosen locations. See [SECURITY.md](../../SECURITY.md).
+- The MCP server is a local stdio process with no network listener or authentication; its tools
+  and resources reuse the same checks and stay read-only except for explicit extraction outputs.
+  Skills are instructions, not evidence or permissions; claims still need cited sources.
 
 ## 8. Limitations of this methodology
 
-- **Sample bias.** Real-file checks in 0.1.0 cover 3 `.pat` files and the full installed `d/`
+- **Sample bias.** Real-file checks through 0.2.0 cover 3 `.pat` files and the full installed `d/`
   index set of one build on one machine. Other stages, characters, languages or game versions may
   use variants not seen here.
 - **Source ≠ runtime.** Reading UNI2-IM source confirms what the code intends and implements in

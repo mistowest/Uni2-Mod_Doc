@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any, Sequence
 
 from . import __version__
-from . import archive, checks, pat, registry
+from . import archive, checks, mcp, pat, registry
 from .errors import Uni2ModDocError
 from .issues import Issue
 
@@ -18,9 +18,12 @@ def _emit_json(data: Any) -> None:
     print(json.dumps(data, indent=2, ensure_ascii=False))
 
 
-def _print_issues(issues: Sequence[Issue]) -> None:
+def _print_issues(issues: Sequence[Issue | dict[str, Any]]) -> None:
     for issue in issues:
-        print(f"{issue.severity}: [{issue.code}] {issue.message}")
+        if isinstance(issue, dict):
+            print(f"{issue['severity']}: [{issue['code']}] {issue['message']}")
+        else:
+            print(f"{issue.severity}: [{issue.code}] {issue.message}")
 
 
 # ------------------------------------------------------------------- archive
@@ -58,43 +61,24 @@ def _cmd_archive_scan(args: argparse.Namespace) -> int:
 
 
 def _cmd_archive_info(args: argparse.Namespace) -> int:
-    index = archive.ArchiveIndex.from_file(args.index_file)
-    assert index.path is not None
-    archive_path = index.path.parent / index.archive_name
-    issues: list[Issue] = []
-    if not archive_path.is_file():
-        issues.append(
-            Issue(
-                "error",
-                "archive_missing",
-                f"referenced archive is missing: {archive_path}",
-            )
-        )
-    else:
-        issues.extend(index.validate_entries(archive_path.stat().st_size))
-    payload = {
-        **index.summary_dict(include_entries=args.entries),
-        "archive_path": str(archive_path),
-        "archive_size": archive_path.stat().st_size if archive_path.is_file() else None,
-        "valid": not any(issue.is_error for issue in issues),
-        "issues": [issue.to_dict() for issue in issues],
-    }
+    payload = archive.inspect_index_file(args.index_file, include_entries=args.entries)
     if args.json:
         _emit_json(payload)
     else:
-        print(f"index: {index.source} ({index.file_size} bytes)")
-        print(f"archive: {index.archive_name}")
-        print(f"entry record size: {index.entry_size}")
-        print(f"folders: {len(index.folders)}, entries: {len(index.entries)}")
-        print(f"header unknown field: {index.header_unknown}")
+        print(f"index: {payload['source']} ({payload['file_size']} bytes)")
+        print(f"archive: {payload['archive']}")
+        print(f"entry record size: {payload['entry_size']}")
+        print(f"folders: {payload['folders']}, entries: {payload['entries']}")
+        print(f"header unknown field: {payload['header_unknown']}")
         if args.entries:
-            for entry in index.entries:
+            for entry in payload.get("entries_detail", []):
                 print(
-                    f"  {entry.virtual_path}  size={entry.size} offset={entry.offset} "
-                    f"field0={entry.field0} field4={entry.field4}"
+                    f"  {entry['virtual_path']}  size={entry['size']} "
+                    f"offset={entry['offset']} field0={entry['field0']} "
+                    f"field4={entry['field4']}"
                 )
-        _print_issues(issues)
-    return 1 if any(issue.is_error for issue in issues) else 0
+        _print_issues(payload["issues"])
+    return 1 if any(issue["severity"] == "error" for issue in payload["issues"]) else 0
 
 
 def _cmd_archive_list(args: argparse.Namespace) -> int:
@@ -281,6 +265,11 @@ def _cmd_docs_check(args: argparse.Namespace) -> int:
     return 0 if not issues else 1
 
 
+# ----------------------------------------------------------------------- mcp
+def _cmd_mcp_serve(args: argparse.Namespace) -> int:
+    return mcp.serve_stdio(args.root)
+
+
 # ------------------------------------------------------------------- parser
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -378,6 +367,20 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--root", default=".", help="repository root (default: .)")
     p.add_argument("--json", action="store_true", help="emit JSON")
     p.set_defaults(func=_cmd_docs_check)
+
+    # mcp ------------------------------------------------------------------
+    mcp_parser = sub.add_parser("mcp", help="Model Context Protocol integration")
+    mcp_sub = mcp_parser.add_subparsers(dest="mcp_command", required=True)
+
+    p = mcp_sub.add_parser(
+        "serve", help="run the read-only MCP server over stdio (newline-delimited JSON-RPC)"
+    )
+    p.add_argument(
+        "--root",
+        default=".",
+        help="repository root for docs and registry tools (default: .)",
+    )
+    p.set_defaults(func=_cmd_mcp_serve)
 
     return parser
 

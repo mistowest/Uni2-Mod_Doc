@@ -63,7 +63,7 @@ opened.
    `confidence`, `summary`, `specification`, `tooling`, `evidence`, `limits`,
    `reconstruction_implied`.
 3. Write the specification under `docs/formats/`. Every `spec` path in the registry must exist.
-4. `reconstruction_implied` must be `false`. The foundation release does not support `write` or
+4. `reconstruction_implied` must be `false`. The 0.x line does not support `write` or
    `reconstruct` tooling flags; do not set them to `true` without an implemented, tested writer and
    a separate design review.
 5. Registry `tooling` must agree with the metadata: non-empty tooling list when any metadata tooling
@@ -84,9 +84,34 @@ uni2-mod-doc registry validate --root .
 - Keep read-only tools read-only. New extraction paths must validate bounds, refuse overwrites
   without an explicit force flag, sanitise output names, and write via a temporary file.
 - Add tests for every behaviour change. Use synthetic fixtures in `tests/fixtures.py`.
+- MCP changes need stdio protocol tests in `tests/test_mcp.py`; skill changes are checked by
+  `docs check` and `tests/test_skills.py`.
 - Game-dependent tests are opt-in: set `UNI2_GAME_DIR` to the game's `d/` directory to enable them
   (see `tests/test_real_game.py`). They must skip cleanly when the variable is unset.
 - Keep documentation links relative and valid; `docs check` verifies internal links.
+
+## MCP server and skills
+
+- **MCP tools must wrap existing implemented, tested functions.** Do not expose a format operation
+  through MCP before it exists in the library and has tests. Keep tool schemas strict
+  (`additionalProperties: false`), bounds explicit, and annotations accurate: read-only tools use
+  `readOnlyHint: true`; extraction tools that can write or replace files must not.
+- Tool execution failures (missing file, refused overwrite, invalid PAT) are returned as normal
+  tool results with `isError: true`; invalid arguments/unknown tools return JSON-RPC `-32602`.
+  Keep the stdio loop clean: stdout is protocol-only, diagnostics go to stderr.
+- Add or extend subprocess tests in `tests/test_mcp.py` for every new/changed tool, resource or
+  argument rule, including negative cases (traversal, overwrite refusal, type/range errors).
+  Update [docs/mcp/README.md](docs/mcp/README.md) and the tool count/description in the READMEs.
+- **Skills** live at `skills/<id>/SKILL.md`; IDs are lowercase kebab-case, 1–64 characters, and
+  match the directory name. Start with frontmatter containing `name` and a single-line
+  `description` (at most 1024 characters). Instructions must be actionable, name the MCP/CLI
+  commands and link to existing docs with relative paths. Never include game assets, GPL code,
+  secrets or instructions to bypass safety checks.
+- Only add a skill when it encodes a verified workflow; update [docs/skills/README.md](docs/skills/README.md)
+  and `REQUIRED_SKILLS` in `src/uni2_mod_doc/checks.py` when the expected set changes. Add or
+  update tests in `tests/test_skills.py`.
+- Skills are plain instructions, not permissions. Keep the repository's `opencode.json`
+  (`"skills": ["./skills"]`) and mention that other clients can point at the same directory.
 
 ## Documentation style
 

@@ -35,3 +35,7 @@ class RegistryError(Uni2ModDocError):
 
 class DocsCheckError(Uni2ModDocError):
     """A repository documentation check failed."""
+
+
+class DocsToolError(Uni2ModDocError):
+    """A documentation listing, search or read request was invalid."""

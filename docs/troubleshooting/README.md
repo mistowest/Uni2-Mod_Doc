@@ -1,8 +1,8 @@
 # Troubleshooting
 
-Common problems with the `uni2-mod-doc` toolkit, repository checks and UNI2-IM integration. Each
-entry separates what is **CONFIRMED** from source or this project's code from runtime issues that
-were **not** reproduced on Windows here.
+Common problems with the `uni2-mod-doc` toolkit, its local MCP server and Agent Skills, repository
+checks and UNI2-IM integration. Each entry separates what is **CONFIRMED** from source or this
+project's code from runtime issues that were **not** reproduced on Windows here.
 
 ## Toolkit and repository
 
@@ -100,6 +100,69 @@ Check that `schemas/resource-formats/registry.json` and each metadata JSON agree
 `confidence` and `spec`/`specification`, that `reconstruction_implied` is `false`, that no
 `write`/`reconstruct` flag is true, and that registry `tooling` is non-empty exactly when a
 metadata tooling flag is true. See [formats/README.md](../formats/README.md).
+
+### The MCP client cannot start or connect to `uni2-mod-doc`
+
+- `mcp serve` is a **stdio** process, not a network server: it writes protocol messages to stdout
+  and reads newline-delimited JSON-RPC from stdin, then exits on EOF. There is no port or URL to
+  connect to.
+- Launch it with `PYTHONPATH=src python3 -m uni2_mod_doc mcp serve --root /path/to/Uni2-Mod_Doc`
+  from the repository root, or install the package (`pip install -e .`) and use
+  `uni2-mod-doc mcp serve --root ...`. The `--root` must point at a checkout containing `docs/`
+  and `schemas/resource-formats/` for docs/registry tools; archive/PAT tools take explicit paths.
+- The server implements the classic `initialize` handshake (`2024-11-05`, `2025-03-26`,
+  `2025-06-18`). It does not implement `server/discover` or the 2026-07-28 draft. If a client probes
+  that first, configure the classic handshake; for OpenCode V2 add `"protocol": "legacy"` to the
+  server entry in `mcp.servers`. See [MCP server](../mcp/README.md) for configurations.
+- If you run the server manually, remember it waits for input and produces nothing until it
+  receives a line; close stdin (Ctrl-D) to stop it. Logs or tracebacks go to stderr only.
+
+### MCP tool returns `isError: true` or a JSON-RPC error
+
+- `isError: true` is an expected **tool execution failure**: missing file, invalid `.pat` refusing
+  DDS extraction, refused overwrite (pass `force: true` only for your own temporary output),
+  unsafe path, oversized input, or a docs path that is not a visible `.md` file. The text content
+  starts with `error:` and explains the cause.
+- `-32602` (invalid params) means the request shape is wrong: unknown tool, missing required
+  argument, unknown extra argument, wrong type, or an out-of-range integer. Check the tool table
+  and bounds in [MCP server](../mcp/README.md).
+- `-32002` means an unknown, missing or excluded `uni2://docs/...` / `uni2://skills/...` resource.
+- `-32601` means the method is not implemented (for example prompts or completions); only
+  `initialize`, `ping`, `tools/*` and `resources/*` are supported.
+- `pat_validate` and `registry_validate` return their findings in the JSON payload (`ok: false`
+  and `issues`) with `isError: false`; a failed validation is not a protocol failure.
+
+### `docs_read`, `docs_search` or a resource behaves unexpectedly
+
+- `docs_read` paths are repository-relative, must end in `.md`, and may not be absolute, contain
+  `..`, or point into hidden directories or `out/`, `extracted/`, `build/`, `dist/`. Reads are
+  capped at `max_bytes` (default 128 KiB, maximum 256 KiB) and report `truncated`.
+- `docs_search` requires **every** whitespace-separated term to appear on the **same line**
+  (case-insensitive), returns at most `limit` matches (default 10, max 50) and reports `total` and
+  `truncated`. Use `path_prefix` to narrow to a folder such as `docs/formats`.
+- MCP resources only cover `docs/` and `skills/`. `resources/list` shows the exact URIs; use
+  `resources/read` with one of them rather than constructing a path.
+
+### An Agent Skill is not discovered by OpenCode
+
+- Skill IDs come from the path, not from the frontmatter `name`: `skills/uni2-pat-inspection/SKILL.md`
+  has ID `uni2-pat-inspection`. Files must be named exactly `SKILL.md` inside the skill directory
+  (or be a root-level `.md` in a configured source).
+- A missing or empty `description` prevents OpenCode from advertising the skill. `docs check`
+  requires `name`, `description` (≤1024 characters) and a non-empty body.
+- OpenCode resolves the relative `"./skills"` entry in `opencode.json` from the **active working
+  directory**, not from the config file. Start OpenCode in the repository root or use an absolute
+  path in a global config. Check `skill` permissions and look for a later source overriding the
+  same ID. See [Skills](../skills/README.md).
+
+### `docs check` fails with skill errors
+
+The check requires `opencode.json`, `docs/mcp/README.md`, `docs/skills/README.md` and the four
+skills in `REQUIRED_SKILLS`. Typical codes: `missing_skills_dir`, `missing_skill`,
+`missing_skill_manifest`, `skill_id_invalid` (must be lowercase kebab-case, 1–64 chars),
+`skill_frontmatter_missing` (must start with `---`), `skill_name_missing`,
+`skill_description_missing`, `skill_description_too_long`, `skill_body_empty`. Fix the
+`skills/<id>/SKILL.md` file or refer to [Skills authoring rules](../skills/README.md).
 
 ### The real-game test is skipped
 

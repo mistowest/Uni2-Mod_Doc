@@ -1,6 +1,6 @@
 # Sources
 
-This page lists the sources used for the 0.1.0 foundation and how each is treated. For the
+This page lists the sources used through release 0.2.0 and how each is treated. For the
 evidence drawn from them, see [evidence-log.md](evidence-log.md).
 
 ## 1. UNI2-Improvement-Mod (primary integration target)
@@ -59,12 +59,27 @@ independently verified):
 
 ## 3. This project
 
-- `uni2-mod-doc` 0.1.0, commit recorded in the repository history.
+- `uni2-mod-doc` 0.2.0, commit recorded in the repository history.
 - Synthetic fixtures in `tests/fixtures.py` (constructed from documented layouts, not game data).
 - Real-file verification outputs kept outside the repository under `/tmp/opencode/verify` on the
   research machine; hashes recorded in [evidence-log.md](evidence-log.md).
 
-## 4. Community leads (not used as evidence in 0.1.0)
+## 4. Protocol and agent conventions (0.2.0)
+
+These sources define interoperability conventions only; they are not evidence about the game or
+UNI2-IM.
+
+- **Model Context Protocol (MCP):** the stdio transport and JSON-RPC 2.0 handshake/tool/resource
+  shapes implemented in `src/uni2_mod_doc/mcp.py`, using protocol revisions `2024-11-05`,
+  `2025-03-26` and `2025-06-18` (classic `initialize` handshake; no 2026-07-28 `server/discover`).
+  The server is implemented without an MCP SDK and tested over subprocess stdio.
+- **OpenCode V2 documentation:** <https://opencode.ai/docs/skills> and
+  <https://opencode.ai/docs/mcp-servers>, consulted for skill directory/`SKILL.md` conventions,
+  the `skills` config array and local MCP server configuration (`mcp.servers`, `type: "local"`,
+  optional `protocol: "legacy"`). These conventions are not game evidence and runtime behaviour
+  of specific agent clients is not tested here.
+
+## 5. Community leads (not used as evidence)
 
 These are pointers for future verification. None of their code, data or assets were imported,
 and their licences were not confirmed.
@@ -79,7 +94,7 @@ and their licences were not confirmed.
 If any community source is used later, its licence must be confirmed and compatible, and its
 claims must be verified against game files before receiving a CONFIRMED label.
 
-## 5. Sources explicitly not used
+## 6. Sources explicitly not used
 
 - Decompilation or disassembly of `uni2.exe`: not performed for this release. The PE metadata was
   read only to compare with UNI2-IM's version constants.

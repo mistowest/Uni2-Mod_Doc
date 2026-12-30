@@ -61,7 +61,7 @@ It should become the place where a modder can answer, with citations:
 - **Maintainers of UNI2-IM** who want discrepancies between their docs and source documented
   with line numbers.
 
-## Scope of the foundation release (0.1.0)
+## Delivered scope (0.1.0 and 0.2.0)
 
 In scope and delivered:
 
@@ -71,13 +71,17 @@ In scope and delivered:
 - verified documentation of UNI2-IM's add-on manifests, native API version, feature modules, Lua
   binding registrations, file-mod layer order, asset-pack layout and distribution/update
   mechanics;
-- read-only tools for those formats, a machine-readable registry, tests, CI and repository checks.
+- read-only tools for those formats, a machine-readable registry, tests, CI and repository checks;
+- in 0.2.0, a local stdio MCP server (15 tools, read-only docs/skill resources) and four Agent
+  Skills under `skills/` that wrap only the tested capabilities and preserve the same evidence
+  limits.
 
-Out of scope for this release (and gated on further research):
+Out of scope for these releases (and gated on further research):
 
 - writing, patching, repacking, RLE encoding, pixel decoding, model or animation conversion;
 - verified specifications for `.ha6`, `.pal`, `fbxex`, replay files, audio containers or scripts;
-- any MCP server or agent Skills;
+- MCP prompts, sampling, elicitation, resource subscriptions, the `io.modelcontextprotocol/skills`
+  extension or any network service;
 - runtime compatibility claims of any kind.
 
 ## What success looks like

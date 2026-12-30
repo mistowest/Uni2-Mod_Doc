@@ -11,6 +11,7 @@ the format registry, the checks that keep them consistent, and the boundary with
 │   introduction/ research/ improvement-mod/ formats/ game-structure/     │
 │   extraction/ sprites/ palettes/ animation/ audio/ characters/ stages/   │
 │   reconstruction/ addon-development/ troubleshooting/ glossary/          │
+│   mcp/ skills/                                                           │
 ├──────────────────────────────────────────────────────────────────────────┤
 │ schemas/resource-formats/    machine-readable registry + metadata        │
 │   registry.json              id, confidence, tooling, spec path         │
@@ -19,10 +20,13 @@ the format registry, the checks that keep them consistent, and the boundary with
 │ src/uni2_mod_doc/            Python 3.11+ standard-library toolkit       │
 │   archive.py  pat.py         read-only parsers / validators / extractors │
 │   registry.py checks.py      registry validation, repository checks      │
+│   docs.py  mcp.py            Markdown helpers, stdio MCP server          │
 │   cli.py  issues.py errors.py                                            │
 ├──────────────────────────────────────────────────────────────────────────┤
+│ skills/  opencode.json       four Agent Skills + OpenCode registration   │
+├──────────────────────────────────────────────────────────────────────────┤
 │ tests/  examples/  .github/workflows/ci.yml                              │
-│   synthetic fixtures, CLI tests, repo checks, opt-in real-game tests    │
+│   synthetic fixtures, CLI/MCP tests, repo/skill checks, opt-in game tests│
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -41,9 +45,11 @@ the format registry, the checks that keep them consistent, and the boundary with
   and is not known for each area and point back to formats and readiness.
 - **Reconstruction** separates reading from rebuilding and provides the readiness matrix.
 - **Addon development, troubleshooting, glossary** are practical references.
+- **MCP and skills** document the local MCP server (tools, protocol, bounds, safety) and the four
+  Agent Skills under `skills/`, which are validated by `docs check` and served as MCP resources.
 
 Every page is expected to be non-empty and to link to the evidence behind it. `docs check`
-enforces presence and link validity; human review enforces evidence quality.
+enforces presence, skill structure and link validity; human review enforces evidence quality.
 
 ### 2. Resource-format registry (`schemas/resource-formats/`)
 
@@ -77,13 +83,15 @@ explicit rather than implicit.
 
 | Module | Responsibility |
 |---|---|
-| `errors.py` | Exception hierarchy: `NotAnIndexError`, `ArchiveIntegrityError`, `ArchiveExtractionError`, `PatError`, `PatExtractionError`, `RegistryError`. |
+| `errors.py` | Exception hierarchy: `NotAnIndexError`, `ArchiveIntegrityError`, `ArchiveExtractionError`, `PatError`, `PatExtractionError`, `RegistryError`, `DocsCheckError`, `DocsToolError`. |
 | `issues.py` | `Issue(severity, code, message)` with `error`/`warning` severities and stable machine-readable codes. |
-| `archive.py` | `ArchiveIndex` parser, `find`/`find_virtual`, `validate_entries`, `scan_game_dir`, `extract_entry`, `extract_virtual_path`. |
+| `archive.py` | `ArchiveIndex` parser, `find`/`find_virtual`, `validate_entries`, `inspect_index_file`, `scan_game_dir`, `extract_entry`, `extract_virtual_path`. |
 | `pat.py` | `parse_pat`/`load_pat`, pattern/sprite/part/atlas structures, `rle_decode`, DDS header checks, `extract_dds`. |
-| `registry.py` | `load_registry`, `validate_registry`, `list_formats`. |
-| `checks.py` | `check_repository`: required files/sections, links, registry, forbidden asset extensions. |
-| `cli.py` | Argument parsing and JSON/text output for `archive`, `pat`, `registry`, `docs`. |
+| `registry.py` | `load_registry`, `validate_registry`, `list_formats`, `get_format`. |
+| `checks.py` | `check_repository`: required files/sections, skills, links, registry, forbidden asset extensions. |
+| `docs.py` | Bounded, path-safe Markdown listing, search and read helpers for MCP tools and resources. |
+| `mcp.py` | Stdlib-only MCP server over stdio: JSON-RPC dispatch, 15 tools, resources, argument validation. |
+| `cli.py` | Argument parsing and JSON/text output for `archive`, `pat`, `registry`, `docs`, `mcp serve`. |
 
 Design choices:
 
@@ -112,27 +120,50 @@ Design choices:
 CLI exit codes: `0` success, `1` validation failure or failed extraction, `2` expected tool error
 (missing file, unsafe path, refused overwrite, malformed registry input).
 
+**MCP server and Skills (0.2.0).** `mcp.py` exposes the same verified functions as 15 MCP tools:
+five archive (`scan`, `index_info`, `list_folders`, `list_entries`, `extract_path`), three PAT
+(`inspect`, `validate`, `extract_dds`), three registry (`list`, `get`, `validate`) and four docs
+(`list`, `search`, `read`, `check`). Thirteen are read-only; the two extraction tools write only to
+explicit caller-provided output paths and reuse the CLI's overwrite, bounds and path protections.
+Tool arguments are validated against declared JSON schemas before dispatch (unknown keys, wrong
+types and out-of-range values produce JSON-RPC `-32602`); expected execution failures return
+`isError: true`. `resources/list` and `resources/read` expose Markdown under `docs/` and `skills/`
+as `uni2://docs/...` and `uni2://skills/...`, with path containment and a 256 KiB read cap.
+The server speaks newline-delimited JSON-RPC 2.0 over stdio and supports the classic `initialize`
+handshake for protocol revisions `2024-11-05`, `2025-03-26` and `2025-06-18`. It has no network
+listener, authentication or sandbox. `skills/<id>/SKILL.md` holds four workflow guides and
+`opencode.json` registers `./skills` for OpenCode; skills are plain instructions and add no
+capabilities. Details: [MCP server](../mcp/README.md) and [Skills](../skills/README.md).
+
 ### 4. Tests, examples and CI
 
 - `tests/fixtures.py` builds synthetic archive indexes (80- and 64-byte records) and minimal
   `PAniDataFile` blobs (direct and RLE atlases, a pattern/sprite/part) without any game data.
 - `tests/test_archive.py`, `tests/test_pat.py`, `tests/test_cli_repo.py` cover parsing, validation,
   extraction safety, CLI behaviour, registry validation and repository checks.
+- `tests/test_mcp.py` starts `mcp serve` as a subprocess and tests the stdio handshake, error
+  codes, argument validation, message-size limit, resources, path traversal rejection and every
+  tool against synthetic archive/PAT fixtures and the repository.
+- `tests/test_skills.py` verifies the four skills, `opencode.json` and skill-checker rejections.
 - `tests/test_real_game.py` is opt-in via `UNI2_GAME_DIR` (path to the game's `d/` folder) and
   skips otherwise. It scans the installation and, if present, extracts and validates
   `grpdat/System/sys_combo00.pat` into a temporary directory.
 - `examples/inspect_installation.py` demonstrates a read-only scan, extraction of a `.pat` to a
   temporary directory and PAT summary.
-- `.github/workflows/ci.yml` runs the test suite, `registry validate`, `docs check` and a CLI
-  smoke test on Python 3.11, 3.12 and 3.13.
+- `.github/workflows/ci.yml` runs the test suite, `registry validate`, `docs check`, CLI smoke
+  checks and an MCP stdio smoke test on Python 3.11, 3.12 and 3.13.
 
 ### 5. Repository checks (`checks.py`)
 
 `check_repository(root)` reports:
 
 - missing or empty required files (`README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `ROADMAP.md`,
-  `CHANGELOG.md`, `LICENSE`, `pyproject.toml`, the registry, `docs/README.md` and core docs);
+  `CHANGELOG.md`, `LICENSE`, `pyproject.toml`, `opencode.json`, the registry, `docs/README.md`,
+  `docs/mcp/README.md`, `docs/skills/README.md` and core docs);
 - missing or empty required documentation sections;
+- skill issues: missing `skills/` directory or required skill, invalid kebab-case IDs, skill
+  directories without `SKILL.md`, missing frontmatter `name`/`description`, over-long descriptions
+  or empty instruction bodies;
 - registry validation issues;
 - broken relative Markdown links (fenced code, inline code and external links are ignored);
 - committed files with game-asset or binary extensions (`.pat`, `.dds`, `.wav`, `.ogg`, `.ha6`,
@@ -164,8 +195,11 @@ To add a verified format:
 3. Implement a read-only parser/validator/extractor in `src/uni2_mod_doc/` with `Issue` codes.
 4. Add synthetic tests and, if useful, an opt-in game test.
 5. Expose a CLI subcommand only if it has a real implementation; update docs and `ROADMAP.md`.
+6. Add an MCP tool only when the underlying function, bounds, tests and docs exist; add or update a
+   skill only when its workflow is backed by verified tools/docs. Run the full suite:
+   `PYTHONPATH=src python3 -m unittest discover -s tests -t . -v`.
 
-Writers, repackers and runtime hooks are intentionally not extension points of the 0.1.x line;
+Writers, repackers and runtime hooks are intentionally not extension points of the 0.x line;
 they require a separate design that first proves round-trip compatibility.
 
 ## What this architecture prevents

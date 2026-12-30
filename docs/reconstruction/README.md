@@ -5,10 +5,10 @@ original resource. It is a separate problem from **extraction**: copying bytes o
 or decoding a payload proves nothing about whether a modified or rebuilt file will load, render or
 behave correctly.
 
-> **Current status (0.1.0): no reconstruction is implemented or claimed.** The toolkit is
-> read-only. There is no archive repacker, PAT writer, RLE encoder, DDS encoder, palette writer,
-> model converter or audio pipeline. See
-> [readiness-matrix.md](readiness-matrix.md) for the per-format breakdown.
+> **Current status (0.2.0): no reconstruction is implemented or claimed.** The toolkit, MCP
+> server and skills are read-only apart from extraction to explicit caller-chosen paths. There is
+> no archive repacker, PAT writer, RLE encoder, DDS encoder, palette writer, model converter or
+> audio pipeline. See [readiness-matrix.md](readiness-matrix.md) for the per-format breakdown.
 
 ## Why extraction is not reconstruction
 
@@ -59,7 +59,8 @@ covered by tests, before it is exposed in the CLI, registry or any Skill/MCP sur
 | **G5 — Safety and hygiene** | Writers refuse unsafe paths/overwrites by default, never modify the game in place without explicit output paths, and keep all game-derived output out of the repository. |
 
 The registry enforces two static invariants already: `reconstruction_implied` must be `false`, and
-`write`/`reconstruct` tooling flags cannot be `true` in 0.1.x.
+`write`/`reconstruct` tooling flags cannot be `true` in 0.x. The MCP server and skills expose no
+writer or reconstruction tool; adding one would have to pass the gates above first.
 
 ## Research order
 

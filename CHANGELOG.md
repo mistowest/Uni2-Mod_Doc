@@ -4,6 +4,65 @@ All notable changes to Uni2-Mod_Doc are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses semantic versioning
 while in the 0.x foundation series.
 
+## [0.2.0] — 2026-12-30
+
+Adds a local stdio MCP server and four Agent Skills on top of the 0.1.0 foundation. No new format
+knowledge, writers, pixel decoding, UNI2-IM runtime integration or game assets are added.
+
+### Added
+
+- **MCP server** (`uni2-mod-doc mcp serve [--root .]`, module `src/uni2_mod_doc/mcp.py`):
+  - Newline-delimited JSON-RPC 2.0 over stdio with the classic `initialize` handshake; supported
+    protocol revisions `2024-11-05`, `2025-03-26`, `2025-06-18` (fallback `2025-06-18`).
+  - 15 tools: `archive_scan`, `archive_index_info`, `archive_list_folders`,
+    `archive_list_entries`, `archive_extract_path`; `pat_inspect`, `pat_validate`,
+    `pat_extract_dds`; `registry_list`, `registry_get`, `registry_validate`; `docs_list`,
+    `docs_search`, `docs_read`, `docs_check`.
+  - Strict input-schema validation, bounded pagination/details/reads, path-contained
+    documentation helpers (`src/uni2_mod_doc/docs.py`), JSON-RPC error codes and `isError: true`
+    for execution failures. Read-only tools carry read-only annotations; the two extraction tools
+    write only to explicit caller paths with the existing overwrite/source protections.
+  - Read-only MCP resources under `uni2://docs/...` and `uni2://skills/...`; empty
+    `resources/templates/list`. No prompts, sampling, elicitation, subscriptions or network
+    listener.
+- **Agent Skills** under `skills/`: `uni2-archive-research`, `uni2-pat-inspection`,
+  `uni2-improvement-mod-addons`, `uni2-mod-doc-contributor`. `opencode.json` registers
+  `./skills` for OpenCode V2; skills use `SKILL.md` with `name`/`description` frontmatter and
+  reference only verified docs/tools.
+- **Documentation**: `docs/mcp/README.md` and `docs/skills/README.md`, plus MCP/skills quickstarts
+  in `README.md`, `README.pt-BR.md` and `README.es.md`; updates to architecture, research status
+  and methodology, sources, extraction, reconstruction readiness, troubleshooting, glossary and
+  evidence log (E-007).
+- **Checks and tests**: `docs check` now requires `opencode.json`, the MCP/skills docs pages and
+  the four skills, and validates skill IDs/frontmatter/descriptions/bodies. New `tests/test_mcp.py`
+  (real stdio subprocess handshake, errors, all 15 tools, resources, traversal, message-size
+  limit) and `tests/test_skills.py`; suite grows to 30 tests (28 synthetic/repository + 2 opt-in
+  real-game). CI adds CLI and MCP stdio smoke tests.
+
+### Changed
+
+- `archive info` and the MCP `archive_index_info` tool share `archive.inspect_index_file`.
+- Registry lookup adds `registry.get_format`; docs page and skill checks extend `checks.py`.
+- Version bumped to `0.2.0` in `pyproject.toml` and `uni2_mod_doc.__version__`.
+
+### Verified in this release
+
+- All 30 tests pass locally with `UNI2_GAME_DIR` set; 28 pass and 2 skip without it.
+- MCP stdio subprocess tests verify handshake, notifications, `ping`, `tools/list`,
+  `resources/list`/`read`, all 15 tools against synthetic fixtures and the repository, error
+  codes, traversal rejection and overwrite refusal.
+- `registry validate` and `docs check` pass; the shared index helper does not change real-game
+  scan counts or extraction results (E-003/E-004).
+
+### Known limitations
+
+- No writers, patchers, repackers, RLE/DDS encoders, pixel decoders, converters or runtime hooks.
+- MCP is local stdio only: no authentication, sandbox, network transport or 2026-07-28
+  `server/discover` flow; tested via subprocess protocol tests, not inside a GUI client.
+- Skills are instructions validated structurally; no model-evaluation harness and no Windows
+  runtime testing.
+- `.ha6`, `.pal` and `fbxex` remain UNKNOWN with no tooling.
+
 ## [0.1.0] — 2026-12-30
 
 First public foundation release (Phases 1–6): verified research, read-only tooling, registry,
@@ -74,3 +133,4 @@ tests, CI and documentation. No game assets are included.
 - No MCP server or Skills are published in this release.
 
 [0.1.0]: https://github.com/mistowest/Uni2-Mod_Doc/releases/tag/v0.1.0
+[0.2.0]: https://github.com/mistowest/Uni2-Mod_Doc/releases/tag/v0.2.0

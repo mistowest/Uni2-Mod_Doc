@@ -6,12 +6,12 @@ Evidence-based technical knowledge base and read-only research tooling for moddi
 
 **Languages:** English (this file) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md)
 
-> **Status: foundation release 0.1.0 (Phases 1–6).** This repository currently documents and
-> validates what has been verified directly against the installed game and UNI2-IM source, and
-> ships read-only inspection/extraction tools for the formats that were actually verified.
-> There is **no writer, patcher, repacker, model converter, animation compiler, MCP server or
-> game-asset distribution** here yet. See [ROADMAP.md](ROADMAP.md) and
-> [docs/research/research-status.md](docs/research/research-status.md).
+> **Status: release 0.2.0.** On top of the 0.1.0 foundation, this release ships a local
+> stdio **MCP server** and four **Agent Skills** that expose only the verified, read-only
+> capabilities below. The repository documents and validates what has been verified directly
+> against the installed game and UNI2-IM source. There is still **no writer, patcher, repacker,
+> model converter, animation compiler or game-asset distribution**. See [ROADMAP.md](ROADMAP.md)
+> and [docs/research/research-status.md](docs/research/research-status.md).
 
 ## What this project is
 
@@ -23,6 +23,10 @@ Evidence-based technical knowledge base and read-only research tooling for moddi
   and checks this repository's registry and documentation.
 - A **registry of resource formats** (`schemas/resource-formats/`) that separates what is
   confirmed from what is only known to exist.
+- A **local Model Context Protocol (MCP) server** (`uni2-mod-doc mcp serve`) and four
+  **Agent Skills** under `skills/` for archive research, PAT inspection, UNI2-IM add-on reference
+  and contributing to this repository. They wrap the same tested read-only operations; they do
+  not add new formats or reconstruction capabilities.
 
 ## What this project is not (yet)
 
@@ -120,9 +124,45 @@ uni2-mod-doc registry validate --root .
 uni2-mod-doc docs check --root .
 ```
 
-`docs check` verifies required files and documentation sections, internal Markdown links, the
-format registry and its per-format metadata, and rejects committed files with game-asset or
-binary extensions.
+`docs check` verifies required files and documentation sections, the four skills, internal
+Markdown links, the format registry and its per-format metadata, and rejects committed files with
+game-asset or binary extensions.
+
+### Use the MCP server and Skills
+
+The server runs over stdio (newline-delimited JSON-RPC 2.0, no network listener, standard library
+only) and exposes 15 tools: archive scan/info/list/extract, PAT inspect/validate/extract-DDS,
+registry list/get/validate and docs list/search/read/check. It also serves `uni2://docs/...` and
+`uni2://skills/...` resources.
+
+```bash
+# Run from the repository root; stdout carries only protocol messages
+PYTHONPATH=src python3 -m uni2_mod_doc mcp serve --root .
+```
+
+Example OpenCode configuration (`opencode.jsonc`) for the repository checkout:
+
+```jsonc
+{
+  "mcp": {
+    "servers": {
+      "uni2-mod-doc": {
+        "type": "local",
+        "command": ["python3", "-m", "uni2_mod_doc", "mcp", "serve", "--root", "/path/to/Uni2-Mod_Doc"],
+        "environment": { "PYTHONPATH": "/path/to/Uni2-Mod_Doc/src" },
+        "protocol": "legacy"
+      }
+    }
+  }
+}
+```
+
+The repository's [`opencode.json`](opencode.json) registers [`skills/`](skills) for OpenCode; other
+clients can point at the same `skills/<id>/SKILL.md` files. See
+[docs/mcp/README.md](docs/mcp/README.md) for tool schemas, bounds, protocol details and client
+examples, and [docs/skills/README.md](docs/skills/README.md) for the skills and authoring rules.
+Extraction tools still write only to explicit caller paths; keep extracted assets outside the
+repository.
 
 ## Repository map
 
@@ -130,18 +170,22 @@ binary extensions.
 README.md, README.pt-BR.md, README.es.md   entry points
 CONTRIBUTING.md, SECURITY.md               collaboration and vulnerability reporting
 ROADMAP.md, CHANGELOG.md, LICENSE          plan, history, MIT licence
-pyproject.toml                             package metadata (uni2-mod-doc 0.1.0)
-src/uni2_mod_doc/                          read-only toolkit (stdlib only)
+pyproject.toml                             package metadata (uni2-mod-doc 0.2.0)
+opencode.json                              registers ./skills for OpenCode
+src/uni2_mod_doc/                          read-only toolkit + MCP server (stdlib only)
   archive.py                               d/ index parser, scanner, safe extractor
   pat.py                                   PAniDataFile structural reader, RLE decoder, DDS extractor
   registry.py                              format registry loader and validator
-  checks.py                                repository documentation and hygiene checks
+  checks.py                                repository documentation, skill and hygiene checks
+  docs.py                                  path-safe Markdown list/search/read helpers
+  mcp.py                                   stdio MCP server (JSON-RPC 2.0)
   cli.py, errors.py, issues.py             command line, exceptions, Issue model
+skills/                                    four Agent Skills (SKILL.md per skill)
 schemas/resource-formats/                  registry.json + per-format metadata
 tests/                                     synthetic unit tests + opt-in game tests
 examples/                                  runnable read-only walkthrough
 docs/                                      knowledge base (start at docs/README.md)
-.github/workflows/ci.yml                   test and documentation checks
+.github/workflows/ci.yml                   tests, checks and MCP smoke test
 ```
 
 ## Documentation
@@ -171,6 +215,7 @@ Start at [docs/README.md](docs/README.md). Highlights:
   [characters](docs/characters/README.md) · [stages](docs/stages/README.md)
 - **Reconstruction:** [overview](docs/reconstruction/README.md) ·
   [readiness matrix](docs/reconstruction/readiness-matrix.md)
+- **MCP and Skills:** [MCP server](docs/mcp/README.md) · [Skills](docs/skills/README.md)
 - **Ecosystem:** [add-on development](docs/addon-development/README.md) ·
   [troubleshooting](docs/troubleshooting/README.md) · [glossary](docs/glossary/README.md)
 
@@ -193,7 +238,9 @@ See [docs/research/research-methodology.md](docs/research/research-methodology.m
 ## Safety, assets and licensing
 
 - **Read-only by default.** Tools read game files and write only to output paths you pass
-  explicitly. Game resources are never modified.
+  explicitly. Game resources are never modified. The MCP server is local stdio with no
+  authentication or sandbox; run it as you would run the CLI. Skills are instructions, not
+  permissions.
 - **No game assets in this repository.** Tests use synthetic fixtures built from the documented
   layouts. `docs check` fails if files with asset or binary extensions are committed.
 - **Licence:** [MIT](LICENSE) for this repository. UNI2-IM is GPL-3.0 and is referenced, not

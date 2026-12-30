@@ -6,12 +6,12 @@ comportamiento real de [UNI2-Improvement-Mod](https://github.com/Zanaylo/UNI2-Im
 
 **Idiomas:** [English](README.md) · [Português (Brasil)](README.pt-BR.md) · Español
 
-> **Estado: versión fundacional 0.1.0 (fases 1–6).** Este repositorio documenta y valida lo que se
-> verificó directamente contra el juego instalado y el código fuente de UNI2-IM, y ofrece
-> herramientas de solo lectura para los formatos realmente verificados. Todavía **no** hay escritor,
-> parcheador, repaquetador, conversor de modelos, compilador de animación, servidor MCP ni
-> distribución de recursos del juego. Véase [ROADMAP.md](ROADMAP.md) y
-> [docs/research/research-status.md](docs/research/research-status.md).
+> **Estado: versión 0.2.0.** Sobre la base 0.1.0, esta versión ofrece un **servidor MCP** local
+> por stdio y cuatro **Agent Skills** que exponen únicamente las capacidades verificadas de solo
+> lectura descritas abajo. El repositorio documenta y valida lo verificado directamente contra el
+> juego instalado y el código fuente de UNI2-IM. Todavía **no** hay escritor, parcheador,
+> repaquetador, conversor de modelos, compilador de animación ni distribución de recursos del
+> juego. Véase [ROADMAP.md](ROADMAP.md) y [docs/research/research-status.md](docs/research/research-status.md).
 
 ## Qué es este proyecto
 
@@ -23,6 +23,10 @@ comportamiento real de [UNI2-Improvement-Mod](https://github.com/Zanaylo/UNI2-Im
   registro de formatos y la documentación del repositorio.
 - Un **registro de formatos de recursos** (`schemas/resource-formats/`) que separa lo confirmado de
   lo que solo se sabe que existe.
+- Un **servidor MCP** (Model Context Protocol) local (`uni2-mod-doc mcp serve`) y cuatro
+  **Agent Skills** en `skills/` para investigar archivos, inspeccionar PAT, consultar add-ons de
+  UNI2-IM y contribuir a este repositorio. Envuelven las mismas operaciones de solo lectura ya
+  probadas; no añaden formatos nuevos ni capacidades de reconstrucción.
 
 ## Qué no es todavía
 
@@ -92,6 +96,46 @@ uni2-mod-doc registry validate --root .
 uni2-mod-doc docs check --root .
 ```
 
+`docs check` verifica archivos y secciones obligatorias, las cuatro skills, enlaces Markdown
+internos, el registro de formatos y sus metadatos, y rechaza archivos con extensiones de recursos
+del juego o binarios.
+
+### Usar el servidor MCP y las Skills
+
+El servidor se ejecuta por stdio (JSON-RPC 2.0 delimitado por líneas, sin escucha de red y solo
+con la biblioteca estándar) y expone 15 herramientas: archive scan/info/list/extract, PAT
+inspect/validate/extract-DDS, registry list/get/validate y docs list/search/read/check. También
+sirve recursos `uni2://docs/...` y `uni2://skills/...`.
+
+```bash
+# Ejecutar desde la raíz del repositorio; stdout solo contiene mensajes del protocolo
+PYTHONPATH=src python3 -m uni2_mod_doc mcp serve --root .
+```
+
+Ejemplo de configuración de OpenCode (`opencode.jsonc`) para el checkout del repositorio:
+
+```jsonc
+{
+  "mcp": {
+    "servers": {
+      "uni2-mod-doc": {
+        "type": "local",
+        "command": ["python3", "-m", "uni2_mod_doc", "mcp", "serve", "--root", "/ruta/Uni2-Mod_Doc"],
+        "environment": { "PYTHONPATH": "/ruta/Uni2-Mod_Doc/src" },
+        "protocol": "legacy"
+      }
+    }
+  }
+}
+```
+
+El [`opencode.json`](opencode.json) del repositorio registra [`skills/`](skills) para OpenCode;
+otros clientes pueden apuntar a los mismos archivos `skills/<id>/SKILL.md`. Véase
+[docs/mcp/README.md](docs/mcp/README.md) para esquemas de herramientas, límites, detalles del
+protocolo y ejemplos de cliente, y [docs/skills/README.md](docs/skills/README.md) para las skills y
+las reglas de autoría. Las herramientas de extracción siguen escribiendo solo en rutas explícitas
+indicadas por quien las llama; mantenga los recursos extraídos fuera del repositorio.
+
 ## Documentación
 
 Empiece en [docs/README.md](docs/README.md). Los documentos técnicos están en inglés.
@@ -120,6 +164,7 @@ Empiece en [docs/README.md](docs/README.md). Los documentos técnicos están en 
   [personajes](docs/characters/README.md) · [escenarios](docs/stages/README.md)
 - **Reconstrucción:** [visión general](docs/reconstruction/README.md) ·
   [matriz de preparación](docs/reconstruction/readiness-matrix.md)
+- **MCP y Skills:** [servidor MCP](docs/mcp/README.md) · [Skills](docs/skills/README.md)
 - **Ecosistema:** [desarrollo de add-ons](docs/addon-development/README.md) ·
   [solución de problemas](docs/troubleshooting/README.md) · [glosario](docs/glossary/README.md)
 
@@ -129,7 +174,9 @@ Etiquetas: **CONFIRMED**, **STRONGLY SUPPORTED**, **EXPERIMENTAL**, **UNKNOWN**,
 (definidas en [docs/research/research-methodology.md](docs/research/research-methodology.md)).
 Las fuentes se separan en juego, UNI2-IM, comunidad y experimentos propios.
 
-- **Solo lectura por defecto**; los recursos del juego nunca se modifican.
+- **Solo lectura por defecto**; los recursos del juego nunca se modifican. El servidor MCP es
+  local por stdio, sin autenticación ni sandbox; ejecútelo como ejecutaría la CLI. Las skills son
+  instrucciones, no permisos.
 - **Sin recursos del juego en el repositorio**; las pruebas usan fixtures sintéticos.
 - **Licencia [MIT](LICENSE)** para este repositorio. UNI2-IM es GPL-3.0 y solo se referencia.
 - **Seguridad:** [SECURITY.md](SECURITY.md) · **Contribución:** [CONTRIBUTING.md](CONTRIBUTING.md).

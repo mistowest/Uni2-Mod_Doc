@@ -90,9 +90,10 @@ Key source anchors:
 
 ## Integration boundary for this repository
 
-The 0.1.0 toolkit does **not** load, patch, hook or configure UNI2-IM. It reads game archives and
-`.pat` files only. UNI2-IM documentation here exists so that future tools and add-ons can target
-the real behaviour (virtual paths, manifests, modules, APIs) without repeating the audit.
+The 0.2.0 toolkit, MCP server and skills do **not** load, patch, hook or configure UNI2-IM. They
+read game archives, `.pat` files and this repository's documentation only. UNI2-IM documentation
+here exists so that future tools and add-ons can target the real behaviour (virtual paths,
+manifests, modules, APIs) without repeating the audit.
 
 When a future tool wants to produce a file that UNI2-IM will serve, the relevant facts are:
 

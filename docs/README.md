@@ -1,8 +1,8 @@
 # Uni2-Mod_Doc Documentation
 
 This directory is the knowledge base for UNDER NIGHT IN-BIRTH II Sys:Celes modding research.
-It accompanies the read-only `uni2-mod-doc` toolkit and the resource-format registry in
-[`schemas/resource-formats/`](../schemas/resource-formats/registry.json).
+It accompanies the read-only `uni2-mod-doc` toolkit, the local MCP server and Agent Skills, and the
+resource-format registry in [`schemas/resource-formats/`](../schemas/resource-formats/registry.json).
 
 **New here?** Read [Introduction → Project vision](introduction/project-vision.md), then
 [Research status](research/research-status.md) for what is actually known, and
@@ -70,6 +70,13 @@ rebuilt.
 | [Palette (.pal)](formats/pal.md) | UNKNOWN | Existence and related UNI2-IM features; no layout. |
 | [fbxex stage model](formats/fbxex-stage-model.md) | UNKNOWN | UNI2-IM wiki claims, our observations, what must be verified. |
 
+### MCP and Skills
+
+| Page | What it covers |
+|---|---|
+| [MCP server](mcp/README.md) | Local stdio server, protocol support, 15 tools, resources, client configuration, bounds and safety. |
+| [Skills](skills/README.md) | The four Agent Skills, discovery/installation, usage with MCP and authoring rules. |
+
 ### Game structure, extraction and domains
 
 | Page | What it covers |
@@ -91,9 +98,9 @@ rebuilt.
 ## Documentation checks
 
 `uni2-mod-doc docs check --root .` verifies that required files and sections exist and are
-non-empty, that relative Markdown links resolve, that the registry and per-format metadata are
-consistent, and that no game-asset or binary extensions are committed. It runs in CI and in the
-test suite.
+non-empty, that skills have valid IDs, frontmatter and instructions, that relative Markdown links
+resolve, that the registry and per-format metadata are consistent, and that no game-asset or binary
+extensions are committed. It runs in CI and in the test suite.
 
 ## Contributing to the docs
 

@@ -54,6 +54,19 @@ Status legend: **done** · **in progress** · **planned** · **not started / gat
 - [x] Confirm CI is green on GitHub for all supported Python versions (3.11, 3.12, 3.13).
 - [ ] Triage issues and research questions from the first public review.
 
+## Phase 7 — MCP server and Agent Skills (done in 0.2.0)
+
+- [x] Local, standard-library stdio MCP server (`uni2-mod-doc mcp serve --root .`) exposing 15 tools
+      that wrap already-implemented, tested read-only/extraction functions.
+- [x] Read-only `uni2://docs/...` and `uni2://skills/...` resources with path containment and read
+      caps; classic `initialize` handshake across protocol revisions 2024-11-05, 2025-03-26 and
+      2025-06-18.
+- [x] Four Agent Skills under `skills/` (archive research, PAT inspection, UNI2-IM add-on
+      reference, repository contributor) and `opencode.json` registration.
+- [x] Stdio subprocess protocol, argument-validation, bounds, traversal and end-to-end tests for
+      every MCP tool; skill validation in `docs check` and `tests/test_skills.py`.
+- [x] CI MCP stdio smoke test and documentation (`docs/mcp/`, `docs/skills/`, README quickstarts).
+
 ## Next: deepen verified coverage (planned)
 
 These items are ordered by how directly they unblock reconstruction work, but each requires new
@@ -91,8 +104,9 @@ evidence first.
   once the Lua/native surface is re-verified against the target release.
 - **C++ helper library** only for operations with tests and a clear licence boundary; no copied
   GPL code.
-- **MCP server and Skills** exposing only implemented, tested read-only capabilities with explicit
-  input bounds. No untested tools will be published.
+- **Additional MCP tools and skills** only when backed by newly verified, tested capabilities with
+  explicit input bounds. No untested tools will be published. (The 0.2.0 MCP server and four
+  skills are done; see Phase 7.)
 - **Examples and packaging** for verified workflows; no binary assets.
 - **Additional translations** of selected guides (pt-BR, es) kept in sync with English sources.
 

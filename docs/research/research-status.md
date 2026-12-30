@@ -1,6 +1,6 @@
 # Research status
 
-Snapshot for release 0.1.0 (2026-12-30). UNI2-IM facts are pinned to commit
+Snapshot for release 0.2.0 (2026-12-30). UNI2-IM facts are pinned to commit
 `0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b` (v1.1.4); game facts to Steam build `26038165`
 (`uni2.exe` SHA-256 `0c3e8642…ce4d2ba`). Full experiments are in
 [evidence-log.md](evidence-log.md).
@@ -26,6 +26,7 @@ Snapshot for release 0.1.0 (2026-12-30). UNI2-IM facts are pinned to commit
 | UNI2-IM asset packs | **CONFIRMED** (source) | Directory conventions and lookup order for `BasePals`, `Patches`, `StageIcons`; `Shaders` seeding/runtime scan. | Actual rendered results; binary formats of `.pack` files. |
 | UNI2-IM distribution/updates | **CONFIRMED** (source) | Manifest formats, catalog flow, trusted-host and checksum rules, updater allowlist/rollback, packaging scripts. | Network behaviour (WinINet redirects/TLS), GitHub API limits, Windows file locking, release attestation reality. |
 | Community claims | **UNSUPPORTED / UNKNOWN** | Leads identified: Hantei-kun (`.pal`), inbirth.wiki.gg (portrait gallery), UNI2-IM wiki format notes. | Not independently verified; no code or assets used. |
+| MCP server and Skills (this project) | **CONFIRMED** (this project) | Local stdio MCP server exposing 15 tools and read-only `docs/`/`skills/` resources; four `SKILL.md` skills validated by `docs check`; protocol, bounds and traversal tests run over a real subprocess. | No new format knowledge, no writers, no pixels or runtime behaviour; not tested in a GUI MCP/OpenCode session, and no Windows runtime test. |
 
 ## Toolkit coverage (verified by tests and real files)
 
@@ -38,12 +39,18 @@ Snapshot for release 0.1.0 (2026-12-30). UNI2-IM facts are pinned to commit
 | Extract PAT atlas DDS | `pat extract-dds` | Implemented; verified on 3 real files (7 DDS payloads, 4 from RLE). |
 | Decode RLE | `pat.rle_decode` | Implemented; tested with synthetic and real streams. |
 | Registry validation | `registry list`, `registry validate` | Implemented; tested. |
-| Repository docs/hygiene check | `docs check` | Implemented; tested. |
+| Repository docs/hygiene check | `docs check` | Implemented; tested; now also validates skills and `opencode.json` presence. |
+| MCP server over stdio | `mcp serve --root .` | Implemented (0.2.0); 15 tools + `uni2://docs/` and `uni2://skills/` resources; subprocess protocol tests; 13 read-only, 2 explicit-output extractors. |
+| Agent Skills | `skills/<id>/SKILL.md` | Four skills implemented (0.2.0); frontmatter/body validated by `docs check` and `tests/test_skills.py`; registered via `opencode.json`. |
 | Write / repack / encode / convert | — | Not implemented; gated (see [ROADMAP.md](../../ROADMAP.md)). |
 
 ## Recent changes in status
 
-- **2026-12-30:** Foundation established. Archive and PAT readers verified against the installed
+- **2026-12-30 (0.2.0):** Local stdio MCP server and four Agent Skills added on top of the
+  verified read-only functions; no new format claims. Tool list, resources, protocol handshake,
+  bounds/path protections and all 15 tools are exercised by `tests/test_mcp.py`; skill structure is
+  checked by `docs check` and `tests/test_skills.py`.
+- **2026-12-30 (0.1.0):** Foundation established. Archive and PAT readers verified against the installed
   game; UNI2-IM source audit completed for API v7, modules, manifests, Lua bindings, asset packs
   and distribution; guide/source discrepancies documented.
 - Earlier working assumptions that turned out wrong (now corrected in docs):
@@ -53,10 +60,13 @@ Snapshot for release 0.1.0 (2026-12-30). UNI2-IM facts are pinned to commit
 
 ## Confidence in the foundation itself
 
-The toolkit's behaviour on the verified subset is covered by 21 synthetic/repository tests plus
-2 opt-in real-game tests (skipped when `UNI2_GAME_DIR` is unset) and recorded real-file runs. The main residual risk is **coverage**: only 3 of 591 `.pat` entries and none of the
-unverified formats were examined in depth. The next research step is a read-only PAT tag census
-across all `.pat` entries to find tags and edge cases outside the `PatReader` subset.
+The toolkit's behaviour on the verified subset is covered by 28 synthetic/repository tests plus
+2 opt-in real-game tests (skipped when `UNI2_GAME_DIR` is unset) and recorded real-file runs. The
+MCP server reuses the same tested functions and adds protocol/traversal/bounds tests; the skills
+are instructions validated structurally, not independently executed by a model in CI. The main
+residual risk is **coverage**: only 3 of 591 `.pat` entries and none of the unverified formats
+were examined in depth. The next research step is a read-only PAT tag census across all `.pat`
+entries to find tags and edge cases outside the `PatReader` subset.
 
 See [open-questions.md](open-questions.md) for the backlog and
 [reconstruction/readiness-matrix.md](../reconstruction/readiness-matrix.md) for what each gap

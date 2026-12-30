@@ -513,6 +513,40 @@ def scan_game_dir(d_dir: str | os.PathLike[str]) -> ScanResult:
     )
 
 
+def inspect_index_file(
+    index_file: str | os.PathLike[str], *, include_entries: bool = False
+) -> dict[str, Any]:
+    """Load one index file, validate its archive and entries, return metadata.
+
+    Shared by the CLI ``archive info`` command and the MCP server so both
+    surfaces report identical validation results.
+    """
+
+    index = ArchiveIndex.from_file(index_file)
+    assert index.path is not None
+    archive_path = index.path.parent / index.archive_name
+    issues: list[Issue] = []
+    if not archive_path.is_file():
+        issues.append(
+            Issue(
+                "error",
+                "archive_missing",
+                f"referenced archive is missing: {archive_path}",
+            )
+        )
+        archive_size: int | None = None
+    else:
+        archive_size = archive_path.stat().st_size
+        issues.extend(index.validate_entries(archive_size))
+    return {
+        **index.summary_dict(include_entries=include_entries),
+        "archive_path": str(archive_path),
+        "archive_size": archive_size,
+        "valid": not any(issue.is_error for issue in issues),
+        "issues": [issue.to_dict() for issue in issues],
+    }
+
+
 # ------------------------------------------------------------------ extraction
 @dataclass(frozen=True)
 class ExtractionResult:

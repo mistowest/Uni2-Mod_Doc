@@ -4,8 +4,9 @@ Dated record of the experiments behind the CONFIRMED and STRONGLY SUPPORTED clai
 repository. Inputs are hashed; extracted outputs are never committed. Paths such as
 `/tmp/opencode/verify` are temporary working directories on the research machine.
 
-Environment: Linux host, Python 3.13.5, `uni2-mod-doc` 0.1.0, UNI2-IM source at commit
-`0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b` (v1.1.4), Steam installation of app `2076010`.
+Environment: Linux host, Python 3.13.5, `uni2-mod-doc` 0.1.0 (E-001–E-006) / 0.2.0 (E-007),
+UNI2-IM source at commit `0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b` (v1.1.4), Steam installation
+of app `2076010`.
 
 ---
 
@@ -236,7 +237,7 @@ Source reading of `src/Screens/PatReader.cpp` at the pinned commit, compared wit
 
 ---
 
-## E-006 — Toolkit test suite (2026-12-30)
+## E-006 — Toolkit test suite at 0.1.0 (2026-12-30)
 
 - `PYTHONPATH=src python3 -m unittest discover -s tests -t . -v` runs 23 tests: 21 synthetic
   archive/PAT/RLE/CLI/registry/docs tests pass and 2 opt-in real-game tests skip when
@@ -259,6 +260,73 @@ Source reading of `src/Screens/PatReader.cpp` at the pinned commit, compared wit
   set; it was run successfully on the research installation as noted above.
 
 **Confidence:** CONFIRMED (this project).
+
+---
+
+## E-007 — MCP server and Agent Skills at 0.2.0 (2026-12-30)
+
+Scope: new agent integration surfaces only. No new game format, UNI2-IM behaviour or runtime
+compatibility claims were added.
+
+Commands and results on the research tree:
+
+- `PYTHONPATH=src python3 -m unittest discover -s tests -t . -v` → **30 tests**: 28 synthetic and
+  repository tests pass; 2 opt-in real-game tests skip when `UNI2_GAME_DIR` is unset.
+- `UNI2_GAME_DIR="<game>/d" PYTHONPATH=src python3 -m unittest discover -s tests -t . -v` → all
+  **30 tests pass**, confirming the shared `inspect_index_file` refactor did not change
+  `archive info` or the real-game scan/extraction results from E-003/E-004.
+- `PYTHONPATH=src python3 -m uni2_mod_doc docs check --root .` → `docs check OK` (now also validates
+  `opencode.json` presence and the four skills).
+- `PYTHONPATH=src python3 -m uni2_mod_doc registry validate --root .` → `registry OK`.
+- `PYTHONPATH=src python3 -m uni2_mod_doc --version` → `uni2-mod-doc 0.2.0`.
+
+MCP stdio smoke (piped newline-delimited JSON-RPC, `mcp serve --root .`):
+
+- `initialize` with protocol `2025-06-18` returned `serverInfo` `{"name":"uni2-mod-doc",
+  "version":"0.2.0"}`, `capabilities.tools.listChanged=false`,
+  `capabilities.resources.subscribe=false`, and read-only/asset-handling instructions.
+- `ping` returned `{}`; `tools/call` for `docs_search` returned `isError: false` with JSON text
+  content; stdout contained only protocol lines and no diagnostics.
+- `tools/list` returns 15 tools: `archive_scan`, `archive_index_info`, `archive_list_folders`,
+  `archive_list_entries`, `archive_extract_path`, `pat_inspect`, `pat_validate`,
+  `pat_extract_dds`, `registry_list`, `registry_get`, `registry_validate`, `docs_list`,
+  `docs_search`, `docs_read`, `docs_check`.
+
+Automated coverage added (`tests/test_mcp.py`, `tests/test_skills.py`):
+
+- Real subprocess `mcp serve` handshake, notifications (no response), `ping`, protocol fallback to
+  `2025-06-18` for an unsupported requested revision, `tools/list` schemas/annotations,
+  `resources/list` and `resources/read`, empty `resources/templates/list`.
+- Protocol errors: unknown method `-32601`, malformed JSON `-32700`, unknown tool/argument/type/
+  out-of-range/missing argument `-32602`, unknown/excluded resource `-32002`.
+- All 15 tools executed end-to-end: synthetic archive fixture (1 index, 2 folders, 2 entries) for
+  scan/index_info/paginated folder+entry listing/extract_path; extracted synthetic PAT for
+  validate/inspect details bounds/extract_dds; repository registry and docs tools; `docs_check`
+  returns `ok: true`.
+- Safety: existing output refused unless `force: true`; invalid PAT refused for DDS extraction;
+  docs/resource traversal, non-Markdown and hidden/excluded paths rejected; oversized stdio
+  message rejected with `-32600` and the next message still handled; stderr empty in subprocess
+  tests.
+- Skills: four directories under `skills/` with `SKILL.md`, path-derived kebab-case IDs,
+  frontmatter `name`/`description`, non-empty bodies, relative links checked; `opencode.json`
+  declares `"skills": ["./skills"]`; malformed synthetic skills produce the expected error codes.
+
+Protocol/agent conventions checked against `https://opencode.ai/docs/skills` (fetched
+2026-12-30): skill IDs are derived from the path and recommended as lowercase kebab-case; the
+frontmatter `description` is what makes a skill discoverable; directory-form skills use
+`<source>/<id>/SKILL.md`; extra sources are added through the `skills` array in `opencode.json`.
+OpenCode's MCP configuration (`mcp.servers`, `type: "local"`, command array, optional `cwd`,
+`environment`, `protocol: "legacy"`) was used for the documented examples; `protocol: "legacy"`
+selects the classic handshake implemented here.
+
+Limits: no GUI MCP client or OpenCode session was run; skill text was not evaluated against a
+model in CI; Windows-specific paths and runtime behaviour remain untested; the server adds no
+format knowledge, writers or pixel decoding.
+
+CI: pending push of the 0.2.0 commit; the result is recorded in the follow-up commit.
+
+**Confidence:** CONFIRMED (this project) for local runs; agent-client GUI interoperability is
+**EXPERIMENTAL/UNKNOWN** beyond the protocol tests above.
 
 ---
 

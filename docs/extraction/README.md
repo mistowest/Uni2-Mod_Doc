@@ -5,8 +5,9 @@ payloads from `.pat` files. Extraction is **read-only with respect to the game**
 writes to a path you choose.
 
 **Confidence:** CONFIRMED (this project) — the behaviours below are implemented in
-`src/uni2_mod_doc/archive.py`, `src/uni2_mod_doc/pat.py` and `src/uni2_mod_doc/cli.py`, and
-covered by synthetic tests plus real-file runs (evidence-log E-004, E-006).
+`src/uni2_mod_doc/archive.py`, `src/uni2_mod_doc/pat.py`, `src/uni2_mod_doc/cli.py` and the MCP
+tools in `src/uni2_mod_doc/mcp.py`, and covered by synthetic tests plus real-file runs (evidence-log
+E-004, E-006, E-007).
 
 > **Extraction is not reconstruction.** Getting a file or texture out of the game says nothing
 > about whether the game will accept a modified or rebuilt version. See
@@ -76,6 +77,24 @@ uni2-mod-doc archive extract "$GAME_D/<index-file>" 'grpdat\System' sys_combo00.
 
 `--json` output is stable machine-readable data intended for scripts and evidence logs.
 
+### MCP equivalents
+
+The local MCP server exposes the same extraction operations with the same safety checks:
+
+| MCP tool | CLI equivalent | Notes |
+|---|---|---|
+| `archive_scan` | `archive scan --json` | Optional `include_indexes: true` adds per-index summaries. |
+| `archive_index_info` | `archive info --json` | Summary only; no entry list. |
+| `archive_list_folders` | `archive list --json` | Paginated (`limit` 1–1000, default 200). |
+| `archive_list_entries` | `archive list --folder F --json` | Paginated; optional exact folder filter. |
+| `archive_extract_path` | `archive extract-path ... --json` | Writes only to explicit `output`; `force` off by default. |
+| `pat_inspect` | `pat inspect --json` | Bounded details via `include_details` and `max_items` (1–500). |
+| `pat_validate` | `pat validate --json` | Returns issues in payload; does not fail the protocol call. |
+| `pat_extract_dds` | `pat extract-dds ... --json` | Writes only to explicit `output_dir`; `force` off by default. |
+
+See [docs/mcp/README.md](../mcp/README.md) for client configuration, schemas and error handling.
+The MCP server is local stdio with no authentication or sandbox; the rules above still apply.
+
 ## Safety properties implemented
 
 Archive extraction (`src/uni2_mod_doc/archive.py`):
@@ -124,6 +143,6 @@ binary extensions (`.pat`, `.dds`, `.wav`, `.ha6`, `.pal`, `.fbx`, `.png`, `.d`,
 
 ## Sources
 
-- `src/uni2_mod_doc/archive.py`, `pat.py`, `cli.py`
-- `docs/research/evidence-log.md` E-003, E-004, E-006
+- `src/uni2_mod_doc/archive.py`, `pat.py`, `cli.py`, `mcp.py`
+- `docs/research/evidence-log.md` E-003, E-004, E-006, E-007
 - [CONTRIBUTING.md](../../CONTRIBUTING.md), [SECURITY.md](../../SECURITY.md)

@@ -47,3 +47,14 @@ jobs:
           python -m uni2_mod_doc registry list --root .
           python -m uni2_mod_doc archive scan --help > /dev/null
           python -m uni2_mod_doc pat --help > /dev/null
+          python -m uni2_mod_doc mcp serve --help > /dev/null
+
+      - name: MCP stdio smoke test
+        env:
+          PYTHONPATH: src
+        run: |
+          printf '%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
+            | python -m uni2_mod_doc mcp serve --root . \
+            | python -c "import json, sys; r = [json.loads(line) for line in sys.stdin if line.strip()]; assert r[0]['result']['serverInfo']['name'] == 'uni2-mod-doc'; assert len(r[1]['result']['tools']) == 15; print('MCP stdio smoke OK')"

@@ -331,6 +331,30 @@ def validate_registry(root: str | Path) -> list[Issue]:
     return issues
 
 
+def get_format(root: str | Path, format_id: str) -> dict[str, Any]:
+    """Return one registry entry and its full metadata document."""
+
+    root_path = Path(root)
+    registry = load_registry(root_path)
+    schema_dir = registry_path(root_path).parent
+    for entry in registry.get("formats", []):
+        if not isinstance(entry, dict) or entry.get("id") != format_id:
+            continue
+        metadata_rel = entry.get("metadata", "")
+        metadata_path = _resolve_inside(schema_dir, metadata_rel)
+        if metadata_path is None or not metadata_path.is_file():
+            raise RegistryError(
+                f"missing metadata for format {format_id!r}: {metadata_rel!r}"
+            )
+        return {
+            "root": str(root_path),
+            "entry": entry,
+            "metadata_file": metadata_rel,
+            "metadata": _load_json(metadata_path),
+        }
+    raise RegistryError(f"unknown format id: {format_id!r}")
+
+
 def list_formats(root: str | Path) -> list[dict[str, Any]]:
     """Return registry entries enriched with metadata tooling flags."""
 

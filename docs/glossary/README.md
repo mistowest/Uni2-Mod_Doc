@@ -17,6 +17,12 @@ labels follow [research-methodology.md](../research/research-methodology.md).
 | **Q-XX** | An open research question in [open-questions.md](../research/open-questions.md). |
 | **Extraction** | Copying bytes out of an archive or decoding a payload into a file. Says nothing about whether the game accepts a rebuilt version. |
 | **Reconstruction** | Producing a file the game accepts in place of an original resource. Gated; see [readiness-matrix.md](../reconstruction/readiness-matrix.md). |
+| **MCP** | Model Context Protocol; here a local stdio JSON-RPC 2.0 server (`uni2-mod-doc mcp serve`) exposing the verified toolkit functions as tools and read-only resources. See [docs/mcp/README.md](../mcp/README.md). |
+| **MCP tool** | One of 15 callable operations (`archive_*`, `pat_*`, `registry_*`, `docs_*`). Thirteen are read-only; `archive_extract_path` and `pat_extract_dds` write only to explicit output paths. |
+| **MCP resource** | A read-only Markdown document addressed by URI: `uni2://docs/<path>` or `uni2://skills/<path>`. |
+| **Stdio JSON-RPC** | Newline-delimited JSON-RPC 2.0 messages over stdin/stdout; stdout carries protocol data only and diagnostics go to stderr. |
+| **Agent Skill** | A directory `skills/<id>/SKILL.md` with frontmatter `name`/`description` and workflow instructions loaded on demand by an agent. Instructions, not permissions or executable code. See [docs/skills/README.md](../skills/README.md). |
+| **`opencode.json`** | Repository OpenCode configuration; its `skills` array registers `./skills` for skill discovery. |
 
 ## Game resources and formats
 
