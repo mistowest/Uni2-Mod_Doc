@@ -56,6 +56,17 @@ REQUIRED_SKILLS = (
     "uni2-improvement-mod-addons",
     "uni2-mod-doc-contributor",
 )
+TRANSLATION_LOCALES = (
+    ("pt-BR", "Brazilian Portuguese", ".pt-BR.md"),
+    ("es", "Spanish", ".es.md"),
+)
+REQUIRED_ROOT_DOCUMENTS = (
+    "README.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "ROADMAP.md",
+    "CHANGELOG.md",
+)
 SKILL_ID_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 MAX_SKILL_DESCRIPTION = 1024
 
@@ -85,6 +96,10 @@ FORBIDDEN_EXTENSIONS = {
 _FENCE_RE = re.compile(r"```.*?```", re.DOTALL)
 _INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
 _LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
+
+
+def _relative_posix(path: Path, root: Path) -> str:
+    return path.relative_to(root).as_posix()
 
 
 def _strip_code(text: str) -> str:
@@ -123,7 +138,7 @@ def check_links(root: Path) -> list[Issue]:
             text = md_file.read_text(encoding="utf-8")
         except OSError as exc:
             issues.append(
-                Issue("error", "markdown_unreadable", f"{md_file.relative_to(root)}: {exc}")
+                Issue("error", "markdown_unreadable", f"{_relative_posix(md_file, root)}: {exc}")
             )
             continue
         for target in _iter_links(text):
@@ -144,7 +159,7 @@ def check_links(root: Path) -> list[Issue]:
                     Issue(
                         "error",
                         "broken_link",
-                        f"{md_file.relative_to(root)} links to missing path {target!r}",
+                        f"{_relative_posix(md_file, root)} links to missing path {target!r}",
                     )
                 )
     return issues
@@ -205,7 +220,7 @@ def check_skills(root: Path) -> list[Issue]:
                 Issue(
                     "error",
                     "missing_skill_manifest",
-                    f"skill directory has no SKILL.md: {directory.relative_to(root)}",
+                    f"skill directory has no SKILL.md: {_relative_posix(directory, root)}",
                 )
             )
 
@@ -213,7 +228,7 @@ def check_skills(root: Path) -> list[Issue]:
     if not manifests:
         issues.append(Issue("error", "no_skills", "skills/ contains no */SKILL.md files"))
     for manifest in manifests:
-        relative = manifest.relative_to(root)
+        relative = _relative_posix(manifest, root)
         skill_id = manifest.parent.name
         if len(skill_id) > 64 or not SKILL_ID_RE.match(skill_id):
             issues.append(
@@ -266,6 +281,138 @@ def check_skills(root: Path) -> list[Issue]:
             issues.append(
                 Issue("error", "skill_body_empty", f"{relative} has no instructions after frontmatter")
             )
+        for _locale, label, suffix in TRANSLATION_LOCALES:
+            translated = manifest.with_name("SKILL" + suffix)
+            translated_relative = _relative_posix(translated, root)
+            if not translated.is_file():
+                issues.append(
+                    Issue(
+                        "error",
+                        "missing_skill_translation",
+                        f"{relative} is missing {label} reference copy {translated_relative}",
+                    )
+                )
+                continue
+            try:
+                translated_text = translated.read_text(encoding="utf-8")
+            except OSError as exc:
+                issues.append(
+                    Issue(
+                        "error",
+                        "skill_translation_unreadable",
+                        f"{translated_relative}: {exc}",
+                    )
+                )
+                continue
+            if not translated_text.strip():
+                issues.append(
+                    Issue(
+                        "error",
+                        "empty_skill_translation",
+                        f"{translated_relative} is empty",
+                    )
+                )
+            elif _translation_text(translated_text) == _translation_text(text):
+                issues.append(
+                    Issue(
+                        "error",
+                        "untranslated_skill_translation",
+                        f"{translated_relative} is identical to {relative}",
+                    )
+                )
+    return issues
+
+
+def _translation_text(text: str) -> str:
+    return text.replace("\r\n", "\n").replace("\r", "\n").strip()
+
+
+def _check_translation_file(
+    source: Path,
+    translated: Path,
+    label: str,
+    root: Path,
+    issues: list[Issue],
+) -> None:
+    relative = _relative_posix(translated, root)
+    if not translated.is_file():
+        issues.append(
+            Issue(
+                "error",
+                "missing_translation",
+                f"missing {label} translation {relative} for {_relative_posix(source, root)}",
+            )
+        )
+        return
+    try:
+        translated_text = translated.read_text(encoding="utf-8")
+    except OSError as exc:
+        issues.append(
+            Issue("error", "translation_unreadable", f"{relative}: {exc}")
+        )
+        return
+    if not translated_text.strip():
+        issues.append(
+            Issue("error", "empty_translation", f"{relative} is empty")
+        )
+        return
+    if source.is_file():
+        try:
+            source_text = source.read_text(encoding="utf-8")
+        except OSError:
+            return
+        if _translation_text(source_text) == _translation_text(translated_text):
+            issues.append(
+                Issue(
+                    "error",
+                    "untranslated_translation",
+                    f"{relative} is identical to {_relative_posix(source, root)}",
+                )
+            )
+
+
+def check_translations(root: Path) -> list[Issue]:
+    """Check localized root documents and complete docs/pt-BR and docs/es mirrors."""
+
+    issues: list[Issue] = []
+    for document in REQUIRED_ROOT_DOCUMENTS:
+        source = root / document
+        stem = Path(document).stem
+        for _locale, label, suffix in TRANSLATION_LOCALES:
+            localized_name = stem + suffix
+            _check_translation_file(
+                source, root / localized_name, label, root, issues
+            )
+
+    docs_root = root / "docs"
+    locale_parts = {locale for locale, _label, _suffix in TRANSLATION_LOCALES}
+    if docs_root.is_dir():
+        english_pages = sorted(
+            path
+            for path in docs_root.rglob("*.md")
+            if path.relative_to(docs_root).parts[0] not in locale_parts
+        )
+        for page in english_pages:
+            relative = page.relative_to(docs_root)
+            for locale, label, _suffix in TRANSLATION_LOCALES:
+                translated = docs_root / locale / relative
+                _check_translation_file(page, translated, label, root, issues)
+        for locale, label, _suffix in TRANSLATION_LOCALES:
+            locale_root = docs_root / locale
+            if not locale_root.is_dir():
+                continue
+            for translated in sorted(locale_root.rglob("*.md")):
+                relative = translated.relative_to(locale_root)
+                source = docs_root / relative
+                if not source.is_file():
+                    issues.append(
+                        Issue(
+                            "error",
+                            "orphan_translation",
+                            f"{_relative_posix(translated, root)} has no {label} source page "
+                            f"{_relative_posix(source, root)}",
+                        )
+                    )
     return issues
 
 
@@ -282,7 +429,7 @@ def check_forbidden_assets(root: Path) -> list[Issue]:
                 Issue(
                     "error",
                     "forbidden_asset_extension",
-                    f"{path.relative_to(root)} has a game-asset or binary extension "
+                    f"{_relative_posix(path, root)} has a game-asset or binary extension "
                     f"({path.suffix}); do not commit game resources",
                 )
             )
@@ -314,6 +461,7 @@ def check_repository(root: str | Path) -> list[Issue]:
 
     issues.extend(validate_registry(root_path))
     issues.extend(check_skills(root_path))
+    issues.extend(check_translations(root_path))
     issues.extend(check_links(root_path))
     issues.extend(check_forbidden_assets(root_path))
     return issues

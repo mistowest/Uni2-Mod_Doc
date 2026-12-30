@@ -4,82 +4,119 @@ Base de conocimiento técnico basada en evidencia y herramientas de investigaci�
 para el modding de **UNDER NIGHT IN-BIRTH II Sys:Celes** (UNI2), construida a partir del
 comportamiento real de [UNI2-Improvement-Mod](https://github.com/Zanaylo/UNI2-Improvement-Mod) (UNI2-IM).
 
-**Idiomas:** [English](README.md) · [Português (Brasil)](README.pt-BR.md) · Español
+**Idiomas:** [English](README.md) · [Português (Brasil)](README.pt-BR.md) · Español (este archivo) ·
+**Documentación completa:** [Português (Brasil)](docs/pt-BR/README.md) · [Español](docs/es/README.md)
 
-> **Estado: versión 0.2.0.** Sobre la base 0.1.0, esta versión ofrece un **servidor MCP** local
-> por stdio y cuatro **Agent Skills** que exponen únicamente las capacidades verificadas de solo
-> lectura descritas abajo. El repositorio documenta y valida lo verificado directamente contra el
-> juego instalado y el código fuente de UNI2-IM. Todavía **no** hay escritor, parcheador,
-> repaquetador, conversor de modelos, compilador de animación ni distribución de recursos del
-> juego. Véase [ROADMAP.md](ROADMAP.md) y [docs/research/research-status.md](docs/research/research-status.md).
+> **Estado: versión 0.3.0.** La documentación completa ya está disponible en inglés, portugués de
+> Brasil y español, incluidas las páginas técnicas, los documentos de política y las traducciones de
+> referencia de las skills. La versión 0.2.0 incluyó un **servidor MCP** local por stdio y cuatro
+> **Agent Skills** que exponen únicamente las capacidades verificadas de solo lectura descritas abajo;
+> la versión 0.3.0 también registra la verificación del kit y de las pruebas de juego real en Python
+> 3.13.5 de Windows vía Wine 10 (E-008). Todavía **no** hay escritor, parcheador, repaquetador,
+> conversor de modelos, compilador de animación ni distribución de recursos del juego. Véase
+> [ROADMAP.es.md](ROADMAP.es.md) y [docs/es/research/research-status.md](docs/es/research/research-status.md).
 
 ## Qué es este proyecto
 
 - Una **base de documentación primero**, donde cada afirmación técnica lleva una etiqueta de
   confianza explícita y una fuente rastreable (ruta y línea del código, o experimento registrado).
-- Un **kit de Python de solo lectura** (`uni2-mod-doc`, solo biblioteca estándar) que valida los
-  índices de `d/`, lista y extrae entradas individuales, inspecciona estructuralmente archivos
-  `PAniDataFile` (`.pat`), decodifica sus flujos RLE de atlas, extrae los DDS y comprueba el
-  registro de formatos y la documentación del repositorio.
+- Un **kit de Python de solo lectura** (`uni2-mod-doc`, solo biblioteca estándar) que valida índices
+  de archivo de `d/`, lista y extrae entradas individuales, inspecciona estructuralmente archivos
+  `PAniDataFile` (`.pat`), decodifica sus flujos RLE de atlas, extrae payloads DDS de atlas y
+  comprueba el registro y la documentación de este repositorio.
 - Un **registro de formatos de recursos** (`schemas/resource-formats/`) que separa lo confirmado de
   lo que solo se sabe que existe.
-- Un **servidor MCP** (Model Context Protocol) local (`uni2-mod-doc mcp serve`) y cuatro
+- Un **servidor MCP (Model Context Protocol) local** (`uni2-mod-doc mcp serve`) y cuatro
   **Agent Skills** en `skills/` para investigar archivos, inspeccionar PAT, consultar add-ons de
   UNI2-IM y contribuir a este repositorio. Envuelven las mismas operaciones de solo lectura ya
   probadas; no añaden formatos nuevos ni capacidades de reconstrucción.
+- **Traducciones completas de la documentación:** cada página de `docs/` tiene un espejo en portugués
+  de Brasil en [`docs/pt-BR/`](docs/pt-BR/README.md) y en español en [`docs/es/`](docs/es/README.md);
+  `CONTRIBUTING`, `SECURITY`, `ROADMAP`, `CHANGELOG` y los textos de referencia de las skills también
+  están traducidos.
 
 ## Qué no es todavía
 
 - **No** es un mod loader ni sustituye a UNI2-IM. UNI2-IM es el objetivo de integración en runtime y
   tiene licencia GPL-3.0; este repositorio es un proyecto MIT independiente sin código de UNI2-IM.
 - **No** afirma que extraer implique reconstruir. Extraer un DDS de un `.pat` o un archivo de un
-  índice de `d/` no dice nada sobre si el juego aceptará una versión modificada en runtime.
-- **No** distribuye recursos del juego, contenido extraído, texturas, audio ni modelos convertidos.
-  Toda salida de verificación queda fuera del control de versiones.
+  archivo de `d/` no dice nada sobre si el juego aceptará una versión modificada o reconstruida en
+  runtime.
+- **No** distribuye recursos del juego, contenido descifrado, texturas extraídas, audio ni modelos
+  convertidos. Toda salida de verificación queda fuera del control de versiones.
 - **No** documenta formatos no verificados. `.ha6`, `.pal` y el contenedor de modelos de escenario
-  `fbxex` figuran como `unknown`; véase [docs/formats/README.md](docs/formats/README.md).
+  `fbxex` figuran como `unknown`; véase [docs/es/formats/README.md](docs/es/formats/README.md).
 
 ## Verificado en resumen
 
+Todo lo de esta tabla está respaldado por evidencia registrada en
+[docs/es/research/evidence-log.md](docs/es/research/evidence-log.md) o por el código fuente de UNI2-IM
+en el commit `0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b` (UNI2-IM versión 1.1.4).
+
 | Área | Hallazgo | Confianza |
 |---|---|---|
-| Índices de `d/` | Cabecera de 64 bytes + carpetas de 128 + entradas de 80 o 64 bytes; ecuación exacta de tamaño; juego instalado: 27 índices, 1126 carpetas, 20188 entradas, todas de 80 bytes | CONFIRMED |
-| `PAniDataFile` (`.pat`) | Contenedor de etiquetas con patrones `P_ST`/`PANA`, partes `PPST` y atlas `PGST`/`PGT2`; lectura estructural equivalente a `PatReader.cpp` | CONFIRMED (subconjunto estructural) |
-| RLE de atlas | Byte distinto de cero = literal; `0x00 valor cuenta` = repetición; cuatro atlas RLE reales se decodificaron al tamaño declarado exacto | CONFIRMED |
-| Carga DDS de atlas | Cabecera `DDS ` de 128 bytes + superficie; se observaron ARGB (formato 21) y DXT5 | CONFIRMED |
-| API nativa de add-ons | `UNI2_ADDON_API_VERSION 7u`, exports `UNI2_AddonInit` / `UNI2_AddonShutdown`; `MODDING_GUIDE.md` aún dice v2 | CONFIRMED (fuente) |
-| Módulos de UNI2-IM | 14 entradas en `FeatureCatalog.cpp` | CONFIRMED (fuente) |
-| API Lua de UNI2-IM | Tabla global `uni2` con funciones raíz y subtablas; `MODDING_GUIDE.md` omite o describe mal algunas | CONFIRMED (fuente) |
-| Manifiestos | Claves y reglas de `addon.ini` (`[Addon]`) y `mod.ini` (`[mod]`) | CONFIRMED (fuente) |
-| `.ha6`, `.pal`, `fbxex` | Existen en el juego; su estructura interna no está verificada aquí | UNKNOWN |
+| Índices de archivo de `d/` | Cabecera de 64 bytes + carpetas de 128 bytes + entradas de 80 o 64 bytes; ecuación exacta de tamaño; juego instalado: 27 índices, 1.126 carpetas, 20.188 entradas, todos los registros de 80 bytes | CONFIRMED |
+| `PAniDataFile` (`.pat`) | Contenedor basado en etiquetas con patrones `P_ST`/`PANA`, partes `PPST` y atlas `PGST`/`PGT2`; analizado estructuralmente como hace `PatReader.cpp` de UNI2-IM | CONFIRMED (subconjunto estructural) |
+| RLE de atlas PAT | Byte distinto de cero = literal; `0x00 value count` = repetición; cuatro atlas RLE reales se decodificaron al tamaño declarado exacto | CONFIRMED |
+| Payloads DDS de atlas | Cabecera `DDS ` de 128 bytes + superficie; ARGB (formato 21) y DXT5 observados; campos de cabecera iguales a las dimensiones del atlas | CONFIRMED |
+| API nativa de add-ons de UNI2-IM | `UNI2_ADDON_API_VERSION 7u`, exports `UNI2_AddonInit` / `UNI2_AddonShutdown`; `MODDING_GUIDE.md` aún dice v2 | CONFIRMED (fuente) |
+| Módulos de funciones de UNI2-IM | 14 entradas en `FeatureCatalog.cpp` | CONFIRMED (fuente) |
+| API Lua de UNI2-IM | Tabla global `uni2` con funciones raíz y subtablas; `MODDING_GUIDE.md` omite o describe mal algunas entradas | CONFIRMED (fuente) |
+| Manifiestos de UNI2-IM | Claves y reglas de validación de `addon.ini` (`[Addon]`) y `mod.ini` (`[mod]`) | CONFIRMED (fuente) |
+| `.ha6`, `.pal`, `fbxex` | Existen en el juego; estructura interna no verificada por este proyecto | UNKNOWN |
 
-Evidencia detallada en [docs/research/evidence-log.md](docs/research/evidence-log.md), con el
-código de UNI2-IM en el commit `0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b` (versión 1.1.4).
+Verificación del kit: la suite de 34 pruebas (32 pruebas sintéticas/de repositorio incluidas las
+comprobaciones de traducción, más dos pruebas de juego real contra el `d/` instalado), las
+comprobaciones de la CLI, el script de ejemplo y una prueba rápida MCP stdio pasan en Linux y en
+Python 3.13.5 de Windows bajo Wine 10 (E-008, E-009). La CI se ejecuta en Python 3.11, 3.12 y 3.13
+en Linux. Windows nativo y el comportamiento del runtime de UNI2-IM en el juego no fueron probados
+por este proyecto.
 
 ## Inicio rápido
 
-Requisitos: Python 3.11 o superior. Sin dependencias externas.
+Requisitos: Python 3.11 o superior. No se necesita ningún paquete de terceros.
 
 ```bash
+# Run without installing
 PYTHONPATH=src python3 -m uni2_mod_doc --version
-# o bien
+
+# Or install in editable mode (provides the uni2-mod-doc command)
 python3 -m pip install -e .
 uni2-mod-doc --version
 ```
 
-### Inspeccionar una instalación (solo lectura)
+### Inspeccionar una instalación del juego (solo lectura)
+
+Apunta la herramienta al directorio `d/` del juego. No se escribe nada junto a los archivos del
+juego.
 
 ```bash
-uni2-mod-doc archive scan "/ruta/UNDER NIGHT IN-BIRTH II Sys Celes/d"
-uni2-mod-doc archive info  "/ruta/d/<archivo-de-indice>" --entries
-uni2-mod-doc archive extract "/ruta/d/<archivo-de-indice>" "grpdat\\System" sys_combo00.pat /tmp/uni2/sys_combo00.pat
-uni2-mod-doc archive extract-path "/ruta/d" "grpdat/System/sys_combo00.pat" /tmp/uni2/sys_combo00.pat
+uni2-mod-doc archive scan "/path/to/UNDER NIGHT IN-BIRTH II Sys Celes/d"
+uni2-mod-doc archive scan "/path/to/UNDER NIGHT IN-BIRTH II Sys Celes/d" --json
+uni2-mod-doc archive scan "/path/to/UNDER NIGHT IN-BIRTH II Sys Celes/d" --indexes
 ```
 
-La extracción se hace en streaming, escribe en un archivo temporal `.part`, se niega a sobrescribir
-sin `--force`, nunca escribe dentro de `d/` y valida los límites antes de leer.
+En la instalación de investigación esto informa 27 índices válidos, 1.126 carpetas, 20.188 entradas,
+16.092.311.770 bytes declarados, sin errores ni advertencias (84 archivos que no son índices en `d/`
+se omiten, exactamente como los omite el escáner de UNI2-IM).
 
-### Inspeccionar un `.pat` y extraer sus DDS
+### Extraer una entrada a una ubicación que elijas
+
+```bash
+# Using an explicit index file (folder, file and output path)
+uni2-mod-doc archive info  "/path/to/d/<index-file>" --entries
+uni2-mod-doc archive extract "/path/to/d/<index-file>" "grpdat\\System" sys_combo00.pat /tmp/uni2/sys_combo00.pat
+
+# Or resolve a virtual path across every valid index in d/
+uni2-mod-doc archive extract-path "/path/to/d" "grpdat/System/sys_combo00.pat" /tmp/uni2/sys_combo00.pat
+```
+
+La extracción se hace en streaming, escribe en un archivo temporal `.part` y renombra al tener éxito,
+se niega a sobrescribir sin `--force`, se niega a escribir sobre el archivo de origen y comprueba los
+límites de la entrada antes de leer. Las rutas de salida siempre las eliges tú; la herramienta nunca
+escribe en `d/`.
+
+### Inspeccionar un archivo `.pat` y extraer sus payloads DDS de atlas
 
 ```bash
 uni2-mod-doc pat inspect /tmp/uni2/sys_combo00.pat
@@ -87,28 +124,36 @@ uni2-mod-doc pat validate /tmp/uni2/sys_combo00.pat
 uni2-mod-doc pat extract-dds /tmp/uni2/sys_combo00.pat /tmp/uni2/sys_combo00-dds
 ```
 
-> Los `.dds` extraídos son recursos del juego. Manténgalos fuera de este repositorio.
+`pat inspect` imprime patrones, sprites, partes, almacenamiento de los atlas (directo o RLE),
+finalización del RLE y problemas estructurales. `pat validate` sale con código distinto de cero si
+encuentra algún problema de nivel error. `pat extract-dds` se niega a ejecutarse sobre un documento
+con errores y escribe cada atlas como `atlas_<id>.dds` (o su nombre `PGNM` saneado) con hashes
+informados.
 
-### Validar el repositorio
+> Los archivos `.dds` extraídos son recursos del juego. Mantenlos fuera de este repositorio.
+
+### Validar este repositorio
 
 ```bash
+uni2-mod-doc registry list --root .
 uni2-mod-doc registry validate --root .
 uni2-mod-doc docs check --root .
 ```
 
-`docs check` verifica archivos y secciones obligatorias, las cuatro skills, enlaces Markdown
-internos, el registro de formatos y sus metadatos, y rechaza archivos con extensiones de recursos
-del juego o binarios.
+`docs check` comprueba archivos y secciones obligatorios, las cuatro skills, traducciones completas
+de la documentación en pt-BR y español, enlaces Markdown internos, el registro de formatos y sus
+metadatos por formato, y rechaza archivos versionados con extensiones de recursos del juego o
+binarios.
 
 ### Usar el servidor MCP y las Skills
 
-El servidor se ejecuta por stdio (JSON-RPC 2.0 delimitado por líneas, sin escucha de red y solo
-con la biblioteca estándar) y expone 15 herramientas: archive scan/info/list/extract, PAT
-inspect/validate/extract-DDS, registry list/get/validate y docs list/search/read/check. También
-sirve recursos `uni2://docs/...` y `uni2://skills/...`.
+El servidor se ejecuta por stdio (JSON-RPC 2.0 delimitado por saltos de línea, sin escucha de red y
+solo con la biblioteca estándar) y expone 15 herramientas: archive scan/info/list/extract, PAT
+inspect/validate/extract-DDS, registry list/get/validate y docs list/search/read/check. También sirve
+recursos `uni2://docs/...` y `uni2://skills/...`.
 
 ```bash
-# Ejecutar desde la raíz del repositorio; stdout solo contiene mensajes del protocolo
+# Run from the repository root; stdout carries only protocol messages
 PYTHONPATH=src python3 -m uni2_mod_doc mcp serve --root .
 ```
 
@@ -120,8 +165,8 @@ Ejemplo de configuración de OpenCode (`opencode.jsonc`) para el checkout del re
     "servers": {
       "uni2-mod-doc": {
         "type": "local",
-        "command": ["python3", "-m", "uni2_mod_doc", "mcp", "serve", "--root", "/ruta/Uni2-Mod_Doc"],
-        "environment": { "PYTHONPATH": "/ruta/Uni2-Mod_Doc/src" },
+        "command": ["python3", "-m", "uni2_mod_doc", "mcp", "serve", "--root", "/path/to/Uni2-Mod_Doc"],
+        "environment": { "PYTHONPATH": "/path/to/Uni2-Mod_Doc/src" },
         "protocol": "legacy"
       }
     }
@@ -129,54 +174,101 @@ Ejemplo de configuración de OpenCode (`opencode.jsonc`) para el checkout del re
 }
 ```
 
-El [`opencode.json`](opencode.json) del repositorio registra [`skills/`](skills) para OpenCode;
-otros clientes pueden apuntar a los mismos archivos `skills/<id>/SKILL.md`. Véase
-[docs/mcp/README.md](docs/mcp/README.md) para esquemas de herramientas, límites, detalles del
-protocolo y ejemplos de cliente, y [docs/skills/README.md](docs/skills/README.md) para las skills y
-las reglas de autoría. Las herramientas de extracción siguen escribiendo solo en rutas explícitas
-indicadas por quien las llama; mantenga los recursos extraídos fuera del repositorio.
+El [`opencode.json`](opencode.json) del repositorio registra [`skills/`](skills) para OpenCode; otros
+clientes pueden apuntar a los mismos archivos `skills/<id>/SKILL.md`. Véase
+[docs/es/mcp/README.md](docs/es/mcp/README.md) para esquemas de herramientas, límites, detalles del
+protocolo y ejemplos de cliente, y [docs/es/skills/README.md](docs/es/skills/README.md) para las
+skills y las reglas de autoría. Las herramientas de extracción siguen escribiendo solo en rutas
+explícitas indicadas por quien las llama; mantén los recursos extraídos fuera del repositorio.
+
+## Mapa del repositorio
+
+```text
+README.md, README.pt-BR.md, README.es.md   entry points (English, pt-BR, Spanish)
+CONTRIBUTING/SECURITY/ROADMAP/CHANGELOG    English policy docs + .pt-BR.md and .es.md mirrors
+LICENSE                                    MIT licence
+pyproject.toml                             package metadata (uni2-mod-doc 0.3.0)
+opencode.json                              registers ./skills for OpenCode
+src/uni2_mod_doc/                          read-only toolkit + MCP server (stdlib only)
+  archive.py                               d/ index parser, scanner, safe extractor
+  pat.py                                   PAniDataFile structural reader, RLE decoder, DDS extractor
+  registry.py                              format registry loader and validator
+  checks.py                                docs, skills, translation and hygiene checks
+  docs.py                                  path-safe Markdown list/search/read helpers
+  mcp.py                                   stdio MCP server (JSON-RPC 2.0)
+  cli.py, errors.py, issues.py             command line, exceptions, Issue model
+skills/                                    four Agent Skills (SKILL.md + pt-BR/es reference copies)
+schemas/resource-formats/                  registry.json + per-format metadata
+tests/                                     synthetic unit tests + opt-in game tests
+examples/                                  runnable read-only walkthrough
+docs/                                      English knowledge base (start at docs/README.md)
+  pt-BR/, es/                              complete Brazilian Portuguese and Spanish mirrors
+.github/workflows/ci.yml                   tests, checks and MCP smoke test
+```
 
 ## Documentación
 
-Empiece en [docs/README.md](docs/README.md). Los documentos técnicos están en inglés.
+Empieza en [docs/es/README.md](docs/es/README.md) (español),
+[docs/pt-BR/README.md](docs/pt-BR/README.md) (portugués de Brasil) o
+[docs/README.md](docs/README.md) (inglés). Cada página enumerada abajo tiene espejo en ambos árboles
+localizados. Destacados:
 
-- **Introducción:** [visión](docs/introduction/project-vision.md) ·
-  [arquitectura](docs/introduction/project-architecture.md)
-- **Investigación:** [metodología](docs/research/research-methodology.md) ·
-  [estado](docs/research/research-status.md) · [fuentes](docs/research/sources.md) ·
-  [registro de evidencia](docs/research/evidence-log.md) ·
-  [discrepancias doc × fuente](docs/research/doc-source-discrepancies.md) ·
-  [preguntas abiertas](docs/research/open-questions.md)
-- **UNI2-IM:** [visión general](docs/improvement-mod/overview.md) ·
-  [file mods](docs/improvement-mod/file-mods.md) · [add-ons](docs/improvement-mod/addons.md) ·
-  [API Lua](docs/improvement-mod/lua-api.md) · [API nativa](docs/improvement-mod/native-api.md) ·
-  [módulos](docs/improvement-mod/modules.md) · [paquetes de recursos](docs/improvement-mod/asset-packs.md) ·
-  [distribución y actualizaciones](docs/improvement-mod/distribution-and-updates.md)
-- **Formatos:** [índice](docs/formats/README.md) ·
-  [índice de archivo](docs/formats/data-archive-index.md) ·
-  [PAniDataFile](docs/formats/panidatafile-pat.md) · [DDS](docs/formats/dds.md) ·
-  [`.ha6`](docs/formats/ha6.md) · [`.pal`](docs/formats/pal.md) ·
-  [modelo de escenario](docs/formats/fbxex-stage-model.md)
-- **Estructura y extracción:** [estructura del juego](docs/game-structure/README.md) ·
-  [extracción](docs/extraction/README.md)
-- **Dominios:** [sprites](docs/sprites/README.md) · [paletas](docs/palettes/README.md) ·
-  [animación](docs/animation/README.md) · [audio](docs/audio/README.md) ·
-  [personajes](docs/characters/README.md) · [escenarios](docs/stages/README.md)
-- **Reconstrucción:** [visión general](docs/reconstruction/README.md) ·
-  [matriz de preparación](docs/reconstruction/readiness-matrix.md)
-- **MCP y Skills:** [servidor MCP](docs/mcp/README.md) · [Skills](docs/skills/README.md)
-- **Ecosistema:** [desarrollo de add-ons](docs/addon-development/README.md) ·
-  [solución de problemas](docs/troubleshooting/README.md) · [glosario](docs/glossary/README.md)
+- **Introducción:** [visión del proyecto](docs/es/introduction/project-vision.md) ·
+  [arquitectura](docs/es/introduction/project-architecture.md)
+- **Investigación:** [metodología](docs/es/research/research-methodology.md) ·
+  [estado](docs/es/research/research-status.md) · [fuentes](docs/es/research/sources.md) ·
+  [registro de evidencia](docs/es/research/evidence-log.md) ·
+  [discrepancias documentación × fuente](docs/es/research/doc-source-discrepancies.md) ·
+  [preguntas abiertas](docs/es/research/open-questions.md)
+- **Integración con UNI2-IM:** [visión general](docs/es/improvement-mod/overview.md) ·
+  [file mods](docs/es/improvement-mod/file-mods.md) · [add-ons](docs/es/improvement-mod/addons.md) ·
+  [API Lua](docs/es/improvement-mod/lua-api.md) · [API nativa](docs/es/improvement-mod/native-api.md) ·
+  [módulos](docs/es/improvement-mod/modules.md) · [paquetes de assets](docs/es/improvement-mod/asset-packs.md) ·
+  [distribución y actualizaciones](docs/es/improvement-mod/distribution-and-updates.md)
+- **Formatos:** [índice](docs/es/formats/README.md) · [índice de archivo](docs/es/formats/data-archive-index.md) ·
+  [PAniDataFile](docs/es/formats/panidatafile-pat.md) · [DDS](docs/es/formats/dds.md) ·
+  [`.ha6`](docs/es/formats/ha6.md) · [`.pal`](docs/es/formats/pal.md) ·
+  [contenedor de modelos de escenario](docs/es/formats/fbxex-stage-model.md)
+- **Estructura del juego y extracción:** [estructura del juego](docs/es/game-structure/README.md) ·
+  [extracción](docs/es/extraction/README.md)
+- **Dominios:** [sprites](docs/es/sprites/README.md) · [paletas](docs/es/palettes/README.md) ·
+  [animación](docs/es/animation/README.md) · [audio](docs/es/audio/README.md) ·
+  [personajes](docs/es/characters/README.md) · [escenarios](docs/es/stages/README.md)
+- **Reconstrucción:** [visión general](docs/es/reconstruction/README.md) ·
+  [matriz de preparación](docs/es/reconstruction/readiness-matrix.md)
+- **MCP y Skills:** [servidor MCP](docs/es/mcp/README.md) · [Skills](docs/es/skills/README.md)
+- **Ecosistema:** [desarrollo de add-ons](docs/es/addon-development/README.md) ·
+  [solución de problemas](docs/es/troubleshooting/README.md) · [glosario](docs/es/glossary/README.md)
 
-## Evidencia, seguridad y licencia
+## Modelo de evidencia
 
-Etiquetas: **CONFIRMED**, **STRONGLY SUPPORTED**, **EXPERIMENTAL**, **UNKNOWN**, **UNSUPPORTED**
-(definidas en [docs/research/research-methodology.md](docs/research/research-methodology.md)).
-Las fuentes se separan en juego, UNI2-IM, comunidad y experimentos propios.
+Cada afirmación de este repositorio usa una de cinco etiquetas:
 
-- **Solo lectura por defecto**; los recursos del juego nunca se modifican. El servidor MCP es
-  local por stdio, sin autenticación ni sandbox; ejecútelo como ejecutaría la CLI. Las skills son
+| Etiqueta | Significado |
+|---|---|
+| **CONFIRMED** | Verificado directamente contra archivos del juego instalado y/o código fuente primario, con evidencia reproducible registrada en el repositorio. |
+| **STRONGLY SUPPORTED** | Respaldado por múltiples observaciones independientes o fuentes primarias, pero no verificado exhaustivamente en todas las variantes. |
+| **EXPERIMENTAL** | Observado en casos limitados o inferido de evidencia parcial; las herramientas deben etiquetar los resultados como experimentales. |
+| **UNKNOWN** | Se sabe que existe (por ejemplo por la extensión del archivo), pero el diseño o la semántica no están verificados por este proyecto. |
+| **UNSUPPORTED** | Afirmado en otro lugar, pero sin respaldo de evidencia disponible para este proyecto; no implementado. |
+
+Las fuentes siempre se separan: **juego** (archivos instalados), **UNI2-IM** (código fuente o su
+propia documentación), **comunidad** (herramientas y wikis de terceros) y **experimentos de este
+proyecto**. Véase [docs/es/research/research-methodology.md](docs/es/research/research-methodology.md).
+
+## Seguridad, assets y licencias
+
+- **Solo lectura por defecto.** Las herramientas leen archivos del juego y escriben solo en las rutas
+  de salida que indicas explícitamente. Los recursos del juego nunca se modifican. El servidor MCP es
+  local por stdio, sin autenticación ni sandbox; ejecútalo como ejecutarías la CLI. Las skills son
   instrucciones, no permisos.
-- **Sin recursos del juego en el repositorio**; las pruebas usan fixtures sintéticos.
-- **Licencia [MIT](LICENSE)** para este repositorio. UNI2-IM es GPL-3.0 y solo se referencia.
-- **Seguridad:** [SECURITY.md](SECURITY.md) · **Contribución:** [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Sin assets del juego en este repositorio.** Las pruebas usan fixtures sintéticas construidas a
+  partir de los diseños documentados. `docs check` falla si se versionan archivos con extensiones de
+  asset o binario.
+- **Licencia:** [MIT](LICENSE) para este repositorio. UNI2-IM es GPL-3.0 y se referencia, no se
+  copia. Las herramientas de la comunidad se citan solo como pistas; su código y licencias no se
+  importaron.
+- **Seguridad:** véase [SECURITY.es.md](SECURITY.es.md) ([pt-BR](SECURITY.pt-BR.md)). Informa en
+  privado de rutas de extracción inseguras o evasiones de validación.
+- **Contribución:** véase [CONTRIBUTING.es.md](CONTRIBUTING.es.md) ([pt-BR](CONTRIBUTING.pt-BR.md)).
+  Se exigen evidencia, etiquetas de confianza y comandos reproducibles para cada afirmación técnica.

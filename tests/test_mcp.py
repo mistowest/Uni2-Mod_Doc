@@ -231,7 +231,11 @@ class McpProtocolTests(unittest.TestCase):
         uris = {resource["uri"] for resource in resources}
         self.assertIn("uni2://docs/README.md", uris)
         self.assertIn("uni2://docs/mcp/README.md", uris)
+        self.assertIn("uni2://docs/pt-BR/README.md", uris)
+        self.assertIn("uni2://docs/es/README.md", uris)
         self.assertIn("uni2://skills/uni2-pat-inspection/SKILL.md", uris)
+        self.assertIn("uni2://skills/uni2-pat-inspection/SKILL.pt-BR.md", uris)
+        self.assertIn("uni2://skills/uni2-pat-inspection/SKILL.es.md", uris)
         for resource in resources:
             self.assertEqual(resource["mimeType"], "text/markdown")
             self.assertTrue(resource["name"].endswith(".md"))
@@ -481,6 +485,10 @@ class McpProtocolTests(unittest.TestCase):
         registry_validate_id = script.call("registry_validate", {})
         docs_list_id = script.call("docs_list", {"path_prefix": "docs/formats"})
         docs_search_id = script.call("docs_search", {"query": "AddonApi", "limit": 3})
+        docs_search_native_id = script.call(
+            "docs_search",
+            {"query": "AddonApi", "path_prefix": "docs/improvement-mod", "limit": 20},
+        )
         docs_search_miss_id = script.call("docs_search", {"query": "zzzz-no-such-term-zzzz"})
         docs_read_id = script.call("docs_read", {"path": "docs/README.md"})
         docs_read_truncated_id = script.call(
@@ -536,7 +544,13 @@ class McpProtocolTests(unittest.TestCase):
             self.assertTrue(match["path"].endswith(".md"))
             self.assertGreaterEqual(match["line"], 1)
             self.assertIn("addonapi", match["text"].lower())
-        self.assertTrue(any("native-api" in match["path"] for match in search["matches"]))
+        native_search = script.payload(docs_search_native_id)
+        self.assertTrue(
+            any(match["path"] == "docs/improvement-mod/native-api.md" for match in native_search["matches"])
+        )
+        self.assertTrue(
+            all(match["path"].startswith("docs/improvement-mod/") for match in native_search["matches"])
+        )
         miss = script.payload(docs_search_miss_id)
         self.assertEqual(miss["total"], 0)
         self.assertEqual(miss["matches"], [])

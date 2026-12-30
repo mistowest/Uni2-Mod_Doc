@@ -1,9 +1,10 @@
 # MCP server
 
-**Status (0.2.0):** `uni2-mod-doc mcp serve` runs a local, stdlib-only Model Context
-Protocol server over stdio. It exposes only capabilities that already exist in the
-read-only toolkit: archive scanning/listing/extraction, PAT inspection/validation/DDS
-extraction, registry inspection/validation and repository documentation tools.
+**Status (since 0.2.0; Windows Python under Wine verified in 0.3.0):**
+`uni2-mod-doc mcp serve` runs a local, stdlib-only Model Context Protocol server over
+stdio. It exposes only capabilities that already exist in the read-only toolkit: archive
+scanning/listing/extraction, PAT inspection/validation/DDS extraction, registry
+inspection/validation and repository documentation tools.
 
 It does **not** add new format knowledge or any writer/reconstruction capability. The
 same limitations as the CLI apply; see
@@ -150,11 +151,11 @@ The server exposes read-only Markdown resources for clients that support MCP res
 
 | URI prefix | Contents |
 |---|---|
-| `uni2://docs/...` | Files under `docs/` in the configured repository root. |
-| `uni2://skills/...` | Files under `skills/` in the configured repository root. |
+| `uni2://docs/...` | Files under `docs/` in the configured repository root, including the `pt-BR/` and `es/` mirrors. |
+| `uni2://skills/...` | Files under `skills/` in the configured repository root, including localized reference copies. |
 
-Examples: `uni2://docs/README.md`,
-`uni2://docs/formats/panidatafile-pat.md`,
+Examples: `uni2://docs/README.md`, `uni2://docs/pt-BR/README.md`,
+`uni2://docs/es/formats/panidatafile-pat.md`,
 `uni2://skills/uni2-pat-inspection/SKILL.md`.
 
 `resources/list` returns URI, repository-relative name, `text/markdown` MIME type and
@@ -178,8 +179,10 @@ Skills are also available as ordinary local skill files (see
   game data. `docs check` and the repository policy reject asset extensions.
 - **No reconstruction.** No tool writes archives or PAT files, encodes RLE, decodes
   pixels, modifies the game or UNI2-IM, executes add-ons or accesses the network.
-- **No Windows runtime testing here.** Tools inspect files only; UNI2-IM runtime
-  behaviour is documented from source at the pinned commit.
+- **Wine-tested, not native Windows or in-game.** The suite, CLI and this MCP stdio
+  server pass under Windows Python 3.13.5 via Wine 10 (E-008), including a real-game
+  `archive_scan`; native Windows, GUI MCP clients and in-game UNI2-IM runtime/add-on
+  behaviour were not tested here.
 - **Documentation/registry tools need `--root`.** If the package is installed outside a
   repository checkout, point `--root` at a checkout containing `docs/` and
   `schemas/resource-formats/`.
@@ -190,7 +193,9 @@ Skills are also available as ordinary local skill files (see
 `initialize` handshake, `ping`, tool/resource listings, protocol and argument errors,
 resource reads and traversal rejection, and end-to-end calls of every tool class against
 synthetic archive/PAT fixtures and this repository. No third-party MCP SDK is required;
-the CI matrix runs the tests on Python 3.11, 3.12 and 3.13.
+the CI matrix runs the tests on Linux Python 3.11, 3.12 and 3.13. The same tests, plus an
+MCP smoke test spawning `mcp serve` and scanning the real `d/`, were also run with
+Windows Python 3.13.5 under Wine 10 (E-008).
 
 ## See also
 

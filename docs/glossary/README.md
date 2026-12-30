@@ -21,8 +21,10 @@ labels follow [research-methodology.md](../research/research-methodology.md).
 | **MCP tool** | One of 15 callable operations (`archive_*`, `pat_*`, `registry_*`, `docs_*`). Thirteen are read-only; `archive_extract_path` and `pat_extract_dds` write only to explicit output paths. |
 | **MCP resource** | A read-only Markdown document addressed by URI: `uni2://docs/<path>` or `uni2://skills/<path>`. |
 | **Stdio JSON-RPC** | Newline-delimited JSON-RPC 2.0 messages over stdin/stdout; stdout carries protocol data only and diagnostics go to stderr. |
-| **Agent Skill** | A directory `skills/<id>/SKILL.md` with frontmatter `name`/`description` and workflow instructions loaded on demand by an agent. Instructions, not permissions or executable code. See [docs/skills/README.md](../skills/README.md). |
+| **Agent Skill** | A directory `skills/<id>/SKILL.md` with frontmatter `name`/`description` and workflow instructions loaded on demand by an agent. Instructions, not permissions or executable code. Each skill also has translated reference copies `SKILL.pt-BR.md` and `SKILL.es.md` next to the canonical `SKILL.md`. See [docs/skills/README.md](../skills/README.md). |
 | **`opencode.json`** | Repository OpenCode configuration; its `skills` array registers `./skills` for skill discovery. |
+| **Localized mirrors** | Complete translations of every English page under `docs/` stored in `docs/pt-BR/` (Brazilian Portuguese) and `docs/es/` (Spanish), plus localized root policy docs and skill reference copies. Checked by `docs check`; English is authoritative. |
+| **Wine verification (E-008)** | The toolkit/CLI/MCP test suite and real-game checks executed with Windows Python 3.13.5 under Wine 10. Does not represent native Windows or in-game UNI2-IM runtime testing. |
 
 ## Game resources and formats
 

@@ -61,7 +61,7 @@ It should become the place where a modder can answer, with citations:
 - **Maintainers of UNI2-IM** who want discrepancies between their docs and source documented
   with line numbers.
 
-## Delivered scope (0.1.0 and 0.2.0)
+## Delivered scope (0.1.0–0.3.0)
 
 In scope and delivered:
 
@@ -74,7 +74,11 @@ In scope and delivered:
 - read-only tools for those formats, a machine-readable registry, tests, CI and repository checks;
 - in 0.2.0, a local stdio MCP server (15 tools, read-only docs/skill resources) and four Agent
   Skills under `skills/` that wrap only the tested capabilities and preserve the same evidence
-  limits.
+  limits;
+- in 0.3.0, complete Brazilian Portuguese and Spanish documentation mirrors, localized root
+  policy docs and skill reference translations, enforced by `docs check`; verification of the
+  toolkit, CLI, real-game tests and MCP stdio checks with Windows Python 3.13.5 under Wine 10
+  (E-008).
 
 Out of scope for these releases (and gated on further research):
 
@@ -82,7 +86,8 @@ Out of scope for these releases (and gated on further research):
 - verified specifications for `.ha6`, `.pal`, `fbxex`, replay files, audio containers or scripts;
 - MCP prompts, sampling, elicitation, resource subscriptions, the `io.modelcontextprotocol/skills`
   extension or any network service;
-- runtime compatibility claims of any kind.
+- native Windows runtime, in-game UNI2-IM add-on execution tests or runtime compatibility claims
+  of any kind.
 
 ## What success looks like
 

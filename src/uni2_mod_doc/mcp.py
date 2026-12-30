@@ -507,8 +507,9 @@ class McpServer:
                 title="Run repository documentation checks",
                 description=(
                     "Run repository documentation and hygiene checks: required files and "
-                    "sections, skills, internal Markdown links, registry validation and "
-                    "forbidden game-asset extensions. Read-only."
+                    "sections, skills and translated skill copies, complete pt-BR/Spanish "
+                    "documentation translations, internal Markdown links, registry validation "
+                    "and forbidden game-asset extensions. Read-only."
                 ),
                 input_schema=_schema_object(),
                 handler=self._tool_docs_check,

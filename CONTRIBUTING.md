@@ -85,10 +85,12 @@ uni2-mod-doc registry validate --root .
   without an explicit force flag, sanitise output names, and write via a temporary file.
 - Add tests for every behaviour change. Use synthetic fixtures in `tests/fixtures.py`.
 - MCP changes need stdio protocol tests in `tests/test_mcp.py`; skill changes are checked by
-  `docs check` and `tests/test_skills.py`.
+  `docs check` and `tests/test_skills.py`; translation changes are checked by `docs check` and
+  `tests/test_translations.py`.
 - Game-dependent tests are opt-in: set `UNI2_GAME_DIR` to the game's `d/` directory to enable them
   (see `tests/test_real_game.py`). They must skip cleanly when the variable is unset.
-- Keep documentation links relative and valid; `docs check` verifies internal links.
+- Keep documentation links relative and valid; `docs check` verifies internal links and complete
+  pt-BR/Spanish translations. Every English doc change needs matching mirror updates.
 
 ## MCP server and skills
 
@@ -106,7 +108,9 @@ uni2-mod-doc registry validate --root .
   match the directory name. Start with frontmatter containing `name` and a single-line
   `description` (at most 1024 characters). Instructions must be actionable, name the MCP/CLI
   commands and link to existing docs with relative paths. Never include game assets, GPL code,
-  secrets or instructions to bypass safety checks.
+  secrets or instructions to bypass safety checks. Each skill also requires
+  `SKILL.pt-BR.md` and `SKILL.es.md` reference translations of the instructions (keeping the same
+  relative links valid from the skill directory).
 - Only add a skill when it encodes a verified workflow; update [docs/skills/README.md](docs/skills/README.md)
   and `REQUIRED_SKILLS` in `src/uni2_mod_doc/checks.py` when the expected set changes. Add or
   update tests in `tests/test_skills.py`.
@@ -115,9 +119,17 @@ uni2-mod-doc registry validate --root .
 
 ## Documentation style
 
-- Primary documentation is in **English**. Portuguese (Brazil) and Spanish entry points
-  (`README.pt-BR.md`, `README.es.md`) mirror the README; deeper translations are welcome when they
-  stay in sync.
+- Primary documentation is in **English**. Every page under `docs/` requires a Brazilian
+  Portuguese mirror under `docs/pt-BR/` and a Spanish mirror under `docs/es/`; the root policy
+  documents (`CONTRIBUTING`, `SECURITY`, `ROADMAP`, `CHANGELOG`) have `*.pt-BR.md` and `*.es.md`
+  mirrors, the READMEs use `README.pt-BR.md`/`README.es.md`, and each skill has
+  `SKILL.pt-BR.md`/`SKILL.es.md`. English remains authoritative if a translation lags or
+  conflicts. `docs check` verifies presence, non-emptiness, non-identical text, no orphan
+  translations and link resolution; semantic accuracy still requires human review.
+- In translations, keep headings, code blocks, commands, file paths, hashes, identifiers and
+  confidence labels (`CONFIRMED`, `STRONGLY SUPPORTED`, `EXPERIMENTAL`, `UNKNOWN`, `UNSUPPORTED`)
+  intact. Adapt links to localized root policy files where appropriate (for example
+  `../../CONTRIBUTING.pt-BR.md` from a pt-BR page) and keep every relative link valid.
 - Cite UNI2-IM source as `src/Path/File.cpp:line` at commit
   `0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b` unless you are documenting another commit (say which).
 - Cite UNI2-IM documentation explicitly as `MODDING_GUIDE.md` or `wiki/<Page>.md`, and label it a
@@ -135,6 +147,8 @@ sides and line numbers, and fix affected pages here. Do not silently pick one si
 
 - Keep changes focused and describe the evidence behind them.
 - Note the commands you ran and their results.
+- For documentation changes, update the English page and both localized mirrors in the same
+  change; run `docs check` and the test suite.
 - Confirm no game assets or extracted outputs are staged (`git status`).
 - By contributing you agree your changes are licensed under the repository's [MIT licence](LICENSE).
 

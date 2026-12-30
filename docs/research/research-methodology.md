@@ -55,7 +55,7 @@ entry lists each class used.
   `appmanifest_2076010.acf` buildid `26038165`, and `uni2.exe` SHA-256
   `0c3e86429ff1239f98eed1570fb90139a79bac3484de684e228927b30ce4d2ba`. A game update may change
   counts and contents; the layout is expected to be re-verified against the new build.
-- **Toolkit** evidence states the version (0.2.0 at this release) and the command used.
+- **Toolkit** evidence states the version (0.3.0 at this release) and the command used.
 
 ## 4. Evidence protocol
 
@@ -111,10 +111,14 @@ UNI2-IM's `MODDING_GUIDE.md` and `wiki/` are useful but lag behind the code. Our
 - The MCP server is a local stdio process with no network listener or authentication; its tools
   and resources reuse the same checks and stay read-only except for explicit extraction outputs.
   Skills are instructions, not evidence or permissions; claims still need cited sources.
+- **Localized documentation.** Every English page under `docs/` is mirrored in Brazilian
+  Portuguese (`docs/pt-BR/`) and Spanish (`docs/es/`), with localized root policy documents and
+  skill reference copies. `docs check` enforces completeness and link validity, but the English
+  page remains authoritative if a translation lags or conflicts.
 
 ## 8. Limitations of this methodology
 
-- **Sample bias.** Real-file checks through 0.2.0 cover 3 `.pat` files and the full installed `d/`
+- **Sample bias.** Real-file checks through 0.3.0 cover 3 `.pat` files and the full installed `d/`
   index set of one build on one machine. Other stages, characters, languages or game versions may
   use variants not seen here.
 - **Source ≠ runtime.** Reading UNI2-IM source confirms what the code intends and implements in
@@ -123,9 +127,11 @@ UNI2-IM's `MODDING_GUIDE.md` and `wiki/` are useful but lag behind the code. Our
   accordingly.
 - **No automated census of `.pat` files yet.** 591 `.pat` entries exist in the installed game;
   only 3 were examined in depth. A full read-only census is a roadmap item.
-- **Platform.** The toolkit runs on Linux and reads files extracted from a Linux Steam install of
-  the Windows game. Path handling in UNI2-IM is Windows-specific; our tool's path rules are
-  documented separately and are not claimed to match Windows semantics exactly.
+- **Platform.** The toolkit is tested on Linux and with Windows Python 3.13.5 under Wine 10
+  (E-008), reading the Linux Steam installation of the Windows game. Native Windows, macOS,
+  in-game UNI2-IM runtime and add-on execution were not tested. Path handling in UNI2-IM is
+  Windows-specific; our tool's path rules are documented separately and are not claimed to match
+  Windows semantics exactly.
 
 ## 9. Reproducing a verification
 

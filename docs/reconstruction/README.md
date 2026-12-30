@@ -5,7 +5,7 @@ original resource. It is a separate problem from **extraction**: copying bytes o
 or decoding a payload proves nothing about whether a modified or rebuilt file will load, render or
 behave correctly.
 
-> **Current status (0.2.0): no reconstruction is implemented or claimed.** The toolkit, MCP
+> **Current status (0.3.0): no reconstruction is implemented or claimed.** The toolkit, MCP
 > server and skills are read-only apart from extraction to explicit caller-chosen paths. There is
 > no archive repacker, PAT writer, RLE encoder, DDS encoder, palette writer, model converter or
 > audio pipeline. See [readiness-matrix.md](readiness-matrix.md) for the per-format breakdown.

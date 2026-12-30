@@ -4,9 +4,9 @@ Dated record of the experiments behind the CONFIRMED and STRONGLY SUPPORTED clai
 repository. Inputs are hashed; extracted outputs are never committed. Paths such as
 `/tmp/opencode/verify` are temporary working directories on the research machine.
 
-Environment: Linux host, Python 3.13.5, `uni2-mod-doc` 0.1.0 (E-001–E-006) / 0.2.0 (E-007),
-UNI2-IM source at commit `0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b` (v1.1.4), Steam installation
-of app `2076010`.
+Environment: Linux host, Python 3.13.5, `uni2-mod-doc` 0.1.0 (E-001–E-006) / 0.2.0 (E-007–E-008) /
+0.3.0 (E-009), UNI2-IM source at commit `0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b` (v1.1.4),
+Steam installation of app `2076010`.
 
 ---
 
@@ -330,6 +330,133 @@ the MCP stdio smoke test checking `serverInfo.name == "uni2-mod-doc"` and 15 too
 
 **Confidence:** CONFIRMED (this project) for local runs; agent-client GUI interoperability is
 **EXPERIMENTAL/UNKNOWN** beyond the protocol tests above.
+
+---
+
+## E-008 — Windows Python under Wine verification (2026-12-30)
+
+Scope: run the same toolkit, CLI, real-game tests and MCP stdio checks from a Windows Python
+interpreter under Wine, without launching or modifying the game.
+
+Environment:
+
+- Host: Linux (same machine as E-001–E-007), system Wine 10.0 (`wine-10.0`, Debian
+  `10.0~repack-6`), temporary 64-bit prefix `WINEPREFIX=/tmp/opencode/wineprefix`,
+  `WINEARCH=win64`, `WINEDEBUG=-all`. The running Steam/GE-Proton session and the game files were
+  left untouched.
+- Interpreter: official Python 3.13.5 embeddable amd64 ZIP from python.org, unpacked under
+  `/tmp/opencode/winpy/py313` (archive SHA-256
+  `7d2650fd9d1b9d002d4a315d5f354247fd6a44f30517c7ef577b08f57a0fb6d9`). Reported version:
+  `3.13.5 (tags/v3.13.5:6cb20a2, Jun 11 2025, 16:15:46) [MSC v.1943 64 bit (AMD64)]`;
+  platform `win32` / `Windows 10`.
+- Game files were accessed read-only through Wine drive `Z:`:
+  `Z:\home\mrwest\.local\share\Steam\steamapps\common\UNDER NIGHT IN-BIRTH II Sys Celes\d`.
+
+Commands and results (run from the repository root):
+
+- `wine python.exe -m unittest discover -s tests -t . -v` (no `UNI2_GAME_DIR`) → **30 tests**,
+  28 synthetic/repository tests pass, 2 opt-in real-game tests skip, `OK` (3.887 s).
+- `UNI2_GAME_DIR='Z:\home\mrwest\...\UNDER NIGHT IN-BIRTH II Sys Celes\d' wine python.exe -m
+  unittest discover -s tests -t . -v` → **30 tests, all pass**, `OK` (5.175 s). This covers
+  `test_mcp.py` (real Windows subprocess stdio), `test_skills.py`, synthetic archive/PAT tests and
+  the two real-game tests (installation scan and `sys_combo00.pat` extraction/validation/DDS
+  extraction) using Windows path APIs under Wine.
+- `wine python.exe -m uni2_mod_doc --version` → `uni2-mod-doc 0.2.0`;
+  `registry validate --root .` → `registry OK`; `docs check --root .` → `docs check OK`.
+- `wine python.exe examples/inspect_installation.py 'Z:\...\d'` → 111 files, 27/27 valid indexes,
+  1,126 folders, 20,188 entries; extracted `grpdat\System\sys_combo00.pat` (550,550 bytes,
+  SHA-256 `d0cf4655b22b7170f81ef1114c8ca903e80f25f3b7ca4b940dfdef3026ee99a2`), 795 patterns, 2,082
+  sprites, 198 parts, 3 RLE atlases, 0 issues — matching the Linux results.
+- Windows Python driver spawning `sys.executable -m uni2_mod_doc mcp serve --root Z:\...\Uni2-Mod_Doc`:
+  `initialize` returned `serverInfo` `{"name":"uni2-mod-doc","version":"0.2.0"}`, 15 tools,
+  `archive_scan` on the real `d/` returned `ok`, 27 indexes, 1,126 folders, 20,188 entries, no
+  errors/warnings; `docs_check` and `registry_validate` returned `ok: true`; `ping` returned `{}`;
+  stderr empty.
+- Read-only observation while verifying: the latest UNI2-IM session log on this machine reports
+  `UNI2 Improvement Mod 1.1.4 starting, loaded as DINPUT8.dll`, environment
+  `Wine/Proton 11.0 on Linux`, and `CodeSignatures: 306 of 306 game functions verified`. This is
+  an observation of the user's running game session, **not** a controlled test of add-ons, File
+  Mods or module behaviour.
+
+Safety: file listing with name, size and mtime for the game's `d/` (111 files) was identical
+before and after the Linux and Wine runs; all extraction tests wrote under temporary directories
+in the Wine prefix or host `/tmp`, and the repository working tree stayed clean.
+
+Limits: Wine is not native Windows; no native-Windows run, no GUI MCP/OpenCode client, no game
+launch, no in-game UNI2-IM add-on/File Mod test and no 32-bit Windows Python run were performed.
+`test_real_game.py` and the MCP smoke only read game files.
+
+**Confidence:** CONFIRMED (this project, Windows Python 3.13.5 on Wine 10) for the toolkit/CLI/MCP
+runs above; native Windows and in-game UNI2-IM runtime behaviour remain **UNKNOWN/untested**.
+
+---
+
+## E-009 — Complete pt-BR and Spanish documentation mirrors (2026-12-30)
+
+Scope: complete localized documentation, root policy documents, skill reference copies, automated
+translation checks and Linux plus Windows/Wine verification. No new format or runtime knowledge is
+added.
+
+Completed content:
+
+- All 39 English pages under `docs/` are mirrored at the same relative path under `docs/pt-BR/`
+  and `docs/es/` (39 pages per locale), preserving headings, code blocks, commands, paths, hashes
+  and confidence labels.
+- Ten localized root files: `README.pt-BR.md` / `README.es.md` matching the 0.3.0 English README,
+  plus `.pt-BR.md` and `.es.md` copies of `CONTRIBUTING`, `SECURITY`, `ROADMAP` and `CHANGELOG`.
+- Eight skill reference translations: `SKILL.pt-BR.md` and `SKILL.es.md` for each of the four
+  skills; the English `SKILL.md` remains the canonical file loaded by agents.
+- `check_translations`, `check_skills` and `check_links` enforce root mirrors, every English docs
+  mirror, no orphan localized docs, non-empty/non-identical translated text, skill copies and
+  relative links. `tests/test_translations.py` adds four tests; diagnostic paths are normalized to
+  POSIX `/` separators so Windows results match Linux.
+
+Commands and results on Linux (Python 3.13.5):
+
+- `PYTHONPATH=src python3 -m unittest discover -s tests -t . -v` → **34 tests**: 32
+  synthetic/repository tests pass, 2 opt-in real-game tests skip, `OK` (0.623 s).
+- `UNI2_GAME_DIR="<game>/d" PYTHONPATH=src python3 -m unittest discover -s tests -t . -v` → **34
+  tests, all pass**, `OK` (0.916 s).
+- `PYTHONPATH=src python3 -m uni2_mod_doc --version` → `uni2-mod-doc 0.3.0`;
+  `registry validate --root .` → `registry OK`; `docs check --root .` → `docs check OK`;
+  `python3 -m compileall -q src tests examples` clean; all 9 JSON files under
+  `schemas/resource-formats/` plus `opencode.json` parse.
+- MCP stdio smoke (`mcp serve --root .`): `initialize` returned version `0.3.0` and 15 tools;
+  `archive_scan` on the real `d/` returned 27/27 valid indexes, 1,126 folders, 20,188 entries and no
+  errors/warnings; `docs_search`/`docs_read` resolved English and localized docs;
+  `resources/read` returned `uni2://docs/es/README.md` and
+  `uni2://skills/uni2-pat-inspection/SKILL.es.md`; `docs_check` and `registry_validate` returned
+  `ok: true`; `ping` returned `{}`; stderr empty.
+
+Windows Python 3.13.5 under Wine 10 (same environment as E-008):
+
+- `wine python.exe -m unittest discover -s tests -t . -v` without `UNI2_GAME_DIR` → **34 tests**,
+  32 synthetic/repository tests pass, 2 real-game tests skip, `OK` (6.887 s).
+- The same command with `UNI2_GAME_DIR` set to the read-only `Z:` game `d/` → **34 tests, all pass**,
+  `OK` (8.080 s), including real Windows subprocess MCP stdio, translation/skill checks and both
+  real-game tests.
+- `wine python.exe -m uni2_mod_doc --version` → `uni2-mod-doc 0.3.0`; `docs check --root .` →
+  `docs check OK`; `registry validate --root .` → `registry OK`.
+- `wine python.exe examples/inspect_installation.py 'Z:\...\d'` → 111 files, 27/27 valid indexes,
+  1,126 folders, 20,188 entries; extracted `grpdat\System\sys_combo00.pat` (550,550 bytes, SHA-256
+  `d0cf4655b22b7170f81ef1114c8ca903e80f25f3b7ca4b940dfdef3026ee99a2`), 795 patterns, 2,082 sprites,
+  198 parts, 3 RLE atlases, 0 issues.
+- Windows MCP stdio smoke returned version `0.3.0`, 15 tools, the same 27/27 real `archive_scan`
+  counts, localized `docs_read` and `resources/read` results, `docs_check`/`registry_validate`
+  `ok: true`, `ping` `{}` and empty stderr.
+
+Safety: the sorted listing of the game's `d/` files (name, size, mtime; 111 files) had the same
+SHA-256 (`7f39e7253bed521e671fd4ebdf81585fe564a0936678ea7c4c3b48ed0889694f`) before and after the
+Linux and Wine runs. All extraction tests wrote to temporary directories outside the repository
+and game directory.
+
+Limits: translation checks are mechanical; no automated semantic-equivalence check or external
+native-speaker review was performed, and English remains authoritative. Wine is not native Windows;
+no GUI MCP/OpenCode client, game launch or in-game UNI2-IM runtime test was performed.
+
+**Confidence:** CONFIRMED (this project) for complete mirrors, checks and Linux/Windows-Wine test
+runs above; semantic equivalence of translations beyond structural/link checks is not independently
+verified.
 
 ---
 

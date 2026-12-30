@@ -4,6 +4,63 @@ All notable changes to Uni2-Mod_Doc are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses semantic versioning
 while in the 0.x foundation series.
 
+## [0.3.0] — 2026-12-30
+
+Completes the documentation set in Brazilian Portuguese and Spanish and records Windows Python
+under Wine verification. No new format knowledge, writers, pixel decoding, UNI2-IM runtime
+integration or game assets are added.
+
+### Added
+
+- **Complete documentation mirrors:** all 39 English pages under `docs/` now have Brazilian
+  Portuguese copies under `docs/pt-BR/` and Spanish copies under `docs/es/`, preserving headings,
+  code blocks, commands, paths, hashes and confidence labels.
+- **Localized policy documents:** `CONTRIBUTING.pt-BR.md`, `CONTRIBUTING.es.md`,
+  `SECURITY.pt-BR.md`, `SECURITY.es.md`, `ROADMAP.pt-BR.md`, `ROADMAP.es.md`,
+  `CHANGELOG.pt-BR.md`, `CHANGELOG.es.md`, plus updated `README.pt-BR.md` and `README.es.md`
+  matching the 0.3.0 English README.
+- **Skill reference translations:** `SKILL.pt-BR.md` and `SKILL.es.md` next to `SKILL.md` in all
+  four skills; the English `SKILL.md` remains the canonical file loaded by agents.
+- **Translation checks and tests:** `checks.check_translations` and skill translation checks in
+  `docs check` report missing, empty, untranslated or orphan mirrors (`missing_translation`,
+  `empty_translation`, `untranslated_translation`, `orphan_translation`,
+  `missing_skill_translation`, `empty_skill_translation`, `untranslated_skill_translation`).
+  New `tests/test_translations.py` adds four tests; suite grows to 34 tests (32
+  synthetic/repository + 2 opt-in real-game).
+- **Windows/Wine verification record (E-008):** Windows Python 3.13.5 under Wine 10 ran the
+  toolkit, real-game tests, CLI checks, the example script and the MCP stdio smoke test against
+  the installed `d/` read-only; translation and local check results are recorded in E-009.
+
+### Changed
+
+- `docs/` and root READMEs describe the 0.3.0 translation layout, `tests/test_translations.py`,
+  localized skill copies and the Wine verification.
+- `src/uni2_mod_doc/checks.py` validates translations and skill translation copies alongside
+  existing docs, registry, link and asset-hygiene checks.
+- MCP `docs_check` description mentions translation and skill-copy validation; MCP resources now
+  include localized docs and skill reference copies because they enumerate Markdown files.
+- Version bumped to `0.3.0` in `pyproject.toml` and `uni2_mod_doc.__version__`.
+
+### Verified in this release
+
+- All 34 tests pass locally with `UNI2_GAME_DIR` set; 32 pass and 2 skip without it (E-009).
+- `registry validate`, `docs check`, JSON validation, compileall and the MCP stdio smoke test pass;
+  CI runs on Python 3.11, 3.12 and 3.13.
+- Windows Python 3.13.5 under Wine 10 passed the 30-test 0.2.0 toolkit suite and real-game checks
+  (E-008), then the 34-test 0.3.0 suite both with and without `UNI2_GAME_DIR`, plus CLI, example
+  and MCP stdio checks (E-009); `d/` file names, sizes and mtimes were unchanged before and after
+  the runs.
+
+### Known limitations
+
+- Translation checks are mechanical (presence, non-empty, non-identical, link resolution); there
+  is no automated semantic-equivalence check or external native-speaker review.
+- Translators must keep mirrors in sync when English pages change; English remains authoritative.
+- Windows verification used Wine, not native Windows; no GUI MCP/OpenCode client, game launch or
+  in-game UNI2-IM add-on/File Mod runtime test was performed.
+- No writers, patchers, repackers, RLE/DDS encoders, pixel decoders, converters or runtime hooks.
+- `.ha6`, `.pal` and `fbxex` remain UNKNOWN with no tooling.
+
 ## [0.2.0] — 2026-12-30
 
 Adds a local stdio MCP server and four Agent Skills on top of the 0.1.0 foundation. No new format
@@ -134,3 +191,4 @@ tests, CI and documentation. No game assets are included.
 
 [0.1.0]: https://github.com/mistowest/Uni2-Mod_Doc/releases/tag/v0.1.0
 [0.2.0]: https://github.com/mistowest/Uni2-Mod_Doc/releases/tag/v0.2.0
+[0.3.0]: https://github.com/mistowest/Uni2-Mod_Doc/releases/tag/v0.3.0

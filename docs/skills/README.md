@@ -1,10 +1,10 @@
 # Skills
 
-**Status (0.2.0):** the repository ships four local Agent Skills under
-[`skills/`](../../skills). They encode workflows that are backed by the verified
-read-only implementation: archive research, PAT inspection, UNI2-IM add-on reference
-and contributing to this repository. No skill promises reconstruction, add-on runtime
-testing or capabilities that do not exist.
+**Status (since 0.2.0; reference translations in 0.3.0):** the repository ships four
+local Agent Skills under [`skills/`](../../skills). They encode workflows that are
+backed by the verified read-only implementation: archive research, PAT inspection,
+UNI2-IM add-on reference and contributing to this repository. No skill promises
+reconstruction, add-on runtime testing or capabilities that do not exist.
 
 Skills are plain Markdown instructions (`SKILL.md`) loaded on demand by an agent. They
 do not execute code, grant permissions or replace the tools: each skill names the
@@ -18,6 +18,12 @@ corresponding MCP tools and CLI commands.
 | [`uni2-pat-inspection`](../../skills/uni2-pat-inspection/SKILL.md) | Structural `.pat` inspection, validation, RLE/DDS summary and temporary DDS extraction. | `pat inspect/validate/extract-dds`, MCP `pat_*`, PAT/DDS docs. |
 | [`uni2-improvement-mod-addons`](../../skills/uni2-improvement-mod-addons/SKILL.md) | Answering UNI2-IM manifest/module/Lua/native/asset-pack/distribution questions and guiding add-on authoring. | Source-verified UNI2-IM docs pinned to commit `0fb16f9d8b8fee1d8dddbad1803f4929442a8f1b`, discrepancy log. |
 | [`uni2-mod-doc-contributor`](../../skills/uni2-mod-doc-contributor/SKILL.md) | Changing this repository: evidence, registry, docs, tests, MCP tools, skills. | Research methodology, registry contract, checks/tests, evidence log. |
+
+Each skill directory also contains Brazilian Portuguese and Spanish reference copies
+(`SKILL.pt-BR.md`, `SKILL.es.md`) for human readers; the agent loader reads the canonical
+`SKILL.md` (English). `docs check` requires both translated files and checks their links.
+The same skills are described in the localized documentation:
+[Português (Brasil)](../pt-BR/skills/README.md) and [Español](../es/skills/README.md).
 
 ## Discovery and installation
 
@@ -77,9 +83,9 @@ The MCP server also lists skill Markdown as read-only resources under
 
 `uni2-mod-doc docs check` runs the skill checks (`missing_skills_dir`, `missing_skill`,
 `skill_id_invalid`, `skill_frontmatter_missing`, `skill_description_missing`,
-`skill_body_empty`, and related codes) together with link and asset hygiene checks.
-`tests/test_skills.py` verifies the repository skills, the OpenCode config and the
-checker's rejection of malformed skills.
+`skill_body_empty`, `missing_skill_translation`, and related codes) together with link,
+translation completeness and asset hygiene checks. `tests/test_skills.py` verifies the
+repository skills, the OpenCode config and the checker's rejection of malformed skills.
 
 Skills are guidance, not a security boundary: an agent with file or shell access can
 still attempt unsafe actions. Permissions and sandboxing belong to the MCP/client

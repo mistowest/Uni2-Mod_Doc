@@ -1,8 +1,13 @@
 # Uni2-Mod_Doc Documentation
 
+**Languages:** English (this page) · [Português (Brasil)](pt-BR/README.md) · [Español](es/README.md)
+
 This directory is the knowledge base for UNDER NIGHT IN-BIRTH II Sys:Celes modding research.
 It accompanies the read-only `uni2-mod-doc` toolkit, the local MCP server and Agent Skills, and the
 resource-format registry in [`schemas/resource-formats/`](../schemas/resource-formats/registry.json).
+Every English page in this directory has a Brazilian Portuguese mirror under
+[`pt-BR/`](pt-BR/README.md) and a Spanish mirror under [`es/`](es/README.md); the table below
+links the English originals, and each localized index lists its own pages.
 
 **New here?** Read [Introduction → Project vision](introduction/project-vision.md), then
 [Research status](research/research-status.md) for what is actually known, and
@@ -24,6 +29,8 @@ rebuilt.
   hashes, counts and commands. Game files themselves are never committed.
 - "Extraction works" never means "reconstruction works". See
   [reconstruction/README.md](reconstruction/README.md).
+- The English page is authoritative; if a translation lags or conflicts, follow the English
+  source and update both mirrors (`docs check` requires the mirrors to exist and links to resolve).
 
 ## Map of the documentation
 
@@ -98,13 +105,17 @@ rebuilt.
 ## Documentation checks
 
 `uni2-mod-doc docs check --root .` verifies that required files and sections exist and are
-non-empty, that skills have valid IDs, frontmatter and instructions, that relative Markdown links
-resolve, that the registry and per-format metadata are consistent, and that no game-asset or binary
+non-empty, that skills have valid IDs, frontmatter, instructions and translated reference copies,
+that every English page under `docs/` has non-empty pt-BR and Spanish mirrors (and no orphan
+translations exist), that localized root policy docs exist, that relative Markdown links resolve,
+that the registry and per-format metadata are consistent, and that no game-asset or binary
 extensions are committed. It runs in CI and in the test suite.
 
 ## Contributing to the docs
 
-See [CONTRIBUTING.md](../CONTRIBUTING.md). In short: cite a source with a line number or an
-evidence-log entry, assign a confidence label, state the limits, and never paste game assets or
-large extracted data. Primary documentation is English; Portuguese (Brazil) and Spanish READMEs
-mirror the entry points.
+See [CONTRIBUTING.md](../CONTRIBUTING.md) ([pt-BR](../CONTRIBUTING.pt-BR.md) ·
+[es](../CONTRIBUTING.es.md)). In short: cite a source with a line number or an evidence-log entry,
+assign a confidence label, state the limits, and never paste game assets or large extracted data.
+English is the canonical documentation language; every English page must keep its Brazilian
+Portuguese (`docs/pt-BR/`) and Spanish (`docs/es/`) mirrors in sync, along with the localized root
+policy docs and skill reference translations.

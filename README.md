@@ -5,13 +5,15 @@ Evidence-based technical knowledge base and read-only research tooling for moddi
 [UNI2-Improvement-Mod](https://github.com/Zanaylo/UNI2-Improvement-Mod) (UNI2-IM).
 
 **Languages:** English (this file) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md)
+· **Full docs:** [Português (Brasil)](docs/pt-BR/README.md) · [Español](docs/es/README.md)
 
-> **Status: release 0.2.0.** On top of the 0.1.0 foundation, this release ships a local
-> stdio **MCP server** and four **Agent Skills** that expose only the verified, read-only
-> capabilities below. The repository documents and validates what has been verified directly
-> against the installed game and UNI2-IM source. There is still **no writer, patcher, repacker,
-> model converter, animation compiler or game-asset distribution**. See [ROADMAP.md](ROADMAP.md)
-> and [docs/research/research-status.md](docs/research/research-status.md).
+> **Status: release 0.3.0.** Complete documentation is now available in English, Brazilian
+> Portuguese and Spanish, including the technical pages, policy documents and skill reference
+> translations. Version 0.2.0 shipped a local stdio **MCP server** and four **Agent Skills** that
+> expose only the verified, read-only capabilities below; version 0.3.0 also records verification
+> of the toolkit and real-game tests on Windows Python 3.13.5 via Wine 10 (E-008). There is still
+> **no writer, patcher, repacker, model converter, animation compiler or game-asset distribution**.
+> See [ROADMAP.md](ROADMAP.md) and [docs/research/research-status.md](docs/research/research-status.md).
 
 ## What this project is
 
@@ -27,6 +29,10 @@ Evidence-based technical knowledge base and read-only research tooling for moddi
   **Agent Skills** under `skills/` for archive research, PAT inspection, UNI2-IM add-on reference
   and contributing to this repository. They wrap the same tested read-only operations; they do
   not add new formats or reconstruction capabilities.
+- **Full documentation translations:** every page under `docs/` has a Brazilian Portuguese mirror
+  under [`docs/pt-BR/`](docs/pt-BR/README.md) and a Spanish mirror under
+  [`docs/es/`](docs/es/README.md); `CONTRIBUTING`, `SECURITY`, `ROADMAP`, `CHANGELOG` and the
+  skill reference texts are also translated.
 
 ## What this project is not (yet)
 
@@ -58,6 +64,12 @@ Everything in this table is backed by evidence recorded in
 | UNI2-IM Lua API | Global `uni2` table with root functions and subtables; `MODDING_GUIDE.md` omits or misstates some entries | CONFIRMED (source) |
 | UNI2-IM manifests | `addon.ini` (`[Addon]`) and `mod.ini` (`[mod]`) keys and validation rules | CONFIRMED (source) |
 | `.ha6`, `.pal`, `fbxex` | Exist in the game; internal layout not verified by this project | UNKNOWN |
+
+Toolkit verification: the 34-test suite (32 synthetic/repository tests including translation
+checks, plus two real-game tests against the installed `d/`), CLI checks, the example script and
+an MCP stdio smoke test pass on Linux and on Windows Python 3.13.5 under Wine 10 (E-008, E-009).
+CI runs on Linux Python 3.11, 3.12 and 3.13. Native Windows and in-game UNI2-IM runtime behaviour
+were not tested by this project.
 
 ## Quick start
 
@@ -124,9 +136,9 @@ uni2-mod-doc registry validate --root .
 uni2-mod-doc docs check --root .
 ```
 
-`docs check` verifies required files and documentation sections, the four skills, internal
-Markdown links, the format registry and its per-format metadata, and rejects committed files with
-game-asset or binary extensions.
+`docs check` verifies required files and documentation sections, the four skills, complete
+pt-BR and Spanish translations of the documentation, internal Markdown links, the format registry
+and its per-format metadata, and rejects committed files with game-asset or binary extensions.
 
 ### Use the MCP server and Skills
 
@@ -167,30 +179,33 @@ repository.
 ## Repository map
 
 ```text
-README.md, README.pt-BR.md, README.es.md   entry points
-CONTRIBUTING.md, SECURITY.md               collaboration and vulnerability reporting
-ROADMAP.md, CHANGELOG.md, LICENSE          plan, history, MIT licence
-pyproject.toml                             package metadata (uni2-mod-doc 0.2.0)
+README.md, README.pt-BR.md, README.es.md   entry points (English, pt-BR, Spanish)
+CONTRIBUTING/SECURITY/ROADMAP/CHANGELOG    English policy docs + .pt-BR.md and .es.md mirrors
+LICENSE                                    MIT licence
+pyproject.toml                             package metadata (uni2-mod-doc 0.3.0)
 opencode.json                              registers ./skills for OpenCode
 src/uni2_mod_doc/                          read-only toolkit + MCP server (stdlib only)
   archive.py                               d/ index parser, scanner, safe extractor
   pat.py                                   PAniDataFile structural reader, RLE decoder, DDS extractor
   registry.py                              format registry loader and validator
-  checks.py                                repository documentation, skill and hygiene checks
+  checks.py                                docs, skills, translation and hygiene checks
   docs.py                                  path-safe Markdown list/search/read helpers
   mcp.py                                   stdio MCP server (JSON-RPC 2.0)
   cli.py, errors.py, issues.py             command line, exceptions, Issue model
-skills/                                    four Agent Skills (SKILL.md per skill)
+skills/                                    four Agent Skills (SKILL.md + pt-BR/es reference copies)
 schemas/resource-formats/                  registry.json + per-format metadata
 tests/                                     synthetic unit tests + opt-in game tests
 examples/                                  runnable read-only walkthrough
-docs/                                      knowledge base (start at docs/README.md)
+docs/                                      English knowledge base (start at docs/README.md)
+  pt-BR/, es/                              complete Brazilian Portuguese and Spanish mirrors
 .github/workflows/ci.yml                   tests, checks and MCP smoke test
 ```
 
 ## Documentation
 
-Start at [docs/README.md](docs/README.md). Highlights:
+Start at [docs/README.md](docs/README.md) (English), [docs/pt-BR/README.md](docs/pt-BR/README.md)
+or [docs/es/README.md](docs/es/README.md). Every page listed below is mirrored in both localized
+trees. Highlights:
 
 - **Introduction:** [project vision](docs/introduction/project-vision.md) ·
   [architecture](docs/introduction/project-architecture.md)
@@ -246,7 +261,8 @@ See [docs/research/research-methodology.md](docs/research/research-methodology.m
 - **Licence:** [MIT](LICENSE) for this repository. UNI2-IM is GPL-3.0 and is referenced, not
   copied. Third-party community tools are cited as leads only; their code and licences were not
   imported.
-- **Security:** see [SECURITY.md](SECURITY.md). Please report unsafe extraction paths or
-  validation bypasses privately.
-- **Contributing:** see [CONTRIBUTING.md](CONTRIBUTING.md). Evidence, confidence labels and
-  reproducible commands are required for every technical claim.
+- **Security:** see [SECURITY.md](SECURITY.md) ([pt-BR](SECURITY.pt-BR.md) ·
+  [es](SECURITY.es.md)). Please report unsafe extraction paths or validation bypasses privately.
+- **Contributing:** see [CONTRIBUTING.md](CONTRIBUTING.md) ([pt-BR](CONTRIBUTING.pt-BR.md) ·
+  [es](CONTRIBUTING.es.md)). Evidence, confidence labels and reproducible commands are required
+  for every technical claim.

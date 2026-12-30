@@ -29,8 +29,9 @@ implement a writer or converter.
   `PRAL` is a single byte; parts have UV, pivot, size and atlas ID.
 - **How to resolve:** controlled experiments (changing one field in a copy of a `.pat` loaded by
   the game via UNI2-IM's file override) with screenshots or logs, or cross-checking against other
-  French-Bread engine documentation where licences permit. Runtime experiments are out of scope
-  for read-only research on this host (no Windows runtime here).
+  French-Bread engine documentation where licences permit. Runtime experiments inside the game
+  remain out of scope for this repository's read-only toolkit (Windows Python runs under Wine are
+  covered in E-008, but no in-game behaviour was executed).
 - **Exit criterion:** documented semantics with experimental evidence per field, or explicit
   UNKNOWN status.
 

@@ -11,7 +11,7 @@ the format registry, the checks that keep them consistent, and the boundary with
 │   introduction/ research/ improvement-mod/ formats/ game-structure/     │
 │   extraction/ sprites/ palettes/ animation/ audio/ characters/ stages/   │
 │   reconstruction/ addon-development/ troubleshooting/ glossary/          │
-│   mcp/ skills/                                                           │
+│   mcp/ skills/  pt-BR/ es/ (complete localized mirrors)                  │
 ├──────────────────────────────────────────────────────────────────────────┤
 │ schemas/resource-formats/    machine-readable registry + metadata        │
 │   registry.json              id, confidence, tooling, spec path         │
@@ -23,7 +23,8 @@ the format registry, the checks that keep them consistent, and the boundary with
 │   docs.py  mcp.py            Markdown helpers, stdio MCP server          │
 │   cli.py  issues.py errors.py                                            │
 ├──────────────────────────────────────────────────────────────────────────┤
-│ skills/  opencode.json       four Agent Skills + OpenCode registration   │
+│ skills/  opencode.json       four Agent Skills, OpenCode registration,   │
+│                              SKILL.pt-BR.md / SKILL.es.md references     │
 ├──────────────────────────────────────────────────────────────────────────┤
 │ tests/  examples/  .github/workflows/ci.yml                              │
 │   synthetic fixtures, CLI/MCP tests, repo/skill checks, opt-in game tests│
@@ -47,9 +48,14 @@ the format registry, the checks that keep them consistent, and the boundary with
 - **Addon development, troubleshooting, glossary** are practical references.
 - **MCP and skills** document the local MCP server (tools, protocol, bounds, safety) and the four
   Agent Skills under `skills/`, which are validated by `docs check` and served as MCP resources.
+- **Localized mirrors** under `docs/pt-BR/` and `docs/es/` reproduce every English page in
+  Brazilian Portuguese and Spanish; root policy docs (`CONTRIBUTING`, `SECURITY`, `ROADMAP`,
+  `CHANGELOG`) and skill reference files (`SKILL.pt-BR.md`, `SKILL.es.md`) are translated too.
+  English remains authoritative if a translation lags or conflicts.
 
 Every page is expected to be non-empty and to link to the evidence behind it. `docs check`
-enforces presence, skill structure and link validity; human review enforces evidence quality.
+enforces presence, skill structure, translation completeness and link validity; human review
+enforces evidence quality and translation accuracy.
 
 ### 2. Resource-format registry (`schemas/resource-formats/`)
 
@@ -88,7 +94,7 @@ explicit rather than implicit.
 | `archive.py` | `ArchiveIndex` parser, `find`/`find_virtual`, `validate_entries`, `inspect_index_file`, `scan_game_dir`, `extract_entry`, `extract_virtual_path`. |
 | `pat.py` | `parse_pat`/`load_pat`, pattern/sprite/part/atlas structures, `rle_decode`, DDS header checks, `extract_dds`. |
 | `registry.py` | `load_registry`, `validate_registry`, `list_formats`, `get_format`. |
-| `checks.py` | `check_repository`: required files/sections, skills, links, registry, forbidden asset extensions. |
+| `checks.py` | `check_repository`: required files/sections, skills, translation completeness, links, registry, forbidden asset extensions. |
 | `docs.py` | Bounded, path-safe Markdown listing, search and read helpers for MCP tools and resources. |
 | `mcp.py` | Stdlib-only MCP server over stdio: JSON-RPC dispatch, 15 tools, resources, argument validation. |
 | `cli.py` | Argument parsing and JSON/text output for `archive`, `pat`, `registry`, `docs`, `mcp serve`. |
@@ -145,9 +151,12 @@ capabilities. Details: [MCP server](../mcp/README.md) and [Skills](../skills/REA
   codes, argument validation, message-size limit, resources, path traversal rejection and every
   tool against synthetic archive/PAT fixtures and the repository.
 - `tests/test_skills.py` verifies the four skills, `opencode.json` and skill-checker rejections.
+- `tests/test_translations.py` verifies translation completeness checks and the localized
+  documentation/test links.
 - `tests/test_real_game.py` is opt-in via `UNI2_GAME_DIR` (path to the game's `d/` folder) and
   skips otherwise. It scans the installation and, if present, extracts and validates
-  `grpdat/System/sys_combo00.pat` into a temporary directory.
+  `grpdat/System/sys_combo00.pat` into a temporary directory. The full suite, CLI and MCP stdio
+  checks were also run with Windows Python 3.13.5 under Wine 10 (E-008).
 - `examples/inspect_installation.py` demonstrates a read-only scan, extraction of a `.pat` to a
   temporary directory and PAT summary.
 - `.github/workflows/ci.yml` runs the test suite, `registry validate`, `docs check`, CLI smoke
@@ -164,6 +173,9 @@ capabilities. Details: [MCP server](../mcp/README.md) and [Skills](../skills/REA
 - skill issues: missing `skills/` directory or required skill, invalid kebab-case IDs, skill
   directories without `SKILL.md`, missing frontmatter `name`/`description`, over-long descriptions
   or empty instruction bodies;
+- translation issues: missing or empty pt-BR/Spanish mirrors for any English page under `docs/`,
+  missing localized root policy docs, orphan translated pages, or missing/empty `SKILL.pt-BR.md`
+  and `SKILL.es.md` files;
 - registry validation issues;
 - broken relative Markdown links (fenced code, inline code and external links are ignored);
 - committed files with game-asset or binary extensions (`.pat`, `.dds`, `.wav`, `.ogg`, `.ha6`,
@@ -198,6 +210,9 @@ To add a verified format:
 6. Add an MCP tool only when the underlying function, bounds, tests and docs exist; add or update a
    skill only when its workflow is backed by verified tools/docs. Run the full suite:
    `PYTHONPATH=src python3 -m unittest discover -s tests -t . -v`.
+7. When changing or adding an English documentation page, update the corresponding
+   `docs/pt-BR/` and `docs/es/` mirrors (and localized root docs/skill references when those
+   change); `docs check` enforces completeness and valid links.
 
 Writers, repackers and runtime hooks are intentionally not extension points of the 0.x line;
 they require a separate design that first proves round-trip compatibility.

@@ -7,9 +7,10 @@ untrusted binary files (game archive indexes, referenced archives and `PAniDataF
 files). This policy covers:
 
 - the Python package in `src/uni2_mod_doc/`, its CLI and the local MCP server (`mcp serve`);
-- the Agent Skills under `skills/` and their `SKILL.md` instructions;
-- repository checks that may run in CI;
-- documentation that could lead users to unsafe practices.
+- the Agent Skills under `skills/` and their `SKILL.md` instructions (plus reference
+  translations);
+- repository checks that may run in CI, including translation completeness checks;
+- documentation, including the pt-BR and Spanish mirrors, that could lead users to unsafe practices.
 
 It does **not** cover UNI2-Improvement-Mod, the game executable, or third-party community tools.
 Report issues in those projects to their respective maintainers.
@@ -88,5 +89,6 @@ public issues. See [CONTRIBUTING.md](CONTRIBUTING.md) and
 
 | Version | Supported |
 |---|---|
-| 0.2.x | Yes (current release, includes MCP server and Skills) |
-| 0.1.x | No (superseded; upgrade to 0.2.x) |
+| 0.3.x | Yes (current release, includes MCP server, Skills and complete pt-BR/es documentation) |
+| 0.2.x | No (superseded; upgrade to 0.3.x) |
+| 0.1.x | No (superseded; upgrade to 0.3.x) |

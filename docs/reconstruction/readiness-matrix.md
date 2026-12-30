@@ -5,9 +5,9 @@ separates **read/inspect**, **validate**, **extract** (byte copy), **decode** (t
 stream into its payload) and **write/reconstruct**. Readiness for writing is gated by the criteria
 in [README.md](README.md).
 
-**Snapshot:** `uni2-mod-doc` 0.2.0, 2026-12-30. No `write` or `reconstruct` flag is true in any
-registry metadata file, `reconstruction_implied` is `false` everywhere, and the 0.2.0 MCP tools
-and skills add no write/reconstruct surface.
+**Snapshot:** `uni2-mod-doc` 0.3.0, 2026-12-30. No `write` or `reconstruct` flag is true in any
+registry metadata file, `reconstruction_implied` is `false` everywhere, and the 0.2.0 MCP tools,
+skills and 0.3.0 localized documentation add no write/reconstruct surface.
 
 ## Registered formats
 

@@ -68,6 +68,19 @@ Status legend: **done** · **in progress** · **planned** · **not started / gat
 - [x] CI MCP stdio smoke test and documentation (`docs/mcp/`, `docs/skills/`, README quickstarts).
 - [x] CI green on Python 3.11, 3.12 and 3.13 (run 52792298162 for commit `19d1bc4`).
 
+## Phase 8 — Complete pt-BR and Spanish documentation (done in 0.3.0)
+
+- [x] Translate every English page under `docs/` into Brazilian Portuguese
+      (`docs/pt-BR/`) and Spanish (`docs/es/`), preserving structure, code blocks and confidence
+      labels.
+- [x] Add localized root policy documents (`*.pt-BR.md`, `*.es.md` for `CONTRIBUTING`, `SECURITY`,
+      `ROADMAP`, `CHANGELOG`) and update `README.pt-BR.md`/`README.es.md`.
+- [x] Add `SKILL.pt-BR.md` and `SKILL.es.md` reference copies for all four skills.
+- [x] Enforce translation completeness, non-empty/non-identical mirrors, orphan detection and
+      skill translation copies in `docs check`; add `tests/test_translations.py`.
+- [x] Record Windows Python 3.13.5 under Wine 10 verification (E-008) and translation/check run
+      (E-009).
+
 ## Next: deepen verified coverage (planned)
 
 These items are ordered by how directly they unblock reconstruction work, but each requires new
@@ -109,7 +122,7 @@ evidence first.
   explicit input bounds. No untested tools will be published. (The 0.2.0 MCP server and four
   skills are done; see Phase 7.)
 - **Examples and packaging** for verified workflows; no binary assets.
-- **Additional translations** of selected guides (pt-BR, es) kept in sync with English sources.
+- **Translation maintenance:** keep the complete pt-BR and Spanish mirrors in sync with every English change; native-speaker review is welcome.
 
 ## Explicitly out of scope for now
 

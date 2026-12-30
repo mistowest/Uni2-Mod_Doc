@@ -1,6 +1,6 @@
 # Sources
 
-This page lists the sources used through release 0.2.0 and how each is treated. For the
+This page lists the sources used through release 0.3.0 and how each is treated. For the
 evidence drawn from them, see [evidence-log.md](evidence-log.md).
 
 ## 1. UNI2-Improvement-Mod (primary integration target)
@@ -59,7 +59,7 @@ independently verified):
 
 ## 3. This project
 
-- `uni2-mod-doc` 0.2.0, commit recorded in the repository history.
+- `uni2-mod-doc` 0.2.0/0.3.0, commits recorded in the repository history.
 - Synthetic fixtures in `tests/fixtures.py` (constructed from documented layouts, not game data).
 - Real-file verification outputs kept outside the repository under `/tmp/opencode/verify` on the
   research machine; hashes recorded in [evidence-log.md](evidence-log.md).

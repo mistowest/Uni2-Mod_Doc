@@ -6,8 +6,8 @@ writes to a path you choose.
 
 **Confidence:** CONFIRMED (this project) — the behaviours below are implemented in
 `src/uni2_mod_doc/archive.py`, `src/uni2_mod_doc/pat.py`, `src/uni2_mod_doc/cli.py` and the MCP
-tools in `src/uni2_mod_doc/mcp.py`, and covered by synthetic tests plus real-file runs (evidence-log
-E-004, E-006, E-007).
+tools in `src/uni2_mod_doc/mcp.py`, and covered by synthetic tests plus real-file runs on Linux
+and on Windows Python 3.13.5 under Wine 10 (evidence-log E-004, E-006, E-007, E-008).
 
 > **Extraction is not reconstruction.** Getting a file or texture out of the game says nothing
 > about whether the game will accept a modified or rebuilt version. See
