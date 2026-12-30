@@ -55,12 +55,12 @@ afirmaciones de documentación salvo cuando se verifican de forma independiente)
   Linux.
 - **Manifiesto:** `appmanifest_2076010.acf` — `buildid 26038165`, `StateFlags 4`,
   `SizeOnDisk 16,468,879,529`.
-- **Ejecutable:** `uni2.exe` — 6.921.216 bytes, SHA-256
+- **Ejecutable:** `uni2.exe` — 6,921,216 bytes, SHA-256
   `0c3e86429ff1239f98eed1570fb90139a79bac3484de684e228927b30ce4d2ba`, PE machine `0x14c` (x86),
   TimeDateStamp `0x6ad1f4af`, SizeOfImage `0x44e5000`. Estos valores de sello y tamaño de imagen
   coinciden con las constantes de versión soportadas de UNI2-IM (`src/Core/info.h:17-19`,
   "Ver.0.10.0").
-- **Directorio de datos `d/`:** 111 archivos, 16.262.962.472 bytes; 27 archivos de índice válidos que
+- **Directorio de datos `d/`:** 111 archivos, 16,262,962,472 bytes; 27 archivos de índice válidos que
   referencian 27 archivos. Véase [evidence-log.md](evidence-log.md) E-002/E-003 y
   [data-archive-index.md](../formats/data-archive-index.md).
 - **Cómo se trata:** evidencia primaria para hechos del juego. Aquí solo se registran hashes,

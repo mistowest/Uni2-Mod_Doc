@@ -25,8 +25,8 @@ Para reconstruir un recurso hay que conocer al menos cinco cosas:
    compatibilidad de ida y vuelta (decodificar → codificar → decodificar, e idealmente comparación
    byte a byte cuando el formato lo permita) debe probarse.
 4. **Aceptación en runtime.** El juego debe cargar el archivo reconstruido sin bloquearse y mostrar
-   el resultado buscado. Esto exige pruebas de runtime en Windows con UNI2-IM o una copia del juego,
-   que esta base no realizó.
+   el resultado buscado. Esto exige pruebas de runtime controladas con UNI2-IM o una copia del
+   juego, que esta base no realizó.
 5. **Distribución segura.** Incluso un archivo técnicamente válido debe respetar los derechos de
    autor y la política de no incluir assets del proyecto. Las herramientas pueden operar sobre
    archivos aportados por el usuario; el repositorio no debe contener recursos del juego.

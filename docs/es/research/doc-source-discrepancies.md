@@ -108,7 +108,7 @@ exhaustivo.
 | Lado | Evidencia |
 |---|---|
 | Guía | `MODDING_GUIDE.md:317-320` dice que pegar un enlace de Google Drive instala un paquete de varios add-ons "de uma só vez". |
-| Fuente | Los descargas directas/de Drive están soportadas (`AddonStore.cpp:733-782,1205-1287`) y los ZIP de varios add-ons se detectan, pero todo archivo directo/de Drive dispara la advertencia "Direct archive download without a signed release manifest or SHA-256 checksum" y exige confirmación del usuario; el archivo debe ser un ZIP. |
+| Fuente | Las descargas directas/de Drive están soportadas (`AddonStore.cpp:733-782,1205-1287`) y los ZIP de varios add-ons se detectan, pero todo archivo directo/de Drive dispara la advertencia "Direct archive download without a signed release manifest or SHA-256 checksum" y exige confirmación del usuario; el archivo debe ser un ZIP. |
 
 ## D-12 — Afirmaciones de formato de la wiki de UNI2-IM: partes verificadas e incógnitas restantes
 

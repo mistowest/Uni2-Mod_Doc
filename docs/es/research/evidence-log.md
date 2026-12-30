@@ -436,16 +436,16 @@ Contenido completado:
 Comandos y resultados en Linux (Python 3.13.5):
 
 - `PYTHONPATH=src python3 -m unittest discover -s tests -t . -v` → **34 pruebas**: 32 pruebas
-  sintéticas/de repositorio pasan, 2 pruebas opcionales de juego real se omiten, `OK` (0,623 s).
+  sintéticas/de repositorio pasan, 2 pruebas opcionales de juego real se omiten, `OK` (0.623 s).
 - `UNI2_GAME_DIR="<game>/d" PYTHONPATH=src python3 -m unittest discover -s tests -t . -v` → **34
-  pruebas, todas pasan**, `OK` (0,916 s).
+  pruebas, todas pasan**, `OK` (0.916 s).
 - `PYTHONPATH=src python3 -m uni2_mod_doc --version` → `uni2-mod-doc 0.3.0`;
   `registry validate --root .` → `registry OK`; `docs check --root .` → `docs check OK`;
   `python3 -m compileall -q src tests examples` sin errores; los 9 archivos JSON de
   `schemas/resource-formats/` más `opencode.json` se analizan correctamente.
 - Prueba rápida MCP stdio (`mcp serve --root .`): `initialize` devolvió versión `0.3.0` y 15
-  herramientas; `archive_scan` en el `d/` real devolvió 27/27 índices válidos, 1.126 carpetas,
-  20.188 entradas y sin errores/avisos; `docs_search`/`docs_read` resolvieron docs en inglés y
+  herramientas; `archive_scan` en el `d/` real devolvió 27/27 índices válidos, 1,126 carpetas,
+  20,188 entradas y sin errores/avisos; `docs_search`/`docs_read` resolvieron docs en inglés y
   localizados; `resources/read` devolvió `uni2://docs/es/README.md` y
   `uni2://skills/uni2-pat-inspection/SKILL.es.md`; `docs_check` y `registry_validate` devolvieron
   `ok: true`; `ping` devolvió `{}`; stderr vacío.
@@ -453,15 +453,15 @@ Comandos y resultados en Linux (Python 3.13.5):
 Python 3.13.5 de Windows bajo Wine 10 (mismo entorno que E-008):
 
 - `wine python.exe -m unittest discover -s tests -t . -v` sin `UNI2_GAME_DIR` → **34 pruebas**, 32
-  pruebas sintéticas/de repositorio pasan, 2 pruebas de juego real se omiten, `OK` (6,887 s).
+  pruebas sintéticas/de repositorio pasan, 2 pruebas de juego real se omiten, `OK` (6.887 s).
 - El mismo comando con `UNI2_GAME_DIR` apuntando al `d/` del juego en `Z:` de solo lectura → **34
-  pruebas, todas pasan**, `OK` (8,080 s), incluidas MCP stdio en subproceso real de Windows,
+  pruebas, todas pasan**, `OK` (8.080 s), incluidas MCP stdio en subproceso real de Windows,
   comprobaciones de traducción/skills y las dos pruebas de juego real.
 - `wine python.exe -m uni2_mod_doc --version` → `uni2-mod-doc 0.3.0`; `docs check --root .` →
   `docs check OK`; `registry validate --root .` → `registry OK`.
 - `wine python.exe examples/inspect_installation.py 'Z:\...\d'` → 111 archivos, 27/27 índices
-  válidos, 1.126 carpetas, 20.188 entradas; extraído `grpdat\System\sys_combo00.pat` (550.550 bytes,
-  SHA-256 `d0cf4655b22b7170f81ef1114c8ca903e80f25f3b7ca4b940dfdef3026ee99a2`), 795 patrones, 2.082
+  válidos, 1,126 carpetas, 20,188 entradas; extraído `grpdat\System\sys_combo00.pat` (550,550 bytes,
+  SHA-256 `d0cf4655b22b7170f81ef1114c8ca903e80f25f3b7ca4b940dfdef3026ee99a2`), 795 patrones, 2,082
   sprites, 198 partes, 3 atlas RLE, 0 problemas.
 - La prueba rápida MCP stdio de Windows devolvió versión `0.3.0`, 15 herramientas, los mismos
   recuentos de `archive_scan` real 27/27, resultados localizados de `docs_read` y `resources/read`,
@@ -486,22 +486,22 @@ comprobaciones estructurales/de enlaces no está verificada de forma independien
 
 ## E-010 — Correlaciones de los campos extra del índice de archivos (2026-12-30)
 
-Alcance: análisis estadístico de solo lectura de los 27 archivos de índice instalados (1.126
-carpetas, 20.188 entradas; véase E-003) mediante un script de investigación externo. Solo se
+Alcance: análisis estadístico de solo lectura de los 27 archivos de índice instalados (1,126
+carpetas, 20,188 entradas; véase E-003) mediante un script de investigación externo. Solo se
 registraron relaciones agregadas; no se modificó ningún archivo del juego.
 
 - El dword de cabecera en +8 es igual tanto al tamaño del archivo de archivo referenciado como a la
-  suma de tamaños de entrada en 27/27 índices (rango 124 – 2.046.465.225 bytes).
+  suma de tamaños de entrada en 27/27 índices (rango 124 – 2,046,465,225 bytes).
 - El dword de carpeta en +4 es igual al recuento acumulado de entradas anterior a esa carpeta en
-  1.126/1.126 carpetas.
+  1,126/1,126 carpetas.
 - El dword de carpeta en +8 sigue `u2[0] = 0; u2[i] = (u2[i-1] + start_offset_i) mod 2^32`, donde
-  `start_offset_i` es la suma de tamaños de entrada en carpetas anteriores, en 1.126/1.126
+  `start_offset_i` es la suma de tamaños de entrada en carpetas anteriores, en 1,126/1,126
   carpetas.
 - Las regiones de entrada de carpeta son contiguas, sin huecos ni solapamientos en todos los
   índices; la primera carpeta empieza en el desplazamiento 0 del archivo en 27/27 índices.
 - Grupos de carpetas exactamente duplicadas: 0. Grupos de colisión de sufijo: 210 (tamaños de grupo:
   2→4, 9→147, 10→2, 18→29, 29→28). Ocho árboles con prefijo de idioma (`___English` …
-  `___T_Chinese`) tienen 73 carpetas cada uno. 1.239 nombres de archivo aparecen en más de una
+  `___T_Chinese`) tienen 73 carpetas cada uno. 1,239 nombres de archivo aparecen en más de una
   carpeta (más frecuente: `winmes.csv`, 224).
 - `field0` de la entrada (siempre 0) y `field4` (a menudo un tamaño de superficie DDS) siguen sin
   interpretar.
@@ -514,14 +514,14 @@ registraron relaciones agregadas; no se modificó ningún archivo del juego.
 
 ## E-011 — Censo completo de `.pat` y extensiones del parser (2026-12-30)
 
-Alcance: las 591 entradas `.pat` de archivo (1.689.309.167 bytes) se extrajeron de una en una a
+Alcance: las 591 entradas `.pat` de archivo (1,689,309,167 bytes) se extrajeron de una en una a
 memoria/almacenamiento temporal y se analizaron en solo lectura con el parser PAT del kit más las
 extensiones 0.4.0 (`PANA` opcional, payload `PRAS`, tamaños de referencia `PPTE`/`PGTE`). Solo
 recuentos agregados; no se envía contenido `.pat` al repositorio.
 
 Totales del censo:
 
-- 591/591 archivos analizados con **0 problemas**; 78.422 patrones, 675.695 sprites, 93.938 partes y
+- 591/591 archivos analizados con **0 problemas**; 78,422 patrones, 675,695 sprites, 93,938 partes y
   911 atlas; 911/911 atlas tienen cabecera DDS válida; 480 atlas directos + 431 RLE; los 431 atlas
   RLE decodificaron exactamente a `plainLen` y consumieron su flujo.
 - Formatos de atlas: numérico `21` = 583, `DXT5` = 318, `DXT1` = 10.
@@ -532,23 +532,23 @@ Totales del censo:
   - `data\_csel\csel_chr007.pat` y `grpdat\Network\new\avater\ava_chr007.pat` (idénticos byte a
     byte, SHA-256 `fb9803d4b4cf2e86aafdbddd4ade880c8a0f4743ac7729a8cf9423c7fa6d44fb`): 3 sin nombre
     cada uno de 725 patrones, 600 partes, 1 atlas.
-- Payload `PRAS` (dos i32 en +4/+8): 1.772 apariciones — 882 en cada uno de
+- Payload `PRAS` (dos i32 en +4/+8): 1,772 apariciones — 882 en cada uno de
   `data\_coloredit\edit_chr027.pat` y `data\chr027\chr027.pat`, 4 en cada uno de
   `data\_coloredit\edit_chr020.pat` y `data\chr020\chr020.pat`. Pares de payload: `(0,-100)` 868,
   `(0,-200)` 852, `(0,-110)` 16, `(0,-10)` 8, `(0,-114)` 8, `(0,-115)` 8, `(0,-50)` 4,
   `(0,-55)` 4, `(0,-57)` 4.
-- `PPTE` (tamaño de referencia de la parte, dos u16 en +4) presente en 93.938/93.938 partes; rango
-  de dimensión 32–2.048, ninguna dimensión cero. Pares más frecuentes: 1024×1024 (56.672), 2048×2048
-  (19.545), 512×512 (8.137), 2048×1024 (5.842), 512×256 (1.295), 1024×2048 (908), 1024×512 (733),
+- `PPTE` (tamaño de referencia de la parte, dos u16 en +4) presente en 93,938/93,938 partes; rango
+  de dimensión 32–2,048, ninguna dimensión cero. Pares más frecuentes: 1024×1024 (56,672), 2048×2048
+  (19,545), 512×512 (8,137), 2048×1024 (5,842), 512×256 (1,295), 1024×2048 (908), 1024×512 (733),
   256×256 (543), 128×128 (228). `PGTE` presente en 911/911 atlas; más frecuentes: 1024×1024 (298),
   512×256 (253), 512×512 (177), 256×256 (57), 2048×2048 (55), 128×128 (38), 2048×1024 (26).
 - Nombres de patrón duplicados: 25 archivos, 150 apariciones extra. Referencias sprite→parte
-  ausentes: 0. Referencias de atlas `PPTP` no nulas: 88.082, de las cuales 64.891 (73,67%) apuntan a
+  ausentes: 0. Referencias de atlas `PPTP` no nulas: 88,082, de las cuales 64,891 (73.67%) apuntan a
   un ID de atlas no embebido en el mismo archivo; 543 archivos tienen al menos una de esas
   referencias, 44 archivos tienen todas las referencias embebidas; se observaron 121 IDs de atlas
   ausentes distintos y 20 IDs presentes distintos.
 - Relación de tamaño `PPSS`: `width == (PPUV.w * PPTE.width) // 256` y la fórmula equivalente para
-  altura se cumplen para 93.915/93.938 partes (99,976%). Discrepancias: 14 anchura, 21 altura, 12
+  altura se cumplen para 93,915/93,938 partes (99.976%). Discrepancias: 14 anchura, 21 altura, 12
   ambas (23 partes en la unión; 8 grupos deduplicados). Solo IDs de parte afectados: 117, 120, 121,
   123, 124, 175, 390, 393, 756; rutas en `grpdat\CSel\csel00.pat` en los 8 árboles de idioma y base,
   archivos `data\_coloredit` / `data` para `chr012` (6 partes cada uno) y `chr019` (1 parte cada
@@ -575,17 +575,17 @@ compartida de atlas y los 8 grupos atípicos de `PPSS`.
 
 ## E-012 — Sondeo `.cg` BMP Cutter3 (2026-12-30)
 
-Alcance: las 112 entradas `.cg` de archivo (1.769.872.720 bytes; mín. 465.712, máx. 143.221.416),
+Alcance: las 112 entradas `.cg` de archivo (1,769,872,720 bytes; mín. 465,712, máx. 143,221,416),
 análisis agregado de solo lectura; ninguna imagen ni paleta exportada al repositorio.
 
 - Las 112 empiezan con la firma `BMP Cutter3`. El desplazamiento de la tabla de cabecera es
   `0x2014`; el recuento de páginas es `u32@0x2014`, el recuento de alineamientos `u32@0x201c`, el
   recuento de imágenes `u32@0x2020` (8212 decimal = `0x2014`).
-- Familias: `_coloredit`/otras 28 archivos (19.959.448 B; 309 páginas, 133 imágenes, 4.394
-  alineamientos), `_csel` 28 (34.572.440 B; 528/495/9.004), `chr` 28 (1.636.933.352 B;
-  24.801/20.819/434.158), `avater` 28 (78.407.480 B; 1.192/1.181/20.670). Totales: 26.830 páginas,
-  22.628 imágenes, 468.226 alineamientos.
-- Las 22.628 imágenes tienen `typeId 0` y 8 bpp; todos los valores de anchura, altura, X de origen y
+- Familias: `_coloredit`/otras 28 archivos (19,959,448 B; 309 páginas, 133 imágenes, 4,394
+  alineamientos), `_csel` 28 (34,572,440 B; 528/495/9,004), `chr` 28 (1,636,933,352 B;
+  24,801/20,819/434,158), `avater` 28 (78,407,480 B; 1,192/1,181/20,670). Totales: 26,830 páginas,
+  22,628 imágenes, 468,226 alineamientos.
+- Las 22,628 imágenes tienen `typeId 0` y 8 bpp; todos los valores de anchura, altura, X de origen y
   Y de origen del alineamiento son múltiplos de 32 (y 16); colisiones de celda de 16 píxeles = 0;
   errores de análisis = 0; la paleta embebida es no nula en 112/112 archivos.
 - Fuente UNI2-IM: `src/Game/Customize/CgImage.cpp:15-25,70-135,380-459,470-505,546+` (estructuras de
@@ -602,38 +602,38 @@ parser al kit.
 Alcance: sondeo agregado de solo lectura de entradas `.lst`, `.csv`, `.txt`, `.json`, `.dat`,
 `.bmp`, `.png`, `.ini` y `.fnt`. Los contenidos no se reproducen en el repositorio.
 
-- **`.lst`**: 170 archivos, 17.673.872 B (mín. 328, máx. 179.144); familias `data_effect` 2,
+- **`.lst`**: 170 archivos, 17,673,872 B (mín. 328, máx. 179,144); familias `data_effect` 2,
   `_coloredit` 28, `_csel` 28, `data_chr` 84, `avater` 28. En 168/170 archivos el primer u32 LE es
-  igual al número de ranuras de nombre `.bmp` de 32 bytes rellenas de NUL (64.266 ranuras en
-  total). Dos archivos de recuento cero (`data\effect.LST`, `data\effect_temp.LST`, 128.008 B cada
+  igual al número de ranuras de nombre `.bmp` de 32 bytes rellenas de NUL (64,266 ranuras en
+  total). Dos archivos de recuento cero (`data\effect.LST`, `data\effect_temp.LST`, 128,008 B cada
   uno) tienen cuerpos distintos. El resto del diseño del cuerpo es **UNKNOWN**.
-- **`.csv`**: 1.785 archivos, 6.756.633 B (mín. 5, máx. 510.662); familias de idioma `jp` 145 más
+- **`.csv`**: 1,785 archivos, 6,756,633 B (mín. 5, máx. 510,662); familias de idioma `jp` 145 más
   8 idiomas × 205. Codificaciones: ASCII 290, cp932 76, cp1252 805, cp949 204, cp950 204, gb18030
   205, UTF-8 1 (`System\str_jp\Utf8.csv`). 12 archivos en carpetas de idioma no JP recurren a cp932
   (inglés 6; alemán, coreano, español, italiano, francés y T_Chinese 1 cada uno; rutas registradas
-  en el JSON de investigación externo). Finales de línea CRLF 1.778 / ninguno 7; 70.475 registros y
-  372.968 campos; 1.618 archivos contienen comillas y 1.587 saltos de línea embebidos.
-- **`.txt`**: 924 archivos, 8.794.192 B; categorías otras 781, `bgm.txt` 1, manifiestos de proyecto
+  en el JSON de investigación externo). Finales de línea CRLF 1,778 / ninguno 7; 70,475 registros y
+  372,968 campos; 1,618 archivos contienen comillas y 1,587 saltos de línea embebidos.
+- **`.txt`**: 924 archivos, 8,794,192 B; categorías otras 781, `bgm.txt` 1, manifiestos de proyecto
   113, listas SE de personaje 28, lista SE normal 1. Codificaciones cp932 687 / ASCII 198 / UTF-8
   39; CRLF 895 / sin EOL 29. Los 113 manifiestos de proyecto (112 archivos por personaje más
   `data\effect.txt`) contienen 347 referencias de archivo, todas resolviendo sin distinguir
   mayúsculas: `.ha6` 170, `.pat` 65, `.cg` 112; 319 directas y 28 relativas al padre.
-- **Listas de audio**: 28 archivos `chrNNN_se_list.txt` (9.972 líneas) contienen 84 llamadas
-  `Path.append(` (3 por archivo, todas asociadas a `Status.resize`) y 5.791 atributos `file=`;
-  `se\normal_se_list.txt` tiene 14.619 B, 229 líneas, 0 `Path.append(`, 3 atributos `file=` y 11
-  líneas de comentario. Combinado: 29 listas, 10.201 líneas, 5.794 atributos `file=`.
-- **`Bgm\bgm.txt`**: 4.865 B, 291 líneas CRLF, cp932; apariciones de claves `File` 52, `IsLoop` 52,
+- **Listas de audio**: 28 archivos `chrNNN_se_list.txt` (9,972 líneas) contienen 84 llamadas
+  `Path.append(` (3 por archivo, todas asociadas a `Status.resize`) y 5,791 atributos `file=`;
+  `se\normal_se_list.txt` tiene 14,619 B, 229 líneas, 0 `Path.append(`, 3 atributos `file=` y 11
+  líneas de comentario. Combinado: 29 listas, 10,201 líneas, 5,794 atributos `file=`.
+- **`Bgm\bgm.txt`**: 4,865 B, 291 líneas CRLF, cp932; apariciones de claves `File` 52, `IsLoop` 52,
   `LoopPos` 52, `Volume` 1; 16 líneas de comentario; ninguna mención a `.ogg` o `.wav`. Los
   comentarios y valores en japonés no se reproducen aquí ni en ninguna página del repositorio.
-- **`.json`**: 29 archivos, todos llamados `bg.fbx.json`, 400.797.525 B (mín. 798.352, máx.
-  27.205.095); clave de nivel superior `fbxex` en 29/29; todos analizan como JSON (detalles en
+- **`.json`**: 29 archivos, todos llamados `bg.fbx.json`, 400,797,525 B (mín. 798,352, máx.
+  27,205,095); clave de nivel superior `fbxex` en 29/29; todos analizan como JSON (detalles en
   E-017).
-- **`.dat`**: 1.340 archivos, 1.388.078 B (270–2.988 B), todos bajo `grpdat\tutorial\chrNNN`;
-  primeros 8 bytes `0100000008000000` en 1.340/1.340.
-- **`.bmp`**: 56 archivos, todos 3.382 B, 48×48 8 bpp, bajo `grpdat\Network\dot_face`.
-- **`.png`**: 12 archivos, 9.460.411 B; 9 bajo `BattleRes\talk\st_bg`, 1 en cada uno de `bg\bg007`,
+- **`.dat`**: 1,340 archivos, 1,388,078 B (270–2,988 B), todos bajo `grpdat\tutorial\chrNNN`;
+  primeros 8 bytes `0100000008000000` en 1,340/1,340.
+- **`.bmp`**: 56 archivos, todos 3,382 B, 48×48 8 bpp, bajo `grpdat\Network\dot_face`.
+- **`.png`**: 12 archivos, 9,460,411 B; 9 bajo `BattleRes\talk\st_bg`, 1 en cada uno de `bg\bg007`,
   `bg\bg012`, `grpdat\System`.
-- **`.ini`**: 43 archivos, 359.342 B; **`.fnt`**: 33 archivos, 4.590.230 B, todos empezando con
+- **`.ini`**: 43 archivos, 359,342 B; **`.fnt`**: 33 archivos, 4,590,230 B, todos empezando con
   `BMF`.
 
 **Confianza:** CONFIRMED (este proyecto) para recuentos, codificaciones, finales de línea y
@@ -644,19 +644,19 @@ añade ningún parser al kit para estas extensiones.
 
 ## E-014 — Sondeo de `.pal` y PNG `BasePals` (2026-12-30)
 
-Alcance: las 114 entradas `.pal` (133.136 B cada una) y los 30 PNG `BasePals` distribuidos
+Alcance: las 114 entradas `.pal` (133,136 B cada una) y los 30 PNG `BasePals` distribuidos
 (análisis agregado de solo lectura; assets no copiados al repositorio).
 
-- `.pal`: cada archivo tiene 133.136 B con cabecera `(65535, 1, 0, 130)` y 130 bloques de 1.024 B
-  (14.820/14.820 bloques no nulos). Cada bloque tiene 256 entradas de 4 bytes; alfa es 255 en todas
+- `.pal`: cada archivo tiene 133,136 B con cabecera `(65535, 1, 0, 130)` y 130 bloques de 1,024 B
+  (14,820/14,820 bloques no nulos). Cada bloque tiene 256 entradas de 4 bytes; alfa es 255 en todas
   las entradas. Hay 29 grupos SHA-256 únicos (28 grupos de 4 copias más `chr027_p1` en 2 copias).
   Recuentos de bloques únicos por archivo: 40 bloques en 106 archivos, 67 en 4 archivos `chr008`, 79
   en 4 archivos `chr010`. El diseño común de la cola (bloques 0, 1–39, 0) se cumple en 106/114
   archivos; las 8 discrepancias son exactamente los archivos `chr008`/`chr010` en cuatro carpetas
   cada uno.
-- PNG `BasePals`: 30 archivos (`chr000`–`chr027`, `chr027_p1`, `chr027_p1_v1`), 88.769–163.665 B,
-  todos 1.500×1.300 indexados de 8 bits (tipo de color 3), `PLTE` 768 B, `tRNS` 1 B (`00`), 256
-  índices distintos, fracción de píxeles cero 0,3139–0,6444, 0 errores de CRC. Recuentos de chunks:
+- PNG `BasePals`: 30 archivos (`chr000`–`chr027`, `chr027_p1`, `chr027_p1_v1`), 88,769–163,665 B,
+  todos 1,500×1,300 indexados de 8 bits (tipo de color 3), `PLTE` 768 B, `tRNS` 1 B (`00`), 256
+  índices distintos, fracción de píxeles cero 0.3139–0.6444, 0 errores de CRC. Recuentos de chunks:
   `IHDR` 30, `sBIT` 26, `PLTE` 30, `tRNS` 30, `pHYs` 29, `iTXt` 3, `IDAT` 429, `eXIf` 3, `IEND`
   30. Los 29 chunks `pHYs` son 3780×3780 unidad 1; `sBIT` es `(8,8,8)` en 26; `iTXt` aparece en
   `chr000`, `chr007`, `chr020` (marcador de Photoshop en XMP de `chr007`/`chr020`); `eXIf` tiene
@@ -679,14 +679,14 @@ intercambio de paletas y cómo consume el motor `.pal` o PNG. Los metadatos de r
 ## E-015 — Sondeo agregado de repeticiones (2026-12-30)
 
 Alcance: 918 archivos `.rep` bajo `UNI2-IM/Replays` (908 en la raíz, 3 y 7 en subdirectorios
-fechados), 3.232.240 B en total (mín. 1.693, máx. 9.750). Solo se registraron contadores agregados;
+fechados), 3,232,240 B en total (mín. 1,693, máx. 9,750). Solo se registraron contadores agregados;
 no se almacenaron nombres, identificadores de jugador ni registros.
 
-- Magic del contenedor `UNI2IMRP` versión 3 en 918/918; tamaño de registro 31.368 en 918/918; bloque
+- Magic del contenedor `UNI2IMRP` versión 3 en 918/918; tamaño de registro 31,368 en 918/918; bloque
   de nombre de 128 bytes presente en 918/918; descompresión zlib/deflate correcta 918/918 y tamaño
   descomprimido coincidente 918/918; errores de decodificación de registro = 0.
-- Histograma de versión interna: 101 = 895, 100 = 8, 0 = 15. Tamaños de payload 7.584–26.752 B, total
-  10.327.920 B. Indicador bloqueado 0 en 918/918; ganador 0 = 489, 1 = 429. Magic del payload
+- Histograma de versión interna: 101 = 895, 100 = 8, 0 = 15. Tamaños de payload 7,584–26,752 B, total
+  10,327,920 B. Indicador bloqueado 0 en 918/918; ganador 0 = 489, 1 = 429. Magic del payload
   `MBTLReplayFile\0\0` en 918/918; inicio de registro compacto U2CR = 0. El histograma de personajes
   cubrió IDs 0–27 solo en agregado.
 - Fuente UNI2-IM: `src/Game/Replays/ReplayRecord.h:8-35`,
@@ -701,16 +701,16 @@ ningún parser ni extractor de repeticiones.
 
 ## E-016 — Sondeo de DDS sueltos y comprobación de `DdsImage.cpp` (2026-12-30)
 
-Alcance: las 2.809 entradas `.dds` sueltas de archivo (7.119.518.448 B; mín. 160, máx. 21.233.792),
+Alcance: las 2,809 entradas `.dds` sueltas de archivo (7,119,518,448 B; mín. 160, máx. 21,233,792),
 sondeo de solo lectura de cabecera/payload; solo agregado.
 
-- 2.809/2.809 empiezan con `DDS `, tamaño de cabecera 124 y tamaño de pixel-format 32. Formatos:
-  ARGB32 sin comprimir 1.856, `DXT5` 488, `DXT1` 443, `DXT3` 22. Flags: `0x100f` 1.833, `0x81007`
-  936, `0x1007` 25, `0xa1007` 15. Profundidad: 1 en 2.070, 0 en 739. Recuentos de mipmap: 1 en
-  2.056, 0 en 738, 10 en 11, 9 en 3, 7 en 1. Caps: `0x1000` 2.790, `0x401008` 15, `0x1002` 4;
+- 2,809/2,809 empiezan con `DDS `, tamaño de cabecera 124 y tamaño de pixel-format 32. Formatos:
+  ARGB32 sin comprimir 1,856, `DXT5` 488, `DXT1` 443, `DXT3` 22. Flags: `0x100f` 1,833, `0x81007`
+  936, `0x1007` 25, `0xa1007` 15. Profundidad: 1 en 2,070, 0 en 739. Recuentos de mipmap: 1 en
+  2,056, 0 en 738, 10 en 11, 9 en 3, 7 en 1. Caps: `0x1000` 2,790, `0x401008` 15, `0x1002` 4;
   caps2/3/4 todos 0.
-- La longitud del payload coincide con la superficie base (2.794) o con la cadena completa de
-  mipmaps (15) en los 2.809 archivos; discrepancias = 0.
+- La longitud del payload coincide con la superficie base (2,794) o con la cadena completa de
+  mipmaps (15) en los 2,809 archivos; discrepancias = 0.
 - Los 15 archivos con `mipmap_count > 1` están todos fuera de `bg/`: nueve copias de
   `grpdat\MainMenuCS\option_list00.dds` (256×512, mip 10; base + 8 árboles de idioma), cinco en
   `grpdat\System` (`system_button00_steam_keycap.dds` 512×512 mip 10,
@@ -718,13 +718,13 @@ sondeo de solo lectura de cabecera/payload; solo agregado.
   `sys_controller_steam.dds` 512×512 mip 10, `sys_win_title0s_steam.dds` 256×256 mip 9), y
   `grpdat\Network\new\network_icon_fpslevel_steam.dds` (64×64 mip 7). Ningún `.dds` de escenario
   tiene cadena de mipmaps mayor que 1.
-- Los bytes 68–71 son ASCII `NVT3` en 2.070 archivos; el dword en 72 es 0 en 1.540 y 1 en 530.
-  `NVT3` por formato/dword72: ARGB32|0 1.347, ARGB32|1 447, DXT1|1 38, DXT5|0 193, DXT5|1 45.
+- Los bytes 68–71 son ASCII `NVT3` en 2,070 archivos; el dword en 72 es 0 en 1,540 y 1 en 530.
+  `NVT3` por formato/dword72: ARGB32|0 1,347, ARGB32|1 447, DXT1|1 38, DXT5|0 193, DXT5|1 45.
 - `src/Core/Formats/DdsImage.cpp` de UNI2-IM: `kHeaderBytes = 128`, `kReservedBytes = 44` (`:29`);
-  `ReadSize :134-143` comprueba `DDS `, tamaño ≥ 128, altura en +12 y anchura en +16; `DecodePlain
-  :317-333` exige 32 bpp en +88; `Decode :335+` lee flags en +80 y FourCC en +84 y solo soporta
-  ARGB32 sin comprimir más DXT1/DXT5. Nunca lee los bytes reservados 68–71 ni el dword 72; su
-  escritor `Header()` emite 44 bytes reservados cero en 32–75 (`:152-180`).
+  `ReadSize :134-143` comprueba `DDS `, tamaño ≥ 128, altura en +12 y anchura en +16;
+  `DecodePlain :317-333` exige 32 bpp en +88; `Decode :335+` lee flags en +80 y FourCC en +84 y
+  solo soporta ARGB32 sin comprimir más DXT1/DXT5. Nunca lee los bytes reservados 68–71 ni el
+  dword 72; su escritor `Header()` emite 44 bytes reservados cero en 32–75 (`:152-180`).
 - Los 911 payloads de atlas PAT (E-011) también tienen cabeceras `DDS ` válidas; el validador de
   extracción PAT permanece sin cambios. No se añadió ningún parser de DDS sueltos al kit.
 
@@ -737,25 +737,25 @@ texturas de escenario.
 
 ## E-017 — Sondeo `fbxex` de escenarios y verificación binario-vs-JSON (2026-12-30)
 
-Alcance: los 29 directorios de escenario con `bg.fbx.bin` (`bg001`–`bg028` y `bg090`; 229.909.212 B,
-mín. 549.192, máx. 16.314.292) y sus 29 archivos `bg.fbx.json` (400.797.525 B). Análisis de solo
+Alcance: los 29 directorios de escenario con `bg.fbx.bin` (`bg001`–`bg028` y `bg090`; 229,909,212 B,
+mín. 549,192, máx. 16,314,292) y sus 29 archivos `bg.fbx.json` (400,797,525 B). Análisis de solo
 lectura; ningún dato de modelo/textura enviado al repositorio.
 
 - Cada `bg.fbx.bin` empieza con el magic `fbxex\0\0\0` seguido de 8 bytes cero (cabecera de 16 bytes
   `66627865780000000000000000000000` en 29/29), contiene 4 bloques y no tiene bytes sobrantes; los
   29 analizan sin problemas.
-- Totales agregados: 691 texturas, 5.516 materiales, 6.634 nodos, 6.634 registros de anime, 1.425.937
-  fotogramas de anime, 1.600 registros multifotograma, 5.325 mallas, 5.516 submalas, 5.516
-  referencias de material de submalla, 2.562.679 vértices, 3.455.685 índices y 93.772 floats de
-  material (17 por material). Tipos de nodo: 0 = 1.309, 1 = 5.325. Modo blend: 0 = 3.868, 1 = 1.457.
-  Indicador alfa: 0 = 5.299, 1 = 26. Presencia de ranura de material: 1,0 = 20.178, 0,0 = 1.886.
+- Totales agregados: 691 texturas, 5,516 materiales, 6,634 nodos, 6,634 registros de anime, 1,425,937
+  fotogramas de anime, 1,600 registros multifotograma, 5,325 mallas, 5,516 submalas, 5,516
+  referencias de material de submalla, 2,562,679 vértices, 3,455,685 índices y 93,772 floats de
+  material (17 por material). Tipos de nodo: 0 = 1,309, 1 = 5,325. Modo blend: 0 = 3,868, 1 = 1,457.
+  Indicador alfa: 0 = 5,299, 1 = 26. Presencia de ranura de material: 1.0 = 20,178, 0.0 = 1,886.
 - La fuente de UNI2-IM define los 17 floats de material como `DiffuseColor[0..3]`,
   `AmbientColor[4..7]`, `SpecularColor[8..11]`, `EmissiveColor[12..15]` y `Shininess[16]`
   (`src/Game/Stages/FbxToFbxEx.cpp:237-242,1183-1186`, `FbxExReader.cpp:150-166`,
-  `FbxExWriter.cpp:109-117`, `FbxExWriter.h:10,31-36`). Las ranuras 3/7/11/15 contienen solo 0,0/1,0;
-  las ranuras 0–2 varían de 0,0699782–1 (5.511 unos); 4–6 son 0 en 3.352 y 1 en 4; 8–10 son 0 en
-  4.178 y 1 en 80; 12–14 son 0 en 5.483 con máx. 0,125193; la ranura 16 es 0 en 1.880 con máx. 50.
-- Normales varían de 0–1,0000008619446286, colores 0–1, UV −31,411–52,3398.
+  `FbxExWriter.cpp:109-117`, `FbxExWriter.h:10,31-36`). Las ranuras 3/7/11/15 contienen solo 0.0/1.0;
+  las ranuras 0–2 varían de 0.0699782–1 (5,511 unos); 4–6 son 0 en 3,352 y 1 en 4; 8–10 son 0 en
+  4,178 y 1 en 80; 12–14 son 0 en 5,483 con máx. 0.125193; la ranura 16 es 0 en 1,880 con máx. 50.
+- Normales varían de 0–1.0000008619446286, colores 0–1, UV −31.411–52.3398.
 - 39 entradas de textura referencian nombres que no están presentes como archivos de escenario
   (incluidos dos nombres vacíos en `bg010`/`bg025`); 204 referencias de textura de material no son
   archivos de escenario (199 en `bg020`, 3 en `bg010`, 2 en `bg025`).
@@ -766,7 +766,7 @@ lectura; ningún dato de modelo/textura enviado al repositorio.
   histogramas de blend/alfa y listas de fotogramas por anime coinciden con el JSON en 29/29. Los
   hashes de valores de material difieren en 6 escenarios (`bg010`, `bg013`, `bg014`, `bg019`,
   `bg023`, `bg028`) solo porque el JSON guarda decimales redondeados mientras el binario guarda
-  float32; la diferencia absoluta máxima es ≈3,6×10⁻⁸ (efectivamente iguales). Esta es una
+  float32; la diferencia absoluta máxima es ≈3.6×10⁻⁸ (efectivamente iguales). Esta es una
   comparación estructural, **no** una reconstrucción independiente byte a byte.
 
 **Confianza:** CONFIRMED (este proyecto) para concordancia estructural contenedor/JSON y nombres de
@@ -779,7 +779,7 @@ en `unknown` sin herramientas.
 
 ## E-018 — Todas las entradas `.img` y comprobación de `StageArchive.cpp` (2026-12-30)
 
-Alcance: las 84 entradas `.img` de archivo (2.197.160 B; mín. 24, máx. 32.788), comprobación de solo
+Alcance: las 84 entradas `.img` de archivo (2,197,160 B; mín. 24, máx. 32,788), comprobación de solo
 lectura de cabecera/payload.
 
 - Cada archivo empieza con cinco i32 LE: `(0, 7, 2, dword3, dword4)`. Histograma: `(4096,2)` ×54,
@@ -789,7 +789,7 @@ lectura de cabecera/payload.
   `stage_bokashi_alpha.img`, `stage_color.img`, `stage_specular.img`, 28 apariciones de cada
   nombre); `bg027` y `bg028` tienen `bg.fbx.bin` pero ningún `.img`. `bg\bg65535` tiene 3 entradas
   `.img` y ningún `bg.fbx.bin`/`bg.fbx.json`: `stage_bokashi_alpha.img` 24 B `(1,1)`,
-  `stage_color.img` 32.788 B `(4096,2)`, `stage_specular.img` 28 B `(1,2)`.
+  `stage_color.img` 32,788 B `(4096,2)`, `stage_specular.img` 28 B `(1,2)`.
 - `src/Game/Stages/StageArchive.cpp:67-72` de UNI2-IM lista el magic de `.img`
   `"\0\0\0\0\x07\0\0\0"` (longitud 8), comprobado por `MagicFor :101-112` y `MagicOk :1879-1893`;
   `Take`/`MbtlSource :270-315`; `StageMbtlIndex.inc` lista tres archivos `.img` por escenario.
@@ -802,12 +802,12 @@ y el uso por el motor. No se añade ningún parser al kit.
 
 ## E-019 — Sondeo `.ha6` y escaneo dirigido de `CgImage.cpp` (2026-12-30)
 
-Alcance: las 143 entradas `.ha6` (18.944.168 B; mín. 14.304, máx. 664.080), escaneo de solo lectura
+Alcance: las 143 entradas `.ha6` (18,944,168 B; mín. 14,304, máx. 664,080), escaneo de solo lectura
 de cabecera/etiquetas sin procesar; ningún dato de personaje ni script reproducido.
 
 - Extensiones tal como se almacenan: `HA6` 2, `ha6` 141. Las 143 tienen hashes SHA-256 únicos.
-  Familias: `data` 3 archivos (515.293 B), `edit_chr` 28 (405.640), `csel_chr` 28 (447.968), `chr` 28
-  (14.346.605), `chr_temp` 28 (2.731.498), `ava_chr` 28 (497.164).
+  Familias: `data` 3 archivos (515,293 B), `edit_chr` 28 (405,640), `csel_chr` 28 (447,968), `chr` 28
+  (14,346,605), `chr_temp` 28 (2,731,498), `ava_chr` 28 (497,164).
 - Las 143 comparten un prefijo exacto de 49 bytes: ASCII `Hantei6DataFile` (15 bytes) + 17 bytes NUL
   hasta el desplazamiento 32, `_STR` + u32 LE 1000 en 32–40, `PSTR` + u32 0 en 40–48, seguido del
   byte `P`.
@@ -828,27 +828,27 @@ y comportamiento en runtime. El registro sigue en `unknown` sin parser/herramien
 
 ## E-020 — Sondeo `.wav`, listas de audio y escaneo de tokens de `uni2.exe` (2026-12-30)
 
-Alcance: las 11.907 entradas `.wav` (4.641.533.038 B), los archivos de lista de audio y un escaneo
-de subcadenas ASCII/UTF-16LE en `uni2.exe` (6.921.216 B, SHA-256
+Alcance: las 11,907 entradas `.wav` (4,641,533,038 B), los archivos de lista de audio y un escaneo
+de subcadenas ASCII/UTF-16LE en `uni2.exe` (6,921,216 B, SHA-256
 `0c3e86429ff1239f98eed1570fb90139a79bac3484de684e228927b30ce4d2ba`). No se reproduce ningún dato
 de audio ni cadena del juego más allá de tokens de etiqueta.
 
-- Los 11.907 archivos son RIFF/WAVE con `riff_size + 8 == file size`; etiqueta PCM 1, 48.000 Hz,
-  16 bits, tamaño de `fmt ` 16; mono 11.891, estéreo 16; la fórmula de block-align coincide en
-  11.907/11.907; chunks de datos pares; 0 errores. Secuencias de chunks: `fmt+data` 11.873;
+- Los 11,907 archivos son RIFF/WAVE con `riff_size + 8 == file size`; etiqueta PCM 1, 48,000 Hz,
+  16 bits, tamaño de `fmt ` 16; mono 11,891, estéreo 16; la fórmula de block-align coincide en
+  11,907/11,907; chunks de datos pares; 0 errores. Secuencias de chunks: `fmt+data` 11,873;
   `fmt+data+LIST+id3 ` 17; `fmt+data+LIST+iXML` 16; `fmt+data+_PMX+DISP` 1. El chunk de datos es el
-  último en 11.873 y no lo es en 34. Bytes de datos 4.640.988.498; fotogramas totales 2.318.613.765;
-  duración total 48.304,453 s.
-- Directorios de nivel superior: `se\battle_se` 5.499 archivos / 730.889.750 B / 7.592,137 s;
-  `se\talk` 2.253 / 2.521.775.546 B / 26.267,463 s; `se\normal_se` 2.117 / 290.940.878 B /
-  3.009,049 s; `se\gallery` 677 / 180.510.522 B / 1.880,008 s; `se\winner_message` 578 /
-  736.835.246 B / 7.675,102 s; `se\mainmenu_se` 470 / 57.536.244 B / 599,12 s; `se\chat_se` 112 /
-  25.424.356 B / 264,786 s; `se\charaselect_se` 85 / 40.217.034 B / 418,888 s; `se\rannyuu_dst` 60
-  / 34.570.052 B / 360,077 s; `se\continue_se` 56 / 22.833.410 B / 237,822 s (suma 11.907).
-- Listas de audio: 28 listas de personaje contienen 9.972 líneas, 84 llamadas `Path.append(` (3 por
-  archivo, todas con `Status.resize`) y 5.791 atributos `file=`; `se\normal_se_list.txt` tiene 229
+  último en 11,873 y no lo es en 34. Bytes de datos 4,640,988,498; fotogramas totales 2,318,613,765;
+  duración total 48,304.453 s.
+- Directorios de nivel superior: `se\battle_se` 5,499 archivos / 730,889,750 B / 7,592.137 s;
+  `se\talk` 2,253 / 2,521,775,546 B / 26,267.463 s; `se\normal_se` 2,117 / 290,940,878 B /
+  3,009.049 s; `se\gallery` 677 / 180,510,522 B / 1,880.008 s; `se\winner_message` 578 /
+  736,835,246 B / 7,675.102 s; `se\mainmenu_se` 470 / 57,536,244 B / 599.12 s; `se\chat_se` 112 /
+  25,424,356 B / 264.786 s; `se\charaselect_se` 85 / 40,217,034 B / 418.888 s; `se\rannyuu_dst` 60
+  / 34,570,052 B / 360.077 s; `se\continue_se` 56 / 22,833,410 B / 237.822 s (suma 11,907).
+- Listas de audio: 28 listas de personaje contienen 9,972 líneas, 84 llamadas `Path.append(` (3 por
+  archivo, todas con `Status.resize`) y 5,791 atributos `file=`; `se\normal_se_list.txt` tiene 229
   líneas, 0 llamadas `Path.append(`, 3 atributos `file=` y 11 líneas de comentario. Totales
-  combinados: 10.201 líneas y 5.794 atributos `file=`. Los recuentos agregados de `Bgm\bgm.txt`
+  combinados: 10,201 líneas y 5,794 atributos `file=`. Los recuentos agregados de `Bgm\bgm.txt`
   están en E-013 (contenido no citado).
 - Fuente UNI2-IM: `src/Game/Audio/SeList.cpp:12-15` define `Path.append(`, `file=`, `path=` y `};`;
   `SeListFile.cpp:1-30,76-165`; `SoundPacks.cpp:29,64-67,151-180,182-200,492-542,692-719`;
@@ -885,12 +885,12 @@ escribió ningún archivo del juego; no se tocó la sesión del juego.
 - Comprobaciones del repositorio: `python -m uni2_mod_doc docs check --root .` → `docs check OK`;
   `registry validate --root .` → `registry OK`; `python -m compileall -q src examples` pasó.
 - Humo de CLI/ejemplo: `archive scan --json` con `d_dir` omitido y `UNI2_GAME_DIR` definido
-  coincidió con el resultado de ruta explícita (27 índices, 1.126 carpetas, 20.188 entradas, 0
+  coincidió con el resultado de ruta explícita (27 índices, 1,126 carpetas, 20,188 entradas, 0
   errores); `examples/inspect_installation.py` se ejecutó con `UNI2_GAME_DIR`; la variable ausente
   produjo un error claro/salida 2. Las variables de entorno solo se leen del entorno del proceso;
   `.env` está ignorado por git y el kit nunca lo carga automáticamente.
 - Humo MCP stdio: el handshake de `mcp serve` informa de 0.4.0 y 15 herramientas; `archive_scan`
-  real devuelve 27 índices, 1.126 carpetas, 20.188 entradas con 0 errores; `docs_check` y
+  real devuelve 27 índices, 1,126 carpetas, 20,188 entradas con 0 errores; `docs_check` y
   `registry_validate` pasan; las llamadas con `d_dir` omitido funcionan con `UNI2_GAME_DIR`.
 - Invariante de solo lectura: el listado de `d/` (111 archivos de nivel superior;
   `name<TAB>size<TAB>mtime_ns` ordenados más LF final) tuvo hash antes y después de los sondeos y
